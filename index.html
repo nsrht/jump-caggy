@@ -1,0 +1,2838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Jump Caggy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231ec4ff'/%3E%3Crect x='16' y='24' width='32' height='26' rx='5' fill='%23e61919'/%3E%3Crect x='29' y='24' width='6' height='26' fill='%23ffd000'/%3E%3Crect x='14' y='19' width='36' height='9' rx='3' fill='%23ff4538'/%3E%3Crect x='29' y='19' width='6' height='9' fill='%23ffd000'/%3E%3Ccircle cx='25' cy='15' r='5' fill='%23ffd52e'/%3E%3Ccircle cx='39' cy='15' r='5' fill='%23ffd52e'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #14b2ff;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      font-family: "Fredoka", "Nunito", "Quicksand", "Comic Sans MS", "Rounded Mplus 1c", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #game-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Kid-friendly colorful overlays */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 45%, rgba(16, 128, 224, 0.28), rgba(6, 54, 114, 0.56));
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 20;
+      opacity: 1;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      touch-action: manipulation;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      width: min(410px, 92vw);
+      background: linear-gradient(180deg, #fffef6 0%, #fff4d2 100%);
+      border: 6px solid #ffd026;
+      border-radius: 32px;
+      padding: 26px 24px 28px;
+      text-align: center;
+      box-shadow:
+        0 18px 40px rgba(7, 56, 112, 0.35),
+        0 8px 0 #e09900,
+        inset 0 4px 0 rgba(255, 255, 255, 0.9);
+      animation: popIn 0.38s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.82) translateY(16px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .badge-emoji {
+      width: 82px;
+      height: 82px;
+      margin: -58px auto 10px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #42dcff 0%, #1098ff 100%);
+      border: 5px solid #ffffff;
+      box-shadow: 0 8px 18px rgba(10, 86, 168, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge-emoji.win {
+      background: linear-gradient(180deg, #ff5d47 0%, #e01616 100%);
+      animation: gentleBounce 1.1s ease-in-out infinite;
+    }
+
+    .badge-emoji.gameover {
+      background: linear-gradient(180deg, #ffa938 0%, #f06d14 100%);
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-7px) scale(1.06); }
+    }
+
+    .title {
+      margin: 4px 0 6px;
+      font-size: clamp(2rem, 6vw, 2.75rem);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #ff7a00;
+      text-shadow:
+        0 3px 0 #fff,
+        0 5px 0 #c75100,
+        0 8px 14px rgba(199, 81, 0, 0.22);
+      line-height: 1.08;
+    }
+
+    .title.win-title {
+      color: #21b826;
+      text-shadow:
+        0 3px 0 #fff,
+        0 5px 0 #127816,
+        0 8px 14px rgba(18, 120, 22, 0.22);
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: clamp(0.95rem, 2.8vw, 1.08rem);
+      font-weight: 700;
+      color: #4f6c88;
+      line-height: 1.4;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 0 0 20px;
+    }
+
+    .stat-pill {
+      flex: 1;
+      background: #ffffff;
+      border: 3px solid #ffe08a;
+      border-radius: 18px;
+      padding: 10px 8px;
+      box-shadow: inset 0 -3px 0 #fff1c2;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #8b7b56;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #1a86f0;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0 0 20px;
+      text-align: left;
+    }
+
+    .tip-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid #ffe49b;
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #435c75;
+      line-height: 1.25;
+    }
+
+    .tip-icon {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .tip-icon.blue { background: linear-gradient(180deg, #32b5ff, #0e7ee6); }
+    .tip-icon.orange { background: linear-gradient(180deg, #ffa426, #f56200); }
+    .tip-icon.green { background: linear-gradient(180deg, #4ce329, #1ea314); }
+    .tip-icon.red { background: linear-gradient(180deg, #ff4b3e, #d91414); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 24px;
+      border: 4px solid #ffffff;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #5cf238 0%, #24c41c 58%, #15a310 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-shadow: 0 2px 0 rgba(10, 95, 12, 0.6);
+      box-shadow:
+        0 7px 0 #12800e,
+        0 12px 22px rgba(18, 128, 14, 0.32),
+        inset 0 4px 0 rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.04);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 3px 0 #12800e,
+        0 5px 10px rgba(18, 128, 14, 0.25),
+        inset 0 3px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-primary.orange-btn {
+      background: linear-gradient(180deg, #ffb229 0%, #ff7b00 60%, #e85d00 100%);
+      text-shadow: 0 2px 0 rgba(145, 50, 0, 0.55);
+      box-shadow:
+        0 7px 0 #b84900,
+        0 12px 22px rgba(184, 73, 0, 0.32),
+        inset 0 4px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-primary.orange-btn:active {
+      box-shadow:
+        0 3px 0 #b84900,
+        0 5px 10px rgba(184, 73, 0, 0.24),
+        inset 0 3px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    @media (max-height: 540px) {
+      .card { padding: 18px 18px 20px; }
+      .badge-emoji { width: 64px; height: 64px; margin-top: -42px; }
+      .tips-grid { margin-bottom: 14px; }
+      .btn-primary { padding: 11px 20px; font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game-canvas" aria-label="Jump Caggy Game Canvas"></canvas>
+
+    <!-- Start Overlay -->
+    <div id="start-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="card">
+        <div class="badge-emoji" aria-hidden="true">
+          <canvas id="preview-caggy" width="72" height="72"></canvas>
+        </div>
+        <h1 id="start-title" class="title">JUMP CAGGY!</h1>
+        <p class="subtitle">Bounce up the grassy sky platforms and grab the giant Gift Box at the top!</p>
+        <div class="tips-grid">
+          <div class="tip-item">
+            <span class="tip-icon blue">⇄</span>
+            <span>Tap left/right or slide finger</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon orange">↗</span>
+            <span>Tap boost or Space to fly</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon green">▲</span>
+            <span>Auto-bounce on platforms</span>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon red">★</span>
+            <span>Reach 100% for the Gift!</span>
+          </div>
+        </div>
+        <button id="play-btn" class="btn-primary" type="button">▶ PLAY</button>
+      </div>
+    </div>
+
+    <!-- Win Overlay -->
+    <div id="win-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <div class="card">
+        <div class="badge-emoji win" aria-hidden="true">
+          <canvas id="preview-gift" width="72" height="72"></canvas>
+        </div>
+        <h1 id="win-title" class="title win-title">YOU WIN!</h1>
+        <p class="subtitle">Woohoo! Caggy opened the Giant Gift Box at the top of the sky!</p>
+        <div class="stats-row">
+          <div class="stat-pill">
+            <span class="stat-label">Climb</span>
+            <span class="stat-value">100%</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Bounces</span>
+            <span id="win-bounces" class="stat-value">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Time</span>
+            <span id="win-time" class="stat-value">0s</span>
+          </div>
+        </div>
+        <button id="win-again-btn" class="btn-primary" type="button">↻ PLAY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="card">
+        <div class="badge-emoji gameover" aria-hidden="true">
+          <canvas id="preview-oops" width="72" height="72"></canvas>
+        </div>
+        <h1 id="gameover-title" class="title">GAME OVER</h1>
+        <p class="subtitle">Nice jumping! Try again and reach the Gift Box!</p>
+        <div class="stats-row">
+          <div class="stat-pill">
+            <span class="stat-label">Progress</span>
+            <span id="over-progress" class="stat-value">0%</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Best</span>
+            <span id="over-best" class="stat-value">0%</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Bounces</span>
+            <span id="over-bounces" class="stat-value">0</span>
+          </div>
+        </div>
+        <button id="over-again-btn" class="btn-primary orange-btn" type="button">↻ PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ======================================================================
+         1. WEB AUDIO API RETRO ARCADE SOUND SYNTHESIZER (No external files)
+         ====================================================================== */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          if (!this.muted) this.playClick();
+          return this.muted;
+        }
+
+        _canPlay() {
+          return !this.muted && this.ctx && this.ctx.state === "running";
+        }
+
+        playJump(bright = false) {
+          this.unlock();
+          if (!this._canPlay()) return;
+          const t = this.ctx.currentTime;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          const startFreq = bright ? 290 : 230;
+          const peakFreq = bright ? 680 : 560;
+          osc.frequency.setValueAtTime(startFreq, t);
+          osc.frequency.exponentialRampToValueAtTime(peakFreq, t + 0.13);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.22, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.18);
+
+          // Soft playful triangle harmonic
+          const osc2 = this.ctx.createOscillator();
+          const gain2 = this.ctx.createGain();
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(startFreq * 1.5, t);
+          osc2.frequency.exponentialRampToValueAtTime(peakFreq * 1.25, t + 0.11);
+          gain2.gain.setValueAtTime(0.08, t);
+          gain2.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          osc2.connect(gain2);
+          gain2.connect(this.ctx.destination);
+          osc2.start(t);
+          osc2.stop(t + 0.13);
+        }
+
+        playBreak() {
+          this.unlock();
+          if (!this._canPlay()) return;
+          const t = this.ctx.currentTime;
+
+          // Short noise burst for woody snap
+          const bufferSize = Math.floor(this.ctx.sampleRate * 0.14);
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(950, t);
+          filter.Q.setValueAtTime(1.4, t);
+
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.24, t);
+          nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(this.ctx.destination);
+          noise.start(t);
+
+          // Two tumbling crack tones
+          [240, 155].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "square";
+            const st = t + idx * 0.045;
+            osc.frequency.setValueAtTime(freq, st);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.55, st + 0.08);
+            g.gain.setValueAtTime(0.09, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + 0.085);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(st);
+            osc.stop(st + 0.09);
+          });
+        }
+
+        playBoost() {
+          this.unlock();
+          if (!this._canPlay()) return;
+          const t = this.ctx.currentTime;
+
+          // Bright ascending arcade power chord
+          const notes = [440, 587.33, 880];
+          notes.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "triangle";
+            const st = t + idx * 0.04;
+            osc.frequency.setValueAtTime(f, st);
+            osc.frequency.exponentialRampToValueAtTime(f * 1.45, st + 0.18);
+            g.gain.setValueAtTime(0.14, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + 0.2);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(st);
+            osc.stop(st + 0.21);
+          });
+
+          // Airy whoosh
+          const len = Math.floor(this.ctx.sampleRate * 0.22);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = "bandpass";
+          flt.frequency.setValueAtTime(600, t);
+          flt.frequency.exponentialRampToValueAtTime(2400, t + 0.2);
+          const wg = this.ctx.createGain();
+          wg.gain.setValueAtTime(0.14, t);
+          wg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          src.connect(flt);
+          flt.connect(wg);
+          wg.connect(this.ctx.destination);
+          src.start(t);
+        }
+
+        playWinFanfare() {
+          this.unlock();
+          if (!this._canPlay()) return;
+          const t = this.ctx.currentTime;
+          // Cheerful C-major fanfare: C5 E5 G5 C6 (hold + sparkle)
+          const seq = [
+            { f: 523.25, at: 0.00, dur: 0.14, type: "triangle" },
+            { f: 659.25, at: 0.11, dur: 0.14, type: "triangle" },
+            { f: 783.99, at: 0.22, dur: 0.15, type: "triangle" },
+            { f: 1046.5, at: 0.34, dur: 0.48, type: "triangle" },
+            { f: 783.99, at: 0.34, dur: 0.45, type: "sine" },
+            { f: 523.25, at: 0.34, dur: 0.45, type: "sine" },
+            { f: 1318.5, at: 0.50, dur: 0.35, type: "sine" },
+            { f: 1567.98, at: 0.60, dur: 0.40, type: "sine" }
+          ];
+          seq.forEach(n => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = n.type;
+            osc.frequency.setValueAtTime(n.f, t + n.at);
+            g.gain.setValueAtTime(0.001, t + n.at);
+            g.gain.linearRampToValueAtTime(0.16, t + n.at + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + n.at + n.dur);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t + n.at);
+            osc.stop(t + n.at + n.dur + 0.02);
+          });
+        }
+
+        playFall() {
+          this.unlock();
+          if (!this._canPlay()) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, t);
+          osc.frequency.exponentialRampToValueAtTime(140, t + 0.42);
+          g.gain.setValueAtTime(0.18, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.46);
+        }
+
+        playClick() {
+          this.unlock();
+          if (!this._canPlay()) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(540, t);
+          osc.frequency.exponentialRampToValueAtTime(760, t + 0.05);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.065);
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* ======================================================================
+         2. DOM REFERENCES & CANVAS SETUP
+         ====================================================================== */
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+
+      const startOverlay = document.getElementById("start-overlay");
+      const winOverlay = document.getElementById("win-overlay");
+      const gameoverOverlay = document.getElementById("gameover-overlay");
+
+      const playBtn = document.getElementById("play-btn");
+      const winAgainBtn = document.getElementById("win-again-btn");
+      const overAgainBtn = document.getElementById("over-again-btn");
+
+      const winBouncesEl = document.getElementById("win-bounces");
+      const winTimeEl = document.getElementById("win-time");
+      const overProgressEl = document.getElementById("over-progress");
+      const overBestEl = document.getElementById("over-best");
+      const overBouncesEl = document.getElementById("over-bounces");
+
+      // Virtual world dimensions (dynamically adjusted to viewport aspect ratio)
+      let cssW = window.innerWidth;
+      let cssH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let worldW = 960;
+      let worldH = 720;
+      let viewScale = 1;
+
+      function resizeCanvas() {
+        cssW = window.innerWidth;
+        cssH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(cssW * dpr));
+        canvas.height = Math.max(1, Math.round(cssH * dpr));
+
+        const aspect = cssW / Math.max(1, cssH);
+        if (aspect < 0.72) {
+          // Portrait mobile: keep comfortable horizontal play space
+          worldW = 480;
+          worldH = Math.round(worldW / aspect);
+        } else {
+          // Landscape tablets & desktops: match reference 720 logical height
+          worldH = 720;
+          worldW = Math.round(worldH * aspect);
+        }
+        viewScale = cssW / worldW;
+
+        computeHudGeometry();
+      }
+
+      /* ======================================================================
+         3. GAME CONSTANTS & STATE
+         ====================================================================== */
+      const GRAVITY = 1520;         // px/s^2
+      const JUMP_VY = -855;         // px/s (~240px apex)
+      const BOOST_VY = -1240;       // px/s (~505px super boost apex)
+      const BOOST_COOLDOWN = 3.2;   // seconds
+      const GOAL_HEIGHT = 6400;     // climb height in logical pixels to reach 100%
+
+      const STATE = {
+        MENU: "menu",
+        PLAYING: "playing",
+        WIN_CELEBRATE: "win_celebrate",
+        WIN: "win",
+        GAMEOVER: "gameover"
+      };
+
+      let gameState = STATE.MENU;
+      let globalTime = 0;
+      let runTime = 0;
+      let bestProgress = 0;
+      try {
+        bestProgress = parseInt(localStorage.getItem("jump_caggy_best") || "0", 10) || 0;
+      } catch (_) {
+        bestProgress = 0;
+      }
+
+      // Camera tracks top of screen in world Y (negative goes UP!)
+      let cameraY = 0;
+      let startBaseY = 580;
+      let maxClimbPx = 0;
+      let progress = 0;         // 0..1
+      let displayProgress = 0;  // smoothly animated bar fill
+      let bounceCount = 0;
+      let winCelebrateTimer = 0;
+
+      // Boost state
+      let boostCooldown = 0;
+      let boostFlash = 0;
+
+      // Character ("Caggy")
+      const caggy = {
+        x: 480,
+        y: 520,       // feet position
+        vx: 0,
+        vy: 0,
+        facing: 1,    // 1 right, -1 left
+        scaleX: 1,
+        scaleY: 1,
+        targetScaleX: 1,
+        targetScaleY: 1,
+        blinkTimer: 2.4,
+        isBlinking: false,
+        boostAura: 0,
+        mood: "happy", // happy | excited | oops | win
+        footHalfW: 24,
+        bodyH: 74
+      };
+
+      // World Entities
+      let platforms = [];
+      let brokenPieces = [];
+      let particles = [];
+      let confetti = [];
+      let clouds = [];
+      let giftGoal = null;
+      let highestGenY = 0;
+
+      // HUD Geometry (in world coordinates)
+      const hud = {
+        barX: 34,
+        barTop: 220,
+        barW: 26,
+        barH: 430,
+        giftBadgeR: 26,
+        closeBtn: { x: 910, y: 52, r: 28, pressed: 0 },
+        muteBtn: { x: 848, y: 52, r: 22, pressed: 0 },
+        boostBtn: { x: 904, y: 656, r: 34, pressed: 0 }
+      };
+
+      function computeHudGeometry() {
+        const compact = worldW < 560;
+        const marginX = compact ? 22 : 34;
+        const topSafe = compact ? 42 : 46;
+        const bottomSafe = compact ? 52 : 58;
+
+        // Left progress bar (matching tall red/yellow vertical bar on left)
+        hud.barW = compact ? 22 : 28;
+        hud.barX = marginX + hud.barW * 0.5;
+        hud.barH = Math.min(worldH * 0.56, 420);
+        hud.barTop = worldH - hud.barH - 18;
+        hud.giftBadgeR = compact ? 23 : 27;
+
+        // Top-right yellow X button & subtle mute toggle next to it
+        const closeR = compact ? 25 : 28;
+        hud.closeBtn.r = closeR;
+        hud.closeBtn.x = worldW - marginX - closeR + 4;
+        hud.closeBtn.y = topSafe + closeR * 0.3;
+
+        const muteR = compact ? 20 : 22;
+        hud.muteBtn.r = muteR;
+        hud.muteBtn.x = hud.closeBtn.x - closeR - muteR - 14;
+        hud.muteBtn.y = hud.closeBtn.y;
+
+        // Bottom-right orange boost button (↗)
+        const boostR = compact ? 31 : 35;
+        hud.boostBtn.r = boostR;
+        hud.boostBtn.x = worldW - marginX - boostR + 2;
+        hud.boostBtn.y = worldH - bottomSafe;
+      }
+
+      /* ======================================================================
+         4. INPUT HANDLING (Keyboard + Tap-Half + Smooth Finger Drag + HUD)
+         ====================================================================== */
+      const keys = { left: false, right: false };
+
+      const touchCtrl = {
+        active: false,
+        pointerId: null,
+        startX: 0,
+        currX: 0,
+        currY: 0,
+        isDragging: false,
+        rippleAlpha: 0
+      };
+
+      function clientToWorld(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const wx = ((clientX - rect.left) / Math.max(1, rect.width)) * worldW;
+        const wy = ((clientY - rect.top) / Math.max(1, rect.height)) * worldH;
+        return { x: wx, y: wy };
+      }
+
+      function hitCircle(px, py, btn, pad = 10) {
+        const dx = px - btn.x;
+        const dy = py - btn.y;
+        const r = btn.r + pad;
+        return dx * dx + dy * dy <= r * r;
+      }
+
+      function triggerBoost() {
+        if (gameState !== STATE.PLAYING) return;
+        if (boostCooldown > 0) return;
+
+        boostCooldown = BOOST_COOLDOWN;
+        boostFlash = 1;
+        caggy.vy = BOOST_VY;
+        caggy.vx += caggy.facing * 220;
+        caggy.scaleX = 0.78;
+        caggy.scaleY = 1.28;
+        caggy.boostAura = 0.65;
+        caggy.mood = "excited";
+        hud.boostBtn.pressed = 1;
+
+        sound.playBoost();
+
+        // Spawn golden star & wind burst particles
+        for (let i = 0; i < 18; i++) {
+          const ang = Math.PI * 0.25 + Math.random() * Math.PI * 0.5;
+          const spd = 90 + Math.random() * 220;
+          particles.push({
+            x: caggy.x + (Math.random() - 0.5) * 26,
+            y: caggy.y - 10,
+            vx: Math.cos(ang) * (Math.random() < 0.5 ? -1 : 1) * spd * 0.65,
+            vy: Math.abs(Math.sin(ang)) * spd,
+            size: 5 + Math.random() * 6,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            color: i % 2 === 0 ? "#ffe347" : "#ff9924",
+            shape: i % 3 === 0 ? "star" : "circle",
+            rot: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function returnToMenu() {
+        sound.playClick();
+        hud.closeBtn.pressed = 1;
+        gameState = STATE.MENU;
+        resetWorld(true);
+        showOverlay(startOverlay);
+      }
+
+      function showOverlay(target) {
+        startOverlay.classList.toggle("hidden", target !== startOverlay);
+        winOverlay.classList.toggle("hidden", target !== winOverlay);
+        gameoverOverlay.classList.toggle("hidden", target !== gameoverOverlay);
+      }
+
+      // Keyboard Controls (Arrows + A/D + Space/W/Up for Boost + R restart)
+      window.addEventListener("keydown", (e) => {
+        sound.unlock();
+        if (e.code === "ArrowLeft" || e.code === "KeyA") {
+          keys.left = true;
+        } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+          keys.right = true;
+        } else if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+          if (gameState === STATE.PLAYING) {
+            e.preventDefault();
+            triggerBoost();
+          } else if (gameState === STATE.MENU || gameState === STATE.GAMEOVER || gameState === STATE.WIN) {
+            e.preventDefault();
+            startNewGame();
+          }
+        } else if (e.code === "KeyR" && gameState === STATE.PLAYING) {
+          startNewGame();
+        } else if (e.code === "Escape" && gameState === STATE.PLAYING) {
+          returnToMenu();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+        if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+      });
+
+      // Unified Pointer Controls for Touch & Mouse on Canvas
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        sound.unlock();
+        const pt = clientToWorld(e.clientX, e.clientY);
+
+        // HUD buttons always respond
+        if (gameState === STATE.PLAYING) {
+          if (hitCircle(pt.x, pt.y, hud.closeBtn, 12)) {
+            returnToMenu();
+            return;
+          }
+          if (hitCircle(pt.x, pt.y, hud.muteBtn, 10)) {
+            hud.muteBtn.pressed = 1;
+            sound.toggleMute();
+            return;
+          }
+          if (hitCircle(pt.x, pt.y, hud.boostBtn, 14)) {
+            triggerBoost();
+            return;
+          }
+
+          // Movement pointer (supports tap left/right half OR smooth finger drag)
+          touchCtrl.active = true;
+          touchCtrl.pointerId = e.pointerId;
+          touchCtrl.startX = pt.x;
+          touchCtrl.currX = pt.x;
+          touchCtrl.currY = pt.y;
+          touchCtrl.isDragging = false;
+          touchCtrl.rippleAlpha = 1;
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!touchCtrl.active || e.pointerId !== touchCtrl.pointerId) return;
+        e.preventDefault();
+        const pt = clientToWorld(e.clientX, e.clientY);
+        touchCtrl.currX = pt.x;
+        touchCtrl.currY = pt.y;
+        if (Math.abs(pt.x - touchCtrl.startX) > 14) {
+          touchCtrl.isDragging = true;
+        }
+      }, { passive: false });
+
+      function endPointer(e) {
+        if (touchCtrl.active && e.pointerId === touchCtrl.pointerId) {
+          touchCtrl.active = false;
+          touchCtrl.pointerId = null;
+          touchCtrl.isDragging = false;
+        }
+      }
+      canvas.addEventListener("pointerup", endPointer);
+      canvas.addEventListener("pointercancel", endPointer);
+
+      // Extra iOS Safari gesture/scroll prevention
+      document.addEventListener("touchmove", (e) => {
+        if (e.target === canvas) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+
+      playBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
+      winAgainBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
+      overAgainBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
+
+      /* ======================================================================
+         5. LEVEL & PLATFORM GENERATION (Reachable & Progressively Varied)
+         ====================================================================== */
+      function getPlayableBounds() {
+        // Keep platforms clear of the left progress bar and side foliage trunks
+        const leftPad = Math.max(84, hud.barX + hud.barW + 38);
+        const rightPad = 72;
+        return {
+          minX: leftPad,
+          maxX: Math.max(leftPad + 220, worldW - rightPad)
+        };
+      }
+
+      function initClouds() {
+        clouds = [];
+        for (let i = 0; i < 8; i++) {
+          clouds.push({
+            x: Math.random() * worldW,
+            y: Math.random() * worldH,
+            scale: 0.6 + Math.random() * 0.75,
+            speed: 8 + Math.random() * 14,
+            alpha: 0.16 + Math.random() * 0.18
+          });
+        }
+      }
+
+      function createPlatform(x, y, w, type, bounds) {
+        const p = {
+          x,
+          y,
+          w,
+          h: 28,
+          type, // "normal" | "moving" | "fragile" | "summit"
+          vx: 0,
+          minX: bounds.minX,
+          maxX: bounds.maxX - w,
+          bounceAnim: 0,
+          broken: false,
+          seed: Math.random() * 100
+        };
+        if (type === "moving") {
+          const speed = 78 + Math.random() * 68;
+          p.vx = Math.random() < 0.5 ? speed : -speed;
+        }
+        return p;
+      }
+
+      let lastSpineX = 480;
+
+      function generatePlatformsUpTo(targetY) {
+        const bounds = getPlayableBounds();
+        const spanW = bounds.maxX - bounds.minX;
+        const goalY = startBaseY - GOAL_HEIGHT;
+
+        // If we've reached the summit zone, spawn the Giant Gift Box platform once!
+        if (!giftGoal && highestGenY <= goalY + 135) {
+          const summitW = Math.min(260, spanW * 0.62);
+          const summitX = bounds.minX + (spanW - summitW) * 0.5;
+          const summitY = goalY;
+
+          // Guarantee a stepping-stone platform right below summit if gap > 130
+          if (highestGenY - summitY > 135) {
+            const bridgeY = summitY + 105;
+            const bridgeW = 114;
+            const bridgeX = Math.max(bounds.minX, Math.min(bounds.maxX - bridgeW, summitX + summitW * 0.5 - bridgeW * 0.5));
+            platforms.push(createPlatform(bridgeX, bridgeY, bridgeW, "normal", bounds));
+          }
+
+          const summitPlat = createPlatform(summitX, summitY, summitW, "summit", bounds);
+          platforms.push(summitPlat);
+
+          giftGoal = {
+            x: summitX + summitW * 0.5,
+            y: summitY, // bottom of gift box sits on summit platform
+            w: 96,
+            h: 88,
+            opened: false,
+            openAnim: 0,
+            bobPhase: 0
+          };
+          highestGenY = summitY - 400;
+          return;
+        }
+
+        if (giftGoal) return;
+
+        while (highestGenY > targetY && highestGenY > goalY + 135) {
+          const climbed = Math.max(0, startBaseY - highestGenY);
+          const prog = Math.min(1, climbed / GOAL_HEIGHT);
+
+          // Progressive vertical spacing (always well within 240px jump peak!)
+          const minGap = 78 + prog * 28;
+          const maxGap = 114 + prog * 40;
+          const gap = minGap + Math.random() * (maxGap - minGap);
+          const nextY = highestGenY - gap;
+
+          const platW = Math.max(88, Math.min(118, (worldW < 560 ? 96 : 114) - prog * 14));
+
+          // Pick platform type with progressive difficulty
+          let type = "normal";
+          const roll = Math.random();
+          if (prog > 0.35 && roll < 0.14 + (prog - 0.35) * 0.18) {
+            type = "fragile";
+          } else if (prog > 0.16 && roll > 1 - (0.16 + (prog - 0.16) * 0.28)) {
+            type = "moving";
+          }
+
+          // Helper to ensure new platforms never overlap existing nearby platforms
+          const hasOverlap = (candX, candY, candW) => {
+            const candCx = candX + candW * 0.5;
+            const checkStart = Math.max(0, platforms.length - 16);
+            for (let j = platforms.length - 1; j >= checkStart; j--) {
+              const other = platforms[j];
+              const otherCx = other.x + other.w * 0.5;
+              const minHoriz = (other.w + candW) * 0.5 + 22;
+              if (Math.abs(other.y - candY) < 46 && Math.abs(otherCx - candCx) < minHoriz) {
+                return true;
+              }
+            }
+            return false;
+          };
+
+          // Place reachable spine platform within comfortable horizontal delta
+          const maxHorizDelta = Math.min(spanW * 0.72, 260);
+          let nextX = lastSpineX + (Math.random() * 2 - 1) * maxHorizDelta;
+          if (nextX < bounds.minX) nextX = bounds.minX + Math.random() * Math.min(140, spanW * 0.35);
+          if (nextX > bounds.maxX - platW) nextX = bounds.maxX - platW - Math.random() * Math.min(140, spanW * 0.35);
+
+          for (let attempt = 0; attempt < 8 && hasOverlap(nextX, nextY, platW); attempt++) {
+            nextX = bounds.minX + Math.random() * Math.max(10, spanW - platW);
+          }
+
+          platforms.push(createPlatform(nextX, nextY, platW, type, bounds));
+          lastSpineX = nextX + platW * 0.5;
+
+          // On wider screens (iPad landscape / desktop), spawn 1-2 extra playful platforms across the row
+          // just like the multi-platform sky in the reference screenshot!
+          const extraChance = worldW > 760 ? 0.78 : (worldW > 580 ? 0.48 : 0.22);
+          if (Math.random() < extraChance) {
+            const extraCount = worldW > 860 && Math.random() < 0.38 ? 2 : 1;
+            for (let e = 0; e < extraCount; e++) {
+              // Keep extra platforms within or slightly below nextY so they never encroach on the next row above
+              const exY = nextY + Math.random() * 24;
+              let exX = bounds.minX + Math.random() * Math.max(10, spanW - platW);
+              let placed = false;
+              for (let attempt = 0; attempt < 6; attempt++) {
+                if (!hasOverlap(exX, exY, platW)) {
+                  placed = true;
+                  break;
+                }
+                exX = bounds.minX + Math.random() * Math.max(10, spanW - platW);
+              }
+              if (placed) {
+                let extraType = "normal";
+                const r2 = Math.random();
+                if (prog > 0.32 && r2 < 0.24) extraType = "fragile";
+                else if (prog > 0.20 && r2 > 0.78) extraType = "moving";
+                platforms.push(createPlatform(exX, exY, platW, extraType, bounds));
+              }
+            }
+          }
+
+          highestGenY = nextY;
+        }
+      }
+
+      function resetWorld(forMenu = false) {
+        platforms = [];
+        brokenPieces = [];
+        particles = [];
+        confetti = [];
+        giftGoal = null;
+        bounceCount = 0;
+        runTime = 0;
+        maxClimbPx = 0;
+        progress = 0;
+        displayProgress = 0;
+        boostCooldown = 0;
+        boostFlash = 0;
+        winCelebrateTimer = 0;
+        touchCtrl.active = false;
+        touchCtrl.isDragging = false;
+
+        startBaseY = worldH - 120;
+        cameraY = 0;
+
+        const bounds = getPlayableBounds();
+        const centerX = bounds.minX + (bounds.maxX - bounds.minX) * 0.5;
+
+        // Safe starter platform right under Caggy
+        const startW = 136;
+        platforms.push(createPlatform(centerX - startW * 0.5, startBaseY, startW, "normal", bounds));
+
+        // Friendly side starter platforms for immediate visual richness
+        if (worldW > 640) {
+          platforms.push(createPlatform(Math.max(bounds.minX, centerX - 245), startBaseY - 70, 114, "normal", bounds));
+          platforms.push(createPlatform(Math.min(bounds.maxX - 114, centerX + 145), startBaseY - 82, 114, "normal", bounds));
+        }
+
+        lastSpineX = centerX;
+        highestGenY = startBaseY - 85;
+        generatePlatformsUpTo(-worldH);
+
+        // Place Caggy right above starter platform
+        caggy.x = centerX;
+        caggy.y = startBaseY - 30;
+        caggy.vx = 0;
+        caggy.vy = forMenu ? -540 : JUMP_VY * 0.78;
+        caggy.facing = 1;
+        caggy.scaleX = 1;
+        caggy.scaleY = 1;
+        caggy.boostAura = 0;
+        caggy.mood = "happy";
+      }
+
+      function startNewGame() {
+        resetWorld(false);
+        gameState = STATE.PLAYING;
+        showOverlay(null);
+      }
+
+      /* ======================================================================
+         6. EFFECTS: LANDING PUFFS, CRUMBS, CONFETTI
+         ====================================================================== */
+      function spawnBounceParticles(x, y, type) {
+        const colors = type === "fragile"
+          ? ["#e09a48", "#c27327", "#f2c679"]
+          : (type === "moving" ? ["#42f5c5", "#6cf244", "#ffffff"] : ["#6bf739", "#3ed61e", "#ffe259"]);
+        for (let i = 0; i < 8; i++) {
+          const ang = Math.PI + (Math.random() - 0.5) * Math.PI * 0.9;
+          const spd = 55 + Math.random() * 130;
+          particles.push({
+            x: x + (Math.random() - 0.5) * 34,
+            y: y + 2,
+            vx: Math.cos(ang) * spd,
+            vy: -Math.abs(Math.sin(ang)) * spd * 0.65 - 20,
+            size: 3.5 + Math.random() * 4.5,
+            life: 0.32 + Math.random() * 0.22,
+            maxLife: 0.54,
+            color: colors[i % colors.length],
+            shape: "circle",
+            rot: 0
+          });
+        }
+      }
+
+      function spawnBrokenPlatform(p) {
+        const halfW = p.w * 0.5;
+        brokenPieces.push(
+          {
+            x: p.x,
+            y: p.y,
+            w: halfW,
+            h: p.h,
+            vx: -75 - Math.random() * 45,
+            vy: -40,
+            rot: 0,
+            vrot: -2.4,
+            side: "left",
+            alpha: 1
+          },
+          {
+            x: p.x + halfW,
+            y: p.y,
+            w: halfW,
+            h: p.h,
+            vx: 75 + Math.random() * 45,
+            vy: -30,
+            rot: 0,
+            vrot: 2.4,
+            side: "right",
+            alpha: 1
+          }
+        );
+      }
+
+      function spawnConfettiBurst(worldX, worldY) {
+        const palette = ["#ff3b30", "#ffcc00", "#34c759", "#00c7be", "#007aff", "#af52de", "#ff2d55", "#ff9500"];
+        for (let i = 0; i < 110; i++) {
+          const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.45;
+          const spd = 180 + Math.random() * 520;
+          confetti.push({
+            x: worldX + (Math.random() - 0.5) * 36,
+            y: worldY - 35 + (Math.random() - 0.5) * 20,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 120,
+            w: 7 + Math.random() * 8,
+            h: 5 + Math.random() * 6,
+            color: palette[i % palette.length],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 12,
+            wobble: Math.random() * Math.PI * 2,
+            life: 2.8 + Math.random() * 2.2
+          });
+        }
+      }
+
+      /* ======================================================================
+         7. UPDATE LOOP (Delta-Time Normalized for 60Hz / 120Hz Consistency)
+         ====================================================================== */
+      function update(dt) {
+        globalTime += dt;
+
+        // Animate clouds
+        for (let i = 0; i < clouds.length; i++) {
+          const c = clouds[i];
+          c.x += c.speed * dt;
+          if (c.x > worldW + 140) c.x = -140;
+        }
+
+        // Decay HUD press animations
+        hud.closeBtn.pressed = Math.max(0, hud.closeBtn.pressed - dt * 5);
+        hud.muteBtn.pressed = Math.max(0, hud.muteBtn.pressed - dt * 5);
+        hud.boostBtn.pressed = Math.max(0, hud.boostBtn.pressed - dt * 4);
+        boostFlash = Math.max(0, boostFlash - dt * 2.5);
+        touchCtrl.rippleAlpha = Math.max(0, touchCtrl.rippleAlpha - dt * 2.2);
+
+        // Blink animation
+        caggy.blinkTimer -= dt;
+        if (caggy.blinkTimer <= 0) {
+          caggy.isBlinking = !caggy.isBlinking;
+          caggy.blinkTimer = caggy.isBlinking ? 0.11 : (2.2 + Math.random() * 2.6);
+        }
+
+        // Menu attract-mode gentle idle bounce
+        if (gameState === STATE.MENU) {
+          updateMenuAttract(dt);
+          updateParticles(dt);
+          return;
+        }
+
+        if (gameState === STATE.WIN_CELEBRATE || gameState === STATE.WIN) {
+          updateWinState(dt);
+          updateParticles(dt);
+          updateConfetti(dt);
+          return;
+        }
+
+        if (gameState === STATE.GAMEOVER) {
+          updateParticles(dt);
+          updateBrokenPieces(dt);
+          return;
+        }
+
+        // --- PLAYING STATE ---
+        runTime += dt;
+        if (boostCooldown > 0) boostCooldown = Math.max(0, boostCooldown - dt);
+        if (caggy.boostAura > 0) {
+          caggy.boostAura = Math.max(0, caggy.boostAura - dt);
+          if (Math.random() < 0.7) {
+            particles.push({
+              x: caggy.x + (Math.random() - 0.5) * 28,
+              y: caggy.y - 16,
+              vx: (Math.random() - 0.5) * 40,
+              vy: 80 + Math.random() * 80,
+              size: 4 + Math.random() * 4,
+              life: 0.25,
+              maxLife: 0.25,
+              color: "#ffe44d",
+              shape: "star",
+              rot: Math.random() * Math.PI
+            });
+          }
+        }
+
+        // Horizontal Control (Keyboard + Tap-Half + Drag/Follow-Finger)
+        const maxVx = Math.max(430, Math.min(580, worldW * 0.58));
+        const accel = maxVx * 7.5;
+        const friction = maxVx * 6.8;
+
+        let dir = 0;
+        if (keys.left && !keys.right) dir = -1;
+        else if (keys.right && !keys.left) dir = 1;
+
+        if (touchCtrl.active) {
+          if (touchCtrl.isDragging) {
+            // Smooth follow-finger movement
+            let dx = touchCtrl.currX - caggy.x;
+            // Shortest wrapped distance feels ultra-natural if dragging near edges
+            if (Math.abs(dx) > worldW * 0.5) {
+              dx -= Math.sign(dx) * worldW;
+            }
+            const desiredVx = Math.max(-maxVx * 1.45, Math.min(maxVx * 1.45, dx * 10.5));
+            caggy.vx += (desiredVx - caggy.vx) * Math.min(1, dt * 16);
+            if (Math.abs(dx) > 4) caggy.facing = dx >= 0 ? 1 : -1;
+          } else {
+            // Touch/hold left half moves left, right half moves right
+            dir = touchCtrl.currX < worldW * 0.5 ? -1 : 1;
+          }
+        }
+
+        if (!touchCtrl.active || !touchCtrl.isDragging) {
+          if (dir !== 0) {
+            caggy.vx += dir * accel * dt;
+            if (Math.abs(caggy.vx) > maxVx) caggy.vx = Math.sign(caggy.vx) * maxVx;
+            caggy.facing = dir;
+          } else {
+            // Crisp deceleration
+            const drop = friction * dt;
+            if (Math.abs(caggy.vx) <= drop) caggy.vx = 0;
+            else caggy.vx -= Math.sign(caggy.vx) * drop;
+          }
+        }
+
+        // Update moving platforms
+        for (let i = 0; i < platforms.length; i++) {
+          const p = platforms[i];
+          if (p.bounceAnim > 0) p.bounceAnim = Math.max(0, p.bounceAnim - dt * 5.5);
+          if (p.type === "moving" && !p.broken) {
+            p.x += p.vx * dt;
+            if (p.x <= p.minX) {
+              p.x = p.minX;
+              p.vx = Math.abs(p.vx);
+            } else if (p.x >= p.maxX) {
+              p.x = p.maxX;
+              p.vx = -Math.abs(p.vx);
+            }
+          }
+        }
+
+        // Integrate Caggy position
+        const prevY = caggy.y;
+        caggy.vy += GRAVITY * dt;
+        caggy.x += caggy.vx * dt;
+        caggy.y += caggy.vy * dt;
+
+        // Smooth screen wrapping left <-> right
+        if (caggy.x < 0) caggy.x += worldW;
+        else if (caggy.x >= worldW) caggy.x -= worldW;
+
+        // Squash & stretch elastic spring recovery
+        caggy.scaleX += (1 - caggy.scaleX) * Math.min(1, dt * 13);
+        caggy.scaleY += (1 - caggy.scaleY) * Math.min(1, dt * 13);
+
+        // Facial expression based on motion
+        if (caggy.boostAura > 0.1) {
+          caggy.mood = "excited";
+        } else if (caggy.vy > 480 && caggy.y - cameraY > worldH * 0.72) {
+          caggy.mood = "oops";
+        } else {
+          caggy.mood = "happy";
+        }
+
+        // Auto-bounce platform collision (only when falling, swept feet test)
+        if (caggy.vy > 0) {
+          for (let i = 0; i < platforms.length; i++) {
+            const p = platforms[i];
+            if (p.broken) continue;
+            if (prevY <= p.y + 12 && caggy.y >= p.y) {
+              // Check direct and wrapped X overlap
+              const hitX =
+                (caggy.x + caggy.footHalfW > p.x && caggy.x - caggy.footHalfW < p.x + p.w) ||
+                (caggy.x + worldW + caggy.footHalfW > p.x && caggy.x + worldW - caggy.footHalfW < p.x + p.w) ||
+                (caggy.x - worldW + caggy.footHalfW > p.x && caggy.x - worldW - caggy.footHalfW < p.x + p.w);
+
+              if (hitX) {
+                caggy.y = p.y;
+                caggy.vy = JUMP_VY;
+                caggy.scaleX = 1.28;
+                caggy.scaleY = 0.72;
+                p.bounceAnim = 1;
+                bounceCount++;
+
+                spawnBounceParticles(caggy.x, p.y, p.type);
+
+                if (p.type === "fragile") {
+                  p.broken = true;
+                  spawnBrokenPlatform(p);
+                  sound.playBreak();
+                  sound.playJump(false);
+                } else if (p.type === "moving") {
+                  sound.playJump(true);
+                } else {
+                  sound.playJump(false);
+                }
+                break;
+              }
+            }
+          }
+        }
+
+        // Camera smooth upward tracking when Caggy passes middle of screen
+        const targetCamY = caggy.y - worldH * 0.48;
+        if (targetCamY < cameraY) {
+          cameraY += (targetCamY - cameraY) * Math.min(1, dt * 11);
+        }
+
+        // Track climb progress (0..1)
+        const climbed = Math.max(0, startBaseY - caggy.y);
+        if (climbed > maxClimbPx) {
+          maxClimbPx = climbed;
+          progress = Math.min(1, maxClimbPx / GOAL_HEIGHT);
+        }
+        displayProgress += (progress - displayProgress) * Math.min(1, dt * 8);
+
+        // Generate upcoming platforms above the camera
+        generatePlatformsUpTo(cameraY - worldH * 0.85);
+
+        // Prune platforms far below bottom of screen
+        const cullY = cameraY + worldH + 140;
+        if (platforms.length > 40) {
+          platforms = platforms.filter(p => !p.broken && p.y < cullY);
+        }
+
+        // Check Gift Box Summit Collision!
+        if (giftGoal && !giftGoal.opened) {
+          giftGoal.bobPhase += dt * 3.5;
+          const gx = giftGoal.x;
+          const gy = giftGoal.y - giftGoal.h * 0.5;
+          const caggyCenterY = caggy.y - caggy.bodyH * 0.5;
+          const dx = Math.abs(caggy.x - gx);
+          const dy = Math.abs(caggyCenterY - gy);
+          if (dx < giftGoal.w * 0.62 + 24 && dy < giftGoal.h * 0.62 + 32) {
+            triggerWin();
+            return;
+          }
+        }
+
+        // Check Game Over (falling below bottom of visible camera)
+        if (caggy.y - caggy.bodyH > cameraY + worldH + 24) {
+          triggerGameOver();
+          return;
+        }
+
+        updateParticles(dt);
+        updateBrokenPieces(dt);
+      }
+
+      function updateMenuAttract(dt) {
+        const starter = platforms[0];
+        if (!starter) return;
+        const prevY = caggy.y;
+        caggy.vy += GRAVITY * 0.78 * dt;
+        caggy.y += caggy.vy * dt;
+        caggy.scaleX += (1 - caggy.scaleX) * Math.min(1, dt * 12);
+        caggy.scaleY += (1 - caggy.scaleY) * Math.min(1, dt * 12);
+        if (caggy.vy > 0 && prevY <= starter.y + 10 && caggy.y >= starter.y) {
+          caggy.y = starter.y;
+          caggy.vy = -610;
+          caggy.scaleX = 1.24;
+          caggy.scaleY = 0.76;
+          starter.bounceAnim = 1;
+          spawnBounceParticles(caggy.x, starter.y, "normal");
+        }
+        if (starter.bounceAnim > 0) starter.bounceAnim = Math.max(0, starter.bounceAnim - dt * 5);
+      }
+
+      function triggerWin() {
+        giftGoal.opened = true;
+        progress = 1;
+        displayProgress = 1;
+        bestProgress = 100;
+        try { localStorage.setItem("jump_caggy_best", "100"); } catch (_) {}
+
+        gameState = STATE.WIN_CELEBRATE;
+        winCelebrateTimer = 0;
+        caggy.mood = "win";
+        caggy.vx = 0;
+        caggy.vy = -460;
+        caggy.scaleX = 0.85;
+        caggy.scaleY = 1.22;
+
+        sound.playWinFanfare();
+        spawnConfettiBurst(giftGoal.x, giftGoal.y - 25);
+        // Second side bursts
+        spawnConfettiBurst(giftGoal.x - 80, giftGoal.y - 60);
+        spawnConfettiBurst(giftGoal.x + 80, giftGoal.y - 60);
+      }
+
+      function updateWinState(dt) {
+        winCelebrateTimer += dt;
+        if (giftGoal) {
+          giftGoal.openAnim = Math.min(1, giftGoal.openAnim + dt * 3.2);
+          // Happy little celebratory hops on the summit platform
+          caggy.vy += GRAVITY * 0.8 * dt;
+          caggy.y += caggy.vy * dt;
+          if (caggy.y >= giftGoal.y) {
+            caggy.y = giftGoal.y;
+            caggy.vy = -440;
+            caggy.scaleX = 1.24;
+            caggy.scaleY = 0.76;
+          }
+          caggy.scaleX += (1 - caggy.scaleX) * Math.min(1, dt * 12);
+          caggy.scaleY += (1 - caggy.scaleY) * Math.min(1, dt * 12);
+
+          // Center camera smoothly on the festive summit
+          const targetCam = giftGoal.y - worldH * 0.62;
+          cameraY += (targetCam - cameraY) * Math.min(1, dt * 5);
+        }
+
+        // Ongoing light confetti sprinkles during Win screen
+        if (Math.random() < dt * 18 && confetti.length < 150) {
+          const palette = ["#ff3b30", "#ffcc00", "#34c759", "#00c7be", "#007aff", "#ff2d55", "#ff9500"];
+          confetti.push({
+            x: Math.random() * worldW,
+            y: cameraY - 20,
+            vx: (Math.random() - 0.5) * 90,
+            vy: 80 + Math.random() * 140,
+            w: 7 + Math.random() * 7,
+            h: 5 + Math.random() * 5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 10,
+            wobble: Math.random() * Math.PI * 2,
+            life: 4.5
+          });
+        }
+
+        if (gameState === STATE.WIN_CELEBRATE && winCelebrateTimer >= 0.75) {
+          gameState = STATE.WIN;
+          winBouncesEl.textContent = String(bounceCount);
+          winTimeEl.textContent = `${Math.max(1, Math.round(runTime))}s`;
+          showOverlay(winOverlay);
+        }
+      }
+
+      function triggerGameOver() {
+        gameState = STATE.GAMEOVER;
+        sound.playFall();
+        const pct = Math.min(99, Math.round(progress * 100));
+        if (pct > bestProgress) {
+          bestProgress = pct;
+          try { localStorage.setItem("jump_caggy_best", String(bestProgress)); } catch (_) {}
+        }
+        overProgressEl.textContent = `${pct}%`;
+        overBestEl.textContent = `${bestProgress}%`;
+        overBouncesEl.textContent = String(bounceCount);
+        showOverlay(gameoverOverlay);
+      }
+
+      function updateParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += 5 * dt;
+        }
+      }
+
+      function updateBrokenPieces(dt) {
+        for (let i = brokenPieces.length - 1; i >= 0; i--) {
+          const b = brokenPieces[i];
+          b.vy += 1200 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.rot += b.vrot * dt;
+          b.alpha -= dt * 1.15;
+          if (b.alpha <= 0) brokenPieces.splice(i, 1);
+        }
+      }
+
+      function updateConfetti(dt) {
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.life -= dt;
+          if (c.life <= 0) {
+            confetti.splice(i, 1);
+            continue;
+          }
+          c.wobble += dt * 7;
+          c.vy = Math.min(260, c.vy + 460 * dt);
+          c.vx *= 0.992;
+          c.x += (c.vx + Math.sin(c.wobble) * 55) * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vrot * dt;
+        }
+      }
+
+      /* ======================================================================
+         8. PROCEDURAL CANVAS 2D RENDERING (Visual Style Inspired by Reference)
+         ====================================================================== */
+      function drawRoundedRect(c, x, y, w, h, r) {
+        const radius = Math.min(r, w * 0.5, h * 0.5);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.arcTo(x + w, y, x + w, y + h, radius);
+        c.arcTo(x + w, y + h, x, y + h, radius);
+        c.arcTo(x, y + h, x, y, radius);
+        c.arcTo(x, y, x + w, y, radius);
+        c.closePath();
+      }
+
+      function drawSkyAndBackground() {
+        // Vibrant sky-blue gradient matching reference photo
+        const sky = ctx.createLinearGradient(0, 0, 0, worldH);
+        sky.addColorStop(0, "#0ea5ff");
+        sky.addColorStop(0.55, "#1ec4ff");
+        sky.addColorStop(1, "#45e6ff");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, worldW, worldH);
+
+        // Soft glowing clouds drifting in parallax
+        const cloudParallax = -cameraY * 0.12;
+        for (let i = 0; i < clouds.length; i++) {
+          const cl = clouds[i];
+          const cy = ((cl.y + cloudParallax) % (worldH + 160) + (worldH + 160)) % (worldH + 160) - 80;
+          drawCloud(cl.x, cy, cl.scale, cl.alpha);
+        }
+
+        // Subtle distant mountain & evergreen silhouettes at the bottom (matching photo!)
+        drawDistantMountains();
+
+        // Lush framing green trees & orange-brown trunks on left and right edges
+        drawSideFoliage();
+      }
+
+      function drawCloud(x, y, scale, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        const puffs = [
+          [-28, 6, 22],
+          [0, -4, 30],
+          [30, 6, 22],
+          [10, 14, 20],
+          [-14, 14, 18]
+        ];
+        ctx.beginPath();
+        for (let i = 0; i < puffs.length; i++) {
+          const [px, py, pr] = puffs[i];
+          ctx.moveTo(px + pr, py);
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawDistantMountains() {
+        // Gentle parallax so silhouettes stay softly anchored near bottom
+        const shift = Math.min(95, Math.max(0, -cameraY * 0.025));
+        const baseY = worldH + shift * 0.35;
+
+        // Back misty turquoise mountain range
+        ctx.save();
+        ctx.fillStyle = "rgba(86, 245, 232, 0.34)";
+        ctx.beginPath();
+        ctx.moveTo(0, baseY);
+        const step = Math.max(120, worldW / 6.5);
+        for (let x = -40; x <= worldW + step; x += step) {
+          const peakH = 85 + Math.sin(x * 0.015 + 1.2) * 32;
+          ctx.lineTo(x + step * 0.5, baseY - peakH);
+          ctx.lineTo(x + step, baseY - 12);
+        }
+        ctx.lineTo(worldW, worldH + 40);
+        ctx.lineTo(0, worldH + 40);
+        ctx.closePath();
+        ctx.fill();
+
+        // Foreground pointed evergreen/mountain peaks like in the tablet photo
+        ctx.fillStyle = "rgba(56, 240, 220, 0.48)";
+        const peaks = [
+          { rx: 0.14, w: 120, h: 105 },
+          { rx: 0.34, w: 105, h: 92 },
+          { rx: 0.49, w: 138, h: 132 },
+          { rx: 0.62, w: 112, h: 108 },
+          { rx: 0.77, w: 96, h: 86 },
+          { rx: 0.90, w: 124, h: 112 }
+        ];
+        peaks.forEach((pk) => {
+          const cx = worldW * pk.rx;
+          const py = baseY - pk.h;
+          ctx.beginPath();
+          ctx.moveTo(cx - pk.w * 0.5, baseY + 12);
+          ctx.quadraticCurveTo(cx - pk.w * 0.15, py + pk.h * 0.35, cx, py);
+          ctx.quadraticCurveTo(cx + pk.w * 0.15, py + pk.h * 0.35, cx + pk.w * 0.5, baseY + 12);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function drawSideFoliage() {
+        const tileH = 520;
+        const parallaxY = -cameraY * 0.28;
+        const offset = ((parallaxY % tileH) + tileH) % tileH;
+        const compact = worldW < 560;
+        const treeScale = compact ? 0.62 : 1.0;
+
+        // Draw repeating tree trunks & lush green bushes along left & right edges
+        for (let y = offset - tileH; y < worldH + tileH; y += tileH) {
+          drawEdgeTree(0, y, 1, treeScale);
+          drawEdgeTree(worldW, y + 180, -1, treeScale);
+        }
+      }
+
+      function drawEdgeTree(edgeX, baseY, side, s) {
+        // side: +1 = left edge facing right, -1 = right edge facing left
+        ctx.save();
+        ctx.translate(edgeX, baseY);
+        ctx.scale(side * s, s);
+
+        // Warm orange-brown curved trunk hugging the screen edge
+        const trunkGrad = ctx.createLinearGradient(0, 0, 32, 0);
+        trunkGrad.addColorStop(0, "#bd5214");
+        trunkGrad.addColorStop(0.55, "#e67825");
+        trunkGrad.addColorStop(1, "#ff9d42");
+        ctx.fillStyle = trunkGrad;
+        ctx.beginPath();
+        ctx.moveTo(-10, -140);
+        ctx.quadraticCurveTo(28, 40, 14, 240);
+        ctx.quadraticCurveTo(26, 360, 18, 430);
+        ctx.lineTo(-10, 430);
+        ctx.closePath();
+        ctx.fill();
+
+        // Small cute leafy branch near upper section
+        ctx.strokeStyle = "#d96c1e";
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(10, 48);
+        ctx.quadraticCurveTo(36, 36, 52, 18);
+        ctx.stroke();
+
+        // Individual leaf blades on upper branch
+        drawLeaf(46, 22, -0.5, 17);
+        drawLeaf(32, 34, 0.3, 15);
+        drawLeaf(56, 12, -0.1, 16);
+
+        // Big puffy multi-layered bright green tree canopy cluster (matching photo!)
+        const fillPuffs = (color, circles) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          for (let i = 0; i < circles.length; i++) {
+            const [px, py, pr] = circles[i];
+            ctx.moveTo(px + pr, py);
+            ctx.arc(px, py, pr, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        };
+
+        const drawCanopyCluster = (cx, cy, r) => {
+          // Deep green back shadow
+          fillPuffs("#0ea319", [
+            [cx + 8, cy + 12, r * 0.96],
+            [cx + r * 0.72, cy + 28, r * 0.68],
+            [cx + r * 0.45, cy - r * 0.52, r * 0.72]
+          ]);
+
+          // Vibrant mid green
+          fillPuffs("#1fd424", [
+            [cx, cy, r],
+            [cx + r * 0.68, cy + 18, r * 0.72],
+            [cx + r * 0.42, cy - r * 0.56, r * 0.74],
+            [cx + r * 0.25, cy + r * 0.66, r * 0.66]
+          ]);
+
+          // Sunny lime highlights
+          fillPuffs("#5ef536", [
+            [cx + r * 0.15, cy - r * 0.28, r * 0.46],
+            [cx + r * 0.56, cy + 4, r * 0.34],
+            [cx + r * 0.34, cy - r * 0.7, r * 0.3]
+          ]);
+        };
+
+        drawCanopyCluster(24, 248, 66);
+        drawCanopyCluster(12, -45, 42);
+
+        ctx.restore();
+      }
+
+      function drawLeaf(x, y, angle, size) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = "#3ce824";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, size, size * 0.46, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#79ff4d";
+        ctx.beginPath();
+        ctx.ellipse(-size * 0.15, -size * 0.12, size * 0.55, size * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* ======================================================================
+         9. PLATFORMS RENDERING (Grassy Static, Moving, Fragile, Summit)
+         ====================================================================== */
+      function drawPlatform(p) {
+        const sy = p.y - cameraY;
+        if (sy < -70 || sy > worldH + 70) return;
+
+        // Subtle spring squish when bounced on
+        const squish = Math.sin(p.bounceAnim * Math.PI) * 5;
+        ctx.save();
+        ctx.translate(p.x + p.w * 0.5, sy + p.h * 0.5 + squish);
+        if (p.bounceAnim > 0) {
+          ctx.scale(1 + p.bounceAnim * 0.06, 1 - p.bounceAnim * 0.12);
+        }
+        drawPlatformShape(ctx, -p.w * 0.5, -p.h * 0.5, p.w, p.h, p.type);
+        ctx.restore();
+      }
+
+      function drawPlatformShape(c, x, y, w, h, type) {
+        // Soft drop shadow beneath floating island
+        c.fillStyle = "rgba(8, 92, 158, 0.22)";
+        drawRoundedRect(c, x + 4, y + 7, w - 8, h, 13);
+        c.fill();
+
+        if (type === "fragile") {
+          // Warm sandy-brown crumbly platform with crack lines
+          const dirtGrad = c.createLinearGradient(0, y + 6, 0, y + h);
+          dirtGrad.addColorStop(0, "#d98c45");
+          dirtGrad.addColorStop(1, "#9c531e");
+          c.fillStyle = dirtGrad;
+          drawRoundedRect(c, x + 2, y + 5, w - 4, h - 5, 12);
+          c.fill();
+
+          // Dry golden-olive grass cap
+          const topGrad = c.createLinearGradient(0, y, 0, y + 14);
+          topGrad.addColorStop(0, "#e6d845");
+          topGrad.addColorStop(1, "#b5a021");
+          c.fillStyle = topGrad;
+          drawRoundedRect(c, x, y, w, 13, 8);
+          c.fill();
+
+          // Distinct dark zigzag crack in the middle so kids spot it immediately
+          c.strokeStyle = "#5c2c0c";
+          c.lineWidth = 2.4;
+          c.lineCap = "round";
+          c.lineJoin = "round";
+          const mx = x + w * 0.5;
+          c.beginPath();
+          c.moveTo(mx - 4, y + 2);
+          c.lineTo(mx + 3, y + 11);
+          c.lineTo(mx - 5, y + 18);
+          c.lineTo(mx + 2, y + h - 2);
+          c.stroke();
+
+          // Secondary mini crack
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.moveTo(mx + 14, y + 6);
+          c.lineTo(mx + 10, y + 15);
+          c.stroke();
+          return;
+        }
+
+        // Standard / Moving / Summit: orange-brown dirt underside + lush green grassy cap!
+        const dirtGrad = c.createLinearGradient(0, y + 8, 0, y + h);
+        if (type === "moving") {
+          dirtGrad.addColorStop(0, "#f59d45");
+          dirtGrad.addColorStop(1, "#cc6520");
+        } else {
+          dirtGrad.addColorStop(0, "#f59542");
+          dirtGrad.addColorStop(1, "#cc5f1d");
+        }
+        c.fillStyle = dirtGrad;
+        drawRoundedRect(c, x + 2, y + 7, w - 4, h - 6, 13);
+        c.fill();
+
+        // Warm peach highlight on dirt belly
+        c.fillStyle = "rgba(255, 226, 178, 0.35)";
+        drawRoundedRect(c, x + 10, y + 14, w - 20, 6, 3);
+        c.fill();
+
+        // Little dirt speckles
+        c.fillStyle = "rgba(153, 62, 12, 0.38)";
+        c.beginPath();
+        c.arc(x + w * 0.26, y + h - 7, 2.4, 0, Math.PI * 2);
+        c.arc(x + w * 0.68, y + h - 8, 2.8, 0, Math.PI * 2);
+        c.arc(x + w * 0.48, y + h - 6, 1.9, 0, Math.PI * 2);
+        c.fill();
+
+        // Lush rounded grassy green top cap
+        const grassGrad = c.createLinearGradient(0, y, 0, y + 16);
+        if (type === "moving") {
+          grassGrad.addColorStop(0, "#68ff8a");
+          grassGrad.addColorStop(0.55, "#1ee06b");
+          grassGrad.addColorStop(1, "#0db35a");
+        } else if (type === "summit") {
+          grassGrad.addColorStop(0, "#9eff4d");
+          grassGrad.addColorStop(0.55, "#3ee622");
+          grassGrad.addColorStop(1, "#1cb814");
+        } else {
+          grassGrad.addColorStop(0, "#86ff42");
+          grassGrad.addColorStop(0.55, "#3be022");
+          grassGrad.addColorStop(1, "#22b014");
+        }
+        c.fillStyle = grassGrad;
+        drawRoundedRect(c, x, y, w, 15, 9);
+        c.fill();
+
+        // Cute scalloped grass-blade overhangs along front lip (just like the photo!)
+        c.fillStyle = type === "moving" ? "#16c462" : "#2bc718";
+        const tufts = Math.max(4, Math.floor(w / 18));
+        const step = (w - 14) / tufts;
+        for (let i = 0; i < tufts; i++) {
+          const tx = x + 7 + i * step + step * 0.5;
+          c.beginPath();
+          c.moveTo(tx - step * 0.45, y + 11);
+          c.quadraticCurveTo(tx, y + 19, tx + step * 0.45, y + 11);
+          c.fill();
+        }
+
+        // Bright top highlight blades
+        c.strokeStyle = "rgba(225, 255, 165, 0.7)";
+        c.lineWidth = 2;
+        c.lineCap = "round";
+        for (let i = 0; i < tufts; i++) {
+          const tx = x + 12 + i * step;
+          c.beginPath();
+          c.moveTo(tx, y + 4);
+          c.lineTo(tx + 4, y + 9);
+          c.stroke();
+        }
+
+        // Cute tiny side-glide arrows on moving platforms
+        if (type === "moving") {
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.moveTo(x + 12, y + 7.5);
+          c.lineTo(x + 18, y + 4);
+          c.lineTo(x + 18, y + 11);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(x + w - 12, y + 7.5);
+          c.lineTo(x + w - 18, y + 4);
+          c.lineTo(x + w - 18, y + 11);
+          c.closePath();
+          c.fill();
+        }
+      }
+
+      function drawBrokenPieces() {
+        for (let i = 0; i < brokenPieces.length; i++) {
+          const b = brokenPieces[i];
+          const sy = b.y - cameraY;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, b.alpha);
+          ctx.translate(b.x + b.w * 0.5, sy + b.h * 0.5);
+          ctx.rotate(b.rot);
+          drawRoundedRect(ctx, -b.w * 0.5, -b.h * 0.5 + 5, b.w, b.h - 5, 8);
+          ctx.fillStyle = "#b86728";
+          ctx.fill();
+          drawRoundedRect(ctx, -b.w * 0.5, -b.h * 0.5, b.w, 12, 6);
+          ctx.fillStyle = "#d9c634";
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* ======================================================================
+         10. GIANT GIFT BOX GOAL AT THE SUMMIT
+         ====================================================================== */
+      function drawGiftGoal() {
+        if (!giftGoal) return;
+        const sy = giftGoal.y - cameraY;
+        if (sy < -180 || sy > worldH + 160) return;
+
+        const bob = giftGoal.opened ? 0 : Math.sin(giftGoal.bobPhase) * 6;
+        const gx = giftGoal.x;
+        const gy = sy + bob;
+
+        ctx.save();
+        ctx.translate(gx, gy);
+
+        // Radiant golden sunbeams behind the giant gift box
+        ctx.save();
+        ctx.translate(0, -44);
+        ctx.rotate(globalTime * 0.55);
+        for (let i = 0; i < 10; i++) {
+          ctx.rotate((Math.PI * 2) / 10);
+          ctx.fillStyle = "rgba(255, 240, 120, 0.24)";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-14, -105);
+          ctx.lineTo(14, -105);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Draw the giant red & gold gift box (opens lid on win!)
+        drawGiftBoxSprite(ctx, 0, -40, 88, 78, giftGoal.openAnim);
+
+        ctx.restore();
+      }
+
+      function drawGiftBoxSprite(c, cx, cy, w, h, openAnim = 0) {
+        c.save();
+        c.translate(cx, cy);
+
+        const boxX = -w * 0.46;
+        const boxY = -h * 0.28;
+        const boxW = w * 0.92;
+        const boxH = h * 0.78;
+
+        // Soft shadow
+        c.fillStyle = "rgba(0, 0, 0, 0.16)";
+        c.beginPath();
+        c.ellipse(0, h * 0.52, w * 0.44, 7, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Box body (vivid glossy red)
+        const bodyGrad = c.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
+        bodyGrad.addColorStop(0, "#ff4b3e");
+        bodyGrad.addColorStop(0.55, "#e61919");
+        bodyGrad.addColorStop(1, "#b80d14");
+        c.fillStyle = bodyGrad;
+        drawRoundedRect(c, boxX, boxY, boxW, boxH, w * 0.11);
+        c.fill();
+
+        // Vertical golden-yellow ribbon
+        const ribW = w * 0.19;
+        const ribGrad = c.createLinearGradient(-ribW * 0.5, 0, ribW * 0.5, 0);
+        ribGrad.addColorStop(0, "#ffe854");
+        ribGrad.addColorStop(0.5, "#ffbd00");
+        ribGrad.addColorStop(1, "#ff9100");
+        c.fillStyle = ribGrad;
+        c.fillRect(-ribW * 0.5, boxY, ribW, boxH);
+
+        // Horizontal ribbon
+        c.fillRect(boxX, boxY + boxH * 0.38, boxW, ribW * 0.85);
+
+        // Subtle white box outline
+        c.strokeStyle = "rgba(255,255,255,0.5)";
+        c.lineWidth = Math.max(1.5, w * 0.03);
+        drawRoundedRect(c, boxX, boxY, boxW, boxH, w * 0.11);
+        c.stroke();
+
+        // Lid (flies upward and tilts when opened!)
+        c.save();
+        c.translate(0, boxY);
+        if (openAnim > 0) {
+          c.translate(-openAnim * 18, -openAnim * 36);
+          c.rotate(-openAnim * 0.42);
+        }
+        const lidW = w * 1.02;
+        const lidH = h * 0.26;
+        const lidGrad = c.createLinearGradient(0, -lidH, 0, 4);
+        lidGrad.addColorStop(0, "#ff5c4d");
+        lidGrad.addColorStop(1, "#d91414");
+        c.fillStyle = lidGrad;
+        drawRoundedRect(c, -lidW * 0.5, -lidH + 4, lidW, lidH, w * 0.09);
+        c.fill();
+
+        // Lid ribbon stripe
+        c.fillStyle = ribGrad;
+        c.fillRect(-ribW * 0.5, -lidH + 4, ribW, lidH);
+
+        // Fluffy golden bow loops on top
+        c.fillStyle = "#ffd52e";
+        c.strokeStyle = "#e08700";
+        c.lineWidth = Math.max(1.2, w * 0.028);
+
+        // Left loop
+        c.beginPath();
+        c.ellipse(-w * 0.19, -lidH - 4, w * 0.21, h * 0.14, -0.35, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        // Right loop
+        c.beginPath();
+        c.ellipse(w * 0.19, -lidH - 4, w * 0.21, h * 0.14, 0.35, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        // Center bow knot
+        c.fillStyle = "#ffae00";
+        c.beginPath();
+        c.arc(0, -lidH - 1, w * 0.1, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.restore();
+
+        c.restore();
+      }
+
+      /* ======================================================================
+         11. CAGGY CHARACTER SPRITE (Cute Blonde Kid in Blue Crown Shirt)
+         ====================================================================== */
+      function drawCaggy(c, x, feetY, opts) {
+        const {
+          scaleX = 1,
+          scaleY = 1,
+          vx = 0,
+          vy = 0,
+          facing = 1,
+          isBlinking = false,
+          mood = "happy",
+          boostAura = 0
+        } = opts;
+
+        c.save();
+        c.translate(x, feetY);
+
+        // Soft golden boost halo when quick-boosting
+        if (boostAura > 0) {
+          c.save();
+          const auraGrad = c.createRadialGradient(0, -36, 8, 0, -36, 54);
+          auraGrad.addColorStop(0, `rgba(255, 240, 120, ${boostAura * 0.7})`);
+          auraGrad.addColorStop(1, "rgba(255, 166, 0, 0)");
+          c.fillStyle = auraGrad;
+          c.beginPath();
+          c.arc(0, -36, 54, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+
+        // Subtle tilt toward movement velocity
+        const tilt = Math.max(-0.22, Math.min(0.22, vx * 0.00038));
+        c.rotate(tilt);
+        c.scale(scaleX, scaleY);
+
+        // Dynamic limb poses from vertical velocity
+        const rising = vy < 0;
+        const armAngle = rising ? -0.42 : 0.22;
+        const legSpread = rising ? 2 : 5;
+
+        // --- LEGS & SHOES ---
+        const drawLeg = (side) => {
+          const lx = side * (9 + legSpread * 0.35);
+          const kick = rising ? -2 : 2;
+          // Little peach leg
+          c.fillStyle = "#ffd3b2";
+          drawRoundedRect(c, lx - 5.5, -18 + kick, 11, 13, 5);
+          c.fill();
+          // Orange/cream cute sneaker
+          c.fillStyle = "#ff9636";
+          c.beginPath();
+          c.ellipse(lx + side * 2, -4 + kick, 9, 5.5, 0, 0, Math.PI * 2);
+          c.fill();
+          // White shoe sole
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.ellipse(lx + side * 2, -1.5 + kick, 8.2, 2.5, 0, 0, Math.PI * 2);
+          c.fill();
+        };
+        drawLeg(-1);
+        drawLeg(1);
+
+        // --- ARMS & HANDS ---
+        const drawArm = (side) => {
+          c.save();
+          c.translate(side * 16, -34);
+          c.rotate(side * armAngle);
+          // Blue short sleeve
+          c.fillStyle = "#1972f5";
+          drawRoundedRect(c, side > 0 ? -3 : -13, -6, 16, 12, 6);
+          c.fill();
+          // Cute outstretched hand
+          c.fillStyle = "#ffd9bc";
+          c.beginPath();
+          c.arc(side * 15, 0, 6.2, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        };
+        drawArm(-1);
+        drawArm(1);
+
+        // --- BLUE T-SHIRT TORSO (Matching photo!) ---
+        const shirtGrad = c.createLinearGradient(0, -44, 0, -14);
+        shirtGrad.addColorStop(0, "#2486ff");
+        shirtGrad.addColorStop(1, "#0d57db");
+        c.fillStyle = shirtGrad;
+        drawRoundedRect(c, -17, -42, 34, 27, 11);
+        c.fill();
+        c.strokeStyle = "#0a43ad";
+        c.lineWidth = 1.6;
+        c.stroke();
+
+        // Little white collar trim
+        c.strokeStyle = "rgba(255,255,255,0.7)";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(0, -42, 7.5, 0.25, Math.PI - 0.25);
+        c.stroke();
+
+        // Small white crown emblem on the blue shirt (seen in reference photo!)
+        c.save();
+        c.translate(0, -27);
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.moveTo(-7, 4);
+        c.lineTo(-8, -3);
+        c.lineTo(-3.5, 0.5);
+        c.lineTo(0, -5);
+        c.lineTo(3.5, 0.5);
+        c.lineTo(8, -3);
+        c.lineTo(7, 4);
+        c.closePath();
+        c.fill();
+        c.restore();
+
+        // --- HEAD ---
+        // Back blonde hair fullness
+        c.fillStyle = "#f09611";
+        c.beginPath();
+        c.ellipse(0, -59, 23, 21, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Cute little ears
+        c.fillStyle = "#ffcfb0";
+        c.beginPath();
+        c.arc(-19, -56, 5, 0, Math.PI * 2);
+        c.arc(19, -56, 5, 0, Math.PI * 2);
+        c.fill();
+
+        // Round warm cartoon face
+        const faceGrad = c.createRadialGradient(-4, -60, 4, 0, -56, 21);
+        faceGrad.addColorStop(0, "#ffebd9");
+        faceGrad.addColorStop(1, "#ffc9a3");
+        c.fillStyle = faceGrad;
+        c.beginPath();
+        c.ellipse(0, -55, 19.5, 17.5, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Rosy cheeks
+        c.fillStyle = "rgba(255, 118, 145, 0.42)";
+        c.beginPath();
+        c.ellipse(-11.5, -50.5, 4.4, 2.8, 0, 0, Math.PI * 2);
+        c.ellipse(11.5, -50.5, 4.4, 2.8, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // --- EXPRESSIVE CARTOON EYES ---
+        const lookX = facing * 1.6;
+        const lookY = rising ? -1.1 : 1.0;
+
+        [-7.5, 7.5].forEach((ex) => {
+          if (isBlinking && mood === "happy") {
+            // Happy curved blink
+            c.strokeStyle = "#4d2c19";
+            c.lineWidth = 2.4;
+            c.lineCap = "round";
+            c.beginPath();
+            c.arc(ex, -55.5, 4.8, Math.PI + 0.35, -0.35);
+            c.stroke();
+          } else {
+            // White sclera
+            c.fillStyle = "#ffffff";
+            c.beginPath();
+            c.ellipse(ex, -56, 5.4, 6.2, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Bright sky-blue iris
+            c.fillStyle = "#1890ff";
+            c.beginPath();
+            c.arc(ex + lookX * 0.7, -55.8 + lookY * 0.7, 3.6, 0, Math.PI * 2);
+            c.fill();
+
+            // Dark pupil
+            c.fillStyle = "#14243b";
+            c.beginPath();
+            c.arc(ex + lookX, -55.8 + lookY, 2.1, 0, Math.PI * 2);
+            c.fill();
+
+            // Crisp sparkle highlights
+            c.fillStyle = "#ffffff";
+            c.beginPath();
+            c.arc(ex - 1.4 + lookX * 0.3, -57.7, 1.5, 0, Math.PI * 2);
+            c.arc(ex + 1.6, -54.2, 0.8, 0, Math.PI * 2);
+            c.fill();
+          }
+        });
+
+        // Tiny cute nose
+        c.fillStyle = "#f2a47e";
+        c.beginPath();
+        c.ellipse(0, -51.8, 2.2, 1.5, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // --- HAPPY FACIAL EXPRESSIONS ---
+        if (mood === "oops") {
+          // Cute surprised "o" mouth when falling fast
+          c.fillStyle = "#c94343";
+          c.beginPath();
+          c.ellipse(0, -45.5, 3.6, 4.5, 0, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = "#6e2518";
+          c.lineWidth = 1.4;
+          c.stroke();
+        } else if (mood === "excited" || mood === "win") {
+          // Big joyful open laughing mouth!
+          c.fillStyle = "#d93b48";
+          c.beginPath();
+          c.arc(0, -47.5, 6.8, 0.08, Math.PI - 0.08);
+          c.closePath();
+          c.fill();
+          // Little pink tongue
+          c.fillStyle = "#ff8599";
+          c.beginPath();
+          c.ellipse(0, -43, 3.8, 2, 0, 0, Math.PI * 2);
+          c.fill();
+          // White upper tooth glint
+          c.fillStyle = "#ffffff";
+          c.fillRect(-4.5, -47.4, 9, 2);
+        } else {
+          // Warm cheerful cartoon smile
+          c.fillStyle = "#d9434f";
+          c.beginPath();
+          c.arc(0, -47.5, 5.5, 0.15, Math.PI - 0.15);
+          c.closePath();
+          c.fill();
+          c.strokeStyle = "#7a2c1c";
+          c.lineWidth = 1.5;
+          c.beginPath();
+          c.arc(0, -47.6, 5.6, 0.18, Math.PI - 0.18);
+          c.stroke();
+        }
+
+        // --- FLUFFY GOLDEN-BLONDE HAIR (Signature Caggy style!) ---
+        const hairGrad = c.createLinearGradient(0, -82, 0, -56);
+        hairGrad.addColorStop(0, "#ffe066");
+        hairGrad.addColorStop(0.55, "#ffb524");
+        hairGrad.addColorStop(1, "#e8880c");
+        c.fillStyle = hairGrad;
+
+        c.beginPath();
+        c.moveTo(-20, -59);
+        c.quadraticCurveTo(-24, -75, -9, -78);
+        c.quadraticCurveTo(0, -84, 12, -77);
+        c.quadraticCurveTo(24, -73, 20, -59);
+        // Cute wavy bangs over forehead
+        c.quadraticCurveTo(13, -64, 7, -60);
+        c.quadraticCurveTo(1, -65, -5, -60);
+        c.quadraticCurveTo(-13, -64, -20, -59);
+        c.closePath();
+        c.fill();
+
+        // Playful curled tuft on top
+        c.beginPath();
+        c.ellipse(2, -77, 10.5, 6.2, -0.18, 0, Math.PI * 2);
+        c.fill();
+
+        // Glossy blonde hair sheen
+        c.fillStyle = "rgba(255, 250, 196, 0.72)";
+        c.beginPath();
+        c.ellipse(-4, -74, 7.5, 2.8, -0.22, 0, Math.PI * 2);
+        c.fill();
+
+        c.restore();
+      }
+
+      /* ======================================================================
+         12. HUD RENDERING (Left Red/Yellow Progress Bar, Top-Right X, Bottom-Right ↗)
+         ====================================================================== */
+      function drawHUD() {
+        drawProgressBar();
+        if (gameState === STATE.PLAYING) {
+          drawCloseButton();
+          drawMuteButton();
+          drawBoostButton();
+        }
+      }
+
+      function drawProgressBar() {
+        const bx = hud.barX - hud.barW * 0.5;
+        const by = hud.barTop;
+        const bw = hud.barW;
+        const bh = hud.barH;
+
+        ctx.save();
+
+        // Outer drop shadow
+        ctx.fillStyle = "rgba(8, 74, 138, 0.28)";
+        drawRoundedRect(ctx, bx - 4, by - 4 + 4, bw + 8, bh + 12, bw * 0.65);
+        ctx.fill();
+
+        // Bright golden-yellow outer frame (matching the thick yellow rim in the photo!)
+        const frameGrad = ctx.createLinearGradient(bx - 5, 0, bx + bw + 5, 0);
+        frameGrad.addColorStop(0, "#ffea47");
+        frameGrad.addColorStop(0.5, "#ffbe00");
+        frameGrad.addColorStop(1, "#ff9900");
+        ctx.fillStyle = frameGrad;
+        drawRoundedRect(ctx, bx - 5, by - 4, bw + 10, bh + 10, bw * 0.65);
+        ctx.fill();
+
+        // Recessed inner track (warm cream-yellow so progress fill stands out unmistakably)
+        const trackGrad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+        trackGrad.addColorStop(0, "#fff2b3");
+        trackGrad.addColorStop(0.5, "#ffe480");
+        trackGrad.addColorStop(1, "#ffd24d");
+        ctx.fillStyle = trackGrad;
+        drawRoundedRect(ctx, bx + 1, by + 2, bw - 2, bh - 2, bw * 0.45);
+        ctx.fill();
+
+        // Vivid glossy red progress fill rising from bottom to top
+        const fillPct = Math.max(0.03, Math.min(1, displayProgress));
+        const fillH = Math.max(14, (bh - 4) * fillPct);
+        const fillY = by + bh - fillH;
+
+        ctx.save();
+        drawRoundedRect(ctx, bx + 1, by + 2, bw - 2, bh - 2, bw * 0.45);
+        ctx.clip();
+
+        const redGrad = ctx.createLinearGradient(bx, fillY, bx + bw, fillY);
+        redGrad.addColorStop(0, "#d91414");
+        redGrad.addColorStop(0.42, "#ff3026");
+        redGrad.addColorStop(0.7, "#ff5c47");
+        redGrad.addColorStop(1, "#c90e14");
+        ctx.fillStyle = redGrad;
+        drawRoundedRect(ctx, bx + 1, fillY, bw - 2, fillH + 4, bw * 0.35);
+        ctx.fill();
+
+        // Glossy vertical shine stripe on red bar
+        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+        ctx.fillRect(bx + 5, fillY + 4, Math.max(3, bw * 0.2), fillH);
+
+        // Glowing top highlight cap on the active fill
+        ctx.fillStyle = "rgba(255, 236, 130, 0.72)";
+        ctx.beginPath();
+        ctx.ellipse(hud.barX, fillY + 2, bw * 0.38, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // White circular Gift Box medallion at the summit of the progress bar
+        const r = hud.giftBadgeR;
+        const gx = hud.barX;
+        const gy = by - 2;
+        const excite = displayProgress > 0.82 ? Math.sin(globalTime * 11) * 0.1 : 0;
+
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(excite);
+        const pulse = displayProgress > 0.82 ? 1 + Math.sin(globalTime * 7) * 0.06 : 1;
+        ctx.scale(pulse, pulse);
+
+        // Badge shadow
+        ctx.fillStyle = "rgba(8, 74, 138, 0.28)";
+        ctx.beginPath();
+        ctx.arc(0, 4, r + 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Golden outer ring + crisp white medallion
+        ctx.fillStyle = "#ffbb00";
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mini Red & Yellow Gift Box icon inside the summit medallion
+        drawGiftBoxSprite(ctx, 0, 2, r * 1.18, r * 1.06, 0);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawCloseButton() {
+        const b = hud.closeBtn;
+        const pressScale = 1 - b.pressed * 0.12;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(pressScale, pressScale);
+
+        // Shadow
+        ctx.fillStyle = "rgba(10, 80, 145, 0.28)";
+        ctx.beginPath();
+        ctx.arc(0, 4, b.r + 1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glossy bright yellow circle (matching top-right X button in photo!)
+        const grad = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.35, 3, 0, 0, b.r);
+        grad.addColorStop(0, "#fff780");
+        grad.addColorStop(0.55, "#ffde2e");
+        grad.addColorStop(1, "#ebb000");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soft cream rim
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Upper glossy highlight crescent
+        ctx.fillStyle = "rgba(255, 255, 255, 0.36)";
+        ctx.beginPath();
+        ctx.ellipse(0, -b.r * 0.42, b.r * 0.56, b.r * 0.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp rounded white X
+        const d = b.r * 0.36;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(4.5, b.r * 0.2);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-d, -d);
+        ctx.lineTo(d, d);
+        ctx.moveTo(d, -d);
+        ctx.lineTo(-d, d);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawMuteButton() {
+        const b = hud.muteBtn;
+        const pressScale = 1 - b.pressed * 0.12;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(pressScale, pressScale);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Simple speaker glyph
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(-9, -4);
+        ctx.lineTo(-4, -4);
+        ctx.lineTo(2, -9);
+        ctx.lineTo(2, 9);
+        ctx.lineTo(-4, 4);
+        ctx.lineTo(-9, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        if (sound.muted) {
+          ctx.beginPath();
+          ctx.moveTo(5, -5);
+          ctx.lineTo(12, 5);
+          ctx.moveTo(12, -5);
+          ctx.lineTo(5, 5);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(3, 0, 5.5, -0.7, 0.7);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(3, 0, 9.2, -0.7, 0.7);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawBoostButton() {
+        const b = hud.boostBtn;
+        const ready = boostCooldown <= 0;
+        const ratio = ready ? 1 : 1 - boostCooldown / BOOST_COOLDOWN;
+        const pulse = ready ? 1 + Math.sin(globalTime * 4.5) * 0.035 : 1;
+        const pressScale = (1 - b.pressed * 0.13) * pulse;
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(pressScale, pressScale);
+
+        // Soft glow ring when boost is ready
+        if (ready) {
+          ctx.fillStyle = "rgba(255, 210, 60, 0.32)";
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r + 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Drop shadow
+        ctx.fillStyle = "rgba(10, 80, 145, 0.3)";
+        ctx.beginPath();
+        ctx.arc(0, 5, b.r + 1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glossy orange circle (matching bottom-right orange button in photo!)
+        const grad = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.32, 4, 0, 0, b.r);
+        if (ready) {
+          grad.addColorStop(0, "#ffbe42");
+          grad.addColorStop(0.55, "#ff8400");
+          grad.addColorStop(1, "#e04f00");
+        } else {
+          grad.addColorStop(0, "#f5a55b");
+          grad.addColorStop(1, "#bd6524");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cooldown progress arc while recharging
+        if (!ready) {
+          ctx.strokeStyle = "#fff176";
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r - 3, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * ratio);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        // Upper sheen
+        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.beginPath();
+        ctx.ellipse(0, -b.r * 0.44, b.r * 0.54, b.r * 0.24, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bold white rounded ↗ arrow icon (reflecting Caggy's direction subtly when active!)
+        ctx.save();
+        if (caggy.facing < 0) {
+          // Subtle ↖ / ↗ direction hint while keeping the classic diagonal upward-boost arrow look
+          ctx.rotate(-0.18);
+        } else {
+          ctx.rotate(0.0);
+        }
+        const a = b.r * 0.34;
+        ctx.strokeStyle = ready ? "#ffffff" : "rgba(255,255,255,0.68)";
+        ctx.lineWidth = Math.max(5, b.r * 0.17);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        // Shaft from bottom-left to top-right (↗)
+        ctx.moveTo(-a, a);
+        ctx.lineTo(a, -a);
+        // Arrowhead
+        ctx.moveTo(-a * 0.15, -a);
+        ctx.lineTo(a, -a);
+        ctx.lineTo(a, a * 0.15);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      /* ======================================================================
+         13. PARTICLES, CONFETTI & TOUCH FEEDBACK RENDERING
+         ====================================================================== */
+      function drawParticles() {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const sy = p.y - cameraY;
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(p.x, sy);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === "star") {
+            drawMiniStar(ctx, 0, 0, 5, p.size, p.size * 0.45);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * alpha + 1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawMiniStar(c, cx, cy, spikes, outerR, innerR) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        c.beginPath();
+        c.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          c.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          c.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        c.closePath();
+        c.fill();
+      }
+
+      function drawConfetti() {
+        for (let i = 0; i < confetti.length; i++) {
+          const cf = confetti[i];
+          const sy = cf.y - cameraY;
+          if (sy < -40 || sy > worldH + 40) continue;
+          ctx.save();
+          ctx.translate(cf.x, sy);
+          ctx.rotate(cf.rot);
+          ctx.scale(1, Math.cos(cf.wobble * 1.5));
+          ctx.fillStyle = cf.color;
+          ctx.fillRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h);
+          ctx.restore();
+        }
+      }
+
+      function drawTouchIndicator() {
+        if (!touchCtrl.active && touchCtrl.rippleAlpha <= 0) return;
+        ctx.save();
+        const alpha = touchCtrl.active ? 0.32 : touchCtrl.rippleAlpha * 0.25;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.4})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(touchCtrl.currX, touchCtrl.currY, touchCtrl.isDragging ? 24 : 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* ======================================================================
+         14. MAIN RENDER FUNCTION & OVERLAY BADGE SPRITES
+         ====================================================================== */
+      function render() {
+        ctx.save();
+        ctx.scale(dpr * viewScale, dpr * viewScale);
+
+        drawSkyAndBackground();
+
+        // Draw platforms
+        for (let i = 0; i < platforms.length; i++) {
+          if (!platforms[i].broken) drawPlatform(platforms[i]);
+        }
+        drawBrokenPieces();
+
+        // Draw giant Gift Box goal when spawned
+        drawGiftGoal();
+
+        // Draw landing/boost particles
+        drawParticles();
+
+        // Draw Caggy (and seamless wrap ghost when straddling left/right screen edges)
+        const caggyScreenY = caggy.y - cameraY;
+        const caggyOpts = {
+          scaleX: caggy.scaleX,
+          scaleY: caggy.scaleY,
+          vx: caggy.vx,
+          vy: caggy.vy,
+          facing: caggy.facing,
+          isBlinking: caggy.isBlinking,
+          mood: caggy.mood,
+          boostAura: caggy.boostAura
+        };
+        drawCaggy(ctx, caggy.x, caggyScreenY, caggyOpts);
+        if (caggy.x < 42) {
+          drawCaggy(ctx, caggy.x + worldW, caggyScreenY, caggyOpts);
+        } else if (caggy.x > worldW - 42) {
+          drawCaggy(ctx, caggy.x - worldW, caggyScreenY, caggyOpts);
+        }
+
+        // Celebratory confetti on top of world
+        drawConfetti();
+
+        // Subtle tactile touch guide ring
+        drawTouchIndicator();
+
+        // Crisp HUD (Left Progress Bar, Top-Right X, Bottom-Right ↗)
+        drawHUD();
+
+        ctx.restore();
+      }
+
+      function renderOverlayBadges() {
+        // Start badge: Happy Caggy portrait
+        const c1 = document.getElementById("preview-caggy").getContext("2d");
+        c1.clearRect(0, 0, 72, 72);
+        drawCaggy(c1, 36, 74, { scaleX: 0.85, scaleY: 0.85, vy: -200, mood: "happy" });
+
+        // Win badge: Festive Gift Box
+        const c2 = document.getElementById("preview-gift").getContext("2d");
+        c2.clearRect(0, 0, 72, 72);
+        drawGiftBoxSprite(c2, 36, 40, 44, 40, 0);
+
+        // Game Over badge: Cute surprised Caggy
+        const c3 = document.getElementById("preview-oops").getContext("2d");
+        c3.clearRect(0, 0, 72, 72);
+        drawCaggy(c3, 36, 74, { scaleX: 0.85, scaleY: 0.85, vy: 200, mood: "oops" });
+      }
+
+      /* ======================================================================
+         15. BOOTSTRAP & 60/120Hz DELTA-TIME ANIMATION LOOP
+         ====================================================================== */
+      resizeCanvas();
+      initClouds();
+      renderOverlayBadges();
+      resetWorld(true);
+
+      window.addEventListener("resize", () => {
+        const oldW = worldW;
+        resizeCanvas();
+        if (oldW > 0) {
+          // Proportionally keep Caggy & platforms inside updated viewport
+          const ratio = worldW / oldW;
+          caggy.x *= ratio;
+          const bounds = getPlayableBounds();
+          platforms.forEach((p) => {
+            p.x = Math.max(bounds.minX, Math.min(bounds.maxX - p.w, p.x * ratio));
+            p.minX = bounds.minX;
+            p.maxX = bounds.maxX - p.w;
+          });
+          if (giftGoal) {
+            giftGoal.x = bounds.minX + (bounds.maxX - bounds.minX) * 0.5;
+          }
+        }
+      });
+
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
