@@ -52,14 +52,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at 50% 45%, rgba(16, 128, 224, 0.28), rgba(6, 54, 114, 0.56));
+      padding: 16px;
+      background: radial-gradient(circle at 50% 45%, rgba(16, 128, 224, 0.28), rgba(6, 54, 114, 0.58));
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       z-index: 20;
       opacity: 1;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transition: opacity 0.24s ease;
       touch-action: manipulation;
+      overflow-y: auto;
     }
 
     .overlay.hidden {
@@ -69,28 +70,35 @@
 
     .card {
       position: relative;
-      width: min(410px, 92vw);
+      width: min(440px, 94vw);
+      max-height: 92dvh;
+      overflow-y: auto;
       background: linear-gradient(180deg, #fffef6 0%, #fff4d2 100%);
       border: 6px solid #ffd026;
-      border-radius: 32px;
-      padding: 26px 24px 28px;
+      border-radius: 30px;
+      padding: 22px 20px 22px;
       text-align: center;
       box-shadow:
         0 18px 40px rgba(7, 56, 112, 0.35),
         0 8px 0 #e09900,
         inset 0 4px 0 rgba(255, 255, 255, 0.9);
-      animation: popIn 0.38s cubic-bezier(0.22, 1.35, 0.36, 1);
+      animation: popIn 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .card.wardrobe-card {
+      width: min(480px, 95vw);
+      padding-top: 18px;
     }
 
     @keyframes popIn {
-      0% { transform: scale(0.82) translateY(16px); opacity: 0; }
+      0% { transform: scale(0.84) translateY(14px); opacity: 0; }
       100% { transform: scale(1) translateY(0); opacity: 1; }
     }
 
     .badge-emoji {
-      width: 82px;
-      height: 82px;
-      margin: -58px auto 10px;
+      width: 78px;
+      height: 78px;
+      margin: -4px auto 8px;
       border-radius: 50%;
       background: linear-gradient(180deg, #42dcff 0%, #1098ff 100%);
       border: 5px solid #ffffff;
@@ -98,6 +106,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
     .badge-emoji.win {
@@ -111,14 +120,14 @@
 
     @keyframes gentleBounce {
       0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-7px) scale(1.06); }
+      50% { transform: translateY(-6px) scale(1.05); }
     }
 
     .title {
-      margin: 4px 0 6px;
-      font-size: clamp(2rem, 6vw, 2.75rem);
+      margin: 2px 0 6px;
+      font-size: clamp(1.75rem, 5.5vw, 2.45rem);
       font-weight: 900;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       color: #ff7a00;
       text-shadow:
         0 3px 0 #fff,
@@ -136,159 +145,33 @@
     }
 
     .subtitle {
-      margin: 0 0 18px;
-      font-size: clamp(0.95rem, 2.8vw, 1.08rem);
+      margin: 0 0 12px;
+      font-size: clamp(0.88rem, 2.6vw, 1rem);
       font-weight: 700;
       color: #4f6c88;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
-    .stats-row {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin: 0 0 20px;
-    }
-
-    .stat-pill {
-      flex: 1;
-      background: #ffffff;
-      border: 3px solid #ffe08a;
-      border-radius: 18px;
-      padding: 10px 8px;
-      box-shadow: inset 0 -3px 0 #fff1c2;
-    }
-
-    .stat-label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: #8b7b56;
-    }
-
-    .stat-value {
-      display: block;
-      margin-top: 2px;
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: #1a86f0;
-    }
-
-    .tips-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 0 0 20px;
-      text-align: left;
-    }
-
-    .tip-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 2px solid #ffe49b;
-      border-radius: 14px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #435c75;
-      line-height: 1.25;
-    }
-
-    .tip-icon {
-      flex-shrink: 0;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .tip-icon.blue { background: linear-gradient(180deg, #32b5ff, #0e7ee6); }
-    .tip-icon.orange { background: linear-gradient(180deg, #ffa426, #f56200); }
-    .tip-icon.green { background: linear-gradient(180deg, #4ce329, #1ea314); }
-    .tip-icon.red { background: linear-gradient(180deg, #ff4b3e, #d91414); }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      padding: 15px 24px;
-      border: 4px solid #ffffff;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #5cf238 0%, #24c41c 58%, #15a310 100%);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 1.45rem;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      text-shadow: 0 2px 0 rgba(10, 95, 12, 0.6);
-      box-shadow:
-        0 7px 0 #12800e,
-        0 12px 22px rgba(18, 128, 14, 0.32),
-        inset 0 4px 0 rgba(255, 255, 255, 0.45);
-      cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
-      touch-action: manipulation;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.04);
-      transform: translateY(-2px);
-    }
-
-    .btn-primary:active {
-      transform: translateY(4px);
-      box-shadow:
-        0 3px 0 #12800e,
-        0 5px 10px rgba(18, 128, 14, 0.25),
-        inset 0 3px 0 rgba(255, 255, 255, 0.35);
-    }
-
-    .btn-primary.orange-btn {
-      background: linear-gradient(180deg, #ffb229 0%, #ff7b00 60%, #e85d00 100%);
-      text-shadow: 0 2px 0 rgba(145, 50, 0, 0.55);
-      box-shadow:
-        0 7px 0 #b84900,
-        0 12px 22px rgba(184, 73, 0, 0.32),
-        inset 0 4px 0 rgba(255, 255, 255, 0.45);
-    }
-
-    .btn-primary.orange-btn:active {
-      box-shadow:
-        0 3px 0 #b84900,
-        0 5px 10px rgba(184, 73, 0, 0.24),
-        inset 0 3px 0 rgba(255, 255, 255, 0.35);
-    }
-
+    /* 3-Mode Selector */
     .mode-picker {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 0 0 14px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 0 0 12px;
       padding: 5px;
       background: #ffe8a3;
-      border-radius: 20px;
+      border-radius: 18px;
       border: 3px solid #ffd026;
     }
 
     .mode-btn {
       border: 3px solid transparent;
-      border-radius: 14px;
-      padding: 10px 8px;
-      background: rgba(255, 255, 255, 0.65);
+      border-radius: 13px;
+      padding: 8px 4px;
+      background: rgba(255, 255, 255, 0.72);
       color: #5b4d2b;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.82rem;
       font-weight: 900;
       cursor: pointer;
       display: flex;
@@ -300,7 +183,7 @@
     }
 
     .mode-btn .mode-sub {
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 700;
       opacity: 0.85;
     }
@@ -309,50 +192,450 @@
       background: linear-gradient(180deg, #32baff 0%, #0e7ef0 100%);
       color: #ffffff;
       border-color: #ffffff;
-      box-shadow: 0 4px 0 #0958b0, 0 6px 12px rgba(14, 126, 240, 0.28);
+      box-shadow: 0 4px 0 #0958b0, 0 5px 10px rgba(14, 126, 240, 0.26);
       transform: translateY(-1px);
     }
 
     .mode-btn.active.step-active {
       background: linear-gradient(180deg, #ffa826 0%, #f06000 100%);
-      box-shadow: 0 4px 0 #b34200, 0 6px 12px rgba(240, 96, 0, 0.28);
+      box-shadow: 0 4px 0 #b34200, 0 5px 10px rgba(240, 96, 0, 0.26);
+    }
+
+    .mode-btn.active.level-active {
+      background: linear-gradient(180deg, #b85cff 0%, #7d2ae8 100%);
+      box-shadow: 0 4px 0 #5214a8, 0 5px 10px rgba(125, 42, 232, 0.28);
+    }
+
+    /* Level Selector Strip (visible when Level Climb mode is selected) */
+    .level-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #f6ebff 0%, #ead8ff 100%);
+      border: 3px solid #c68cff;
+      border-radius: 16px;
+    }
+
+    .level-strip.hidden {
+      display: none;
+    }
+
+    .lvl-nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: linear-gradient(180deg, #a855f7, #7c3aed);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #5b21b6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lvl-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .lvl-info {
+      flex: 1;
+      text-align: center;
+    }
+
+    .lvl-name {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #5b21b6;
+    }
+
+    .lvl-desc {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #7c3aed;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 0 0 14px;
+      text-align: left;
+    }
+
+    .tip-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #ffe49b;
+      border-radius: 13px;
+      padding: 7px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #435c75;
+      line-height: 1.22;
+    }
+
+    .tip-icon {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .tip-icon.blue { background: linear-gradient(180deg, #32b5ff, #0e7ee6); }
+    .tip-icon.orange { background: linear-gradient(180deg, #ffa426, #f56200); }
+    .tip-icon.green { background: linear-gradient(180deg, #4ce329, #1ea314); }
+    .tip-icon.red { background: linear-gradient(180deg, #ff4b3e, #d91414); }
+
+    .stats-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 0 0 14px;
+    }
+
+    .stat-pill {
+      flex: 1;
+      background: #ffffff;
+      border: 3px solid #ffe08a;
+      border-radius: 16px;
+      padding: 8px 6px;
+      box-shadow: inset 0 -3px 0 #fff1c2;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #8b7b56;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #1a86f0;
+    }
+
+    /* Real Gift Unlock Reveal Box on Win Screen */
+    .gift-reveal {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fff8d6 0%, #ffe4a3 100%);
+      border: 3px solid #ffae00;
+      box-shadow: 0 6px 16px rgba(255, 166, 0, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .gift-reveal-preview {
+      flex-shrink: 0;
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #47dcff 0%, #1698ff 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(16, 120, 210, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gift-reveal-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .gift-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ff3b30;
+      color: #ffffff;
+      font-size: 0.66rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .gift-item-name {
+      display: block;
+      margin: 3px 0 2px;
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: #9c3d00;
+    }
+
+    .gift-item-cat {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #7a5c29;
+    }
+
+    .btn-wear-now {
+      margin-top: 6px;
+      padding: 5px 12px;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ff79c6 0%, #e0288f 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #a31465;
+    }
+
+    .btn-wear-now:disabled {
+      background: linear-gradient(180deg, #4ce329, #1ea314);
+      box-shadow: 0 3px 0 #11750b;
+      cursor: default;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 20px;
+      border: 4px solid #ffffff;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #5cf238 0%, #24c41c 58%, #15a310 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.32rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 0 rgba(10, 95, 12, 0.6);
+      box-shadow:
+        0 6px 0 #12800e,
+        0 10px 18px rgba(18, 128, 14, 0.3),
+        inset 0 4px 0 rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-primary:hover { filter: brightness(1.04); transform: translateY(-2px); }
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #12800e, 0 4px 8px rgba(18, 128, 14, 0.25);
+    }
+
+    .btn-primary.orange-btn {
+      background: linear-gradient(180deg, #ffb229 0%, #ff7b00 60%, #e85d00 100%);
+      text-shadow: 0 2px 0 rgba(145, 50, 0, 0.55);
+      box-shadow: 0 6px 0 #b84900, 0 10px 18px rgba(184, 73, 0, 0.3), inset 0 4px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-primary.orange-btn:active {
+      box-shadow: 0 2px 0 #b84900, 0 4px 8px rgba(184, 73, 0, 0.24);
+    }
+
+    .btn-primary.purple-btn {
+      background: linear-gradient(180deg, #c06bff 0%, #8631f2 60%, #6b1ad9 100%);
+      text-shadow: 0 2px 0 rgba(70, 12, 140, 0.55);
+      box-shadow: 0 6px 0 #4d10a3, 0 10px 18px rgba(77, 16, 163, 0.3), inset 0 4px 0 rgba(255, 255, 255, 0.45);
     }
 
     .btn-secondary {
+      flex: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      width: 100%;
-      margin-top: 10px;
-      padding: 10px 16px;
+      padding: 10px 12px;
       border: 3px solid #ffe08a;
       border-radius: 999px;
       background: #ffffff;
       color: #167ee6;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
       transition: transform 0.1s ease, background 0.12s ease;
       touch-action: manipulation;
     }
 
-    .btn-secondary:hover {
-      background: #fff9e6;
-      transform: translateY(-1px);
+    .btn-secondary.pink-sec {
+      border-color: #ffb8df;
+      color: #d62083;
+      background: #fff5fa;
     }
 
-    .btn-secondary:active {
-      transform: translateY(2px);
+    .btn-secondary:hover { transform: translateY(-1px); filter: brightness(0.99); }
+    .btn-secondary:active { transform: translateY(2px); }
+
+    /* Wardrobe Customization Modal */
+    .wardrobe-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 6px 0 12px;
+      padding: 10px 14px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #2cc8ff 0%, #73ecff 100%);
+      border: 4px solid #ffffff;
+      box-shadow: inset 0 -6px 0 rgba(14, 130, 210, 0.18), 0 6px 14px rgba(10, 96, 176, 0.18);
     }
 
-    @media (max-height: 540px) {
-      .card { padding: 16px 16px 18px; }
-      .badge-emoji { width: 60px; height: 60px; margin-top: -40px; }
-      .mode-picker { margin-bottom: 10px; }
-      .tips-grid { margin-bottom: 12px; }
-      .btn-primary { padding: 11px 20px; font-size: 1.25rem; }
+    .wardrobe-summary {
+      text-align: left;
+      color: #0b4880;
+    }
+
+    .wardrobe-count {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #ffd026;
+      color: #6b3c00;
+      font-size: 0.78rem;
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+
+    .wardrobe-hint {
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cat-tab {
+      padding: 8px 6px;
+      border: 3px solid #ffe08a;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #6b572c;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .cat-tab.active {
+      background: linear-gradient(180deg, #ff9924, #f05a00);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 3px 0 #b34200;
+    }
+
+    .wardrobe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .item-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 6px;
+      border-radius: 16px;
+      border: 3px solid #ffe08a;
+      background: #ffffff;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.12s ease;
+      font-family: inherit;
+    }
+
+    .item-tile:hover:not(.locked) { transform: translateY(-2px); border-color: #32baff; }
+
+    .item-tile.equipped {
+      border-color: #22c41c;
+      background: #eeffea;
+      box-shadow: 0 4px 0 #169912;
+    }
+
+    .item-tile.locked {
+      background: #f5efe0;
+      border-color: #e3d5b3;
+      cursor: not-allowed;
+      opacity: 0.82;
+    }
+
+    .item-tile canvas {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #d9f6ff, #b3ecff);
+    }
+
+    .item-tile.locked canvas {
+      background: linear-gradient(180deg, #f2e4c4, #e6d2a8);
+    }
+
+    .item-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #465a70;
+      line-height: 1.15;
+    }
+
+    .item-check {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #22c41c;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-height: 580px) {
+      .card { padding: 14px 16px 16px; }
+      .badge-emoji { width: 62px; height: 62px; }
+      .tips-grid { margin-bottom: 10px; }
+      .btn-primary { padding: 10px 16px; font-size: 1.15rem; }
     }
   </style>
 </head>
@@ -364,7 +647,7 @@
     <div id="start-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
       <div class="card">
         <div class="badge-emoji" aria-hidden="true">
-          <canvas id="preview-caggy" width="72" height="72"></canvas>
+          <canvas id="preview-caggy" width="76" height="76"></canvas>
         </div>
         <h1 id="start-title" class="title">JUMP CAGGY!</h1>
         <p id="start-subtitle" class="subtitle">Bounce up the grassy sky platforms and grab the giant Gift Box at the top!</p>
@@ -372,15 +655,28 @@
         <div class="mode-picker" role="tablist" aria-label="Game Mode">
           <button id="mode-auto-btn" class="mode-btn active" type="button" role="tab" aria-selected="true" data-mode="auto">
             <span>⚡ Auto Jump</span>
-            <span class="mode-sub">Continuous bounce</span>
+            <span class="mode-sub">Classic bounce</span>
           </button>
           <button id="mode-step-btn" class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="step">
             <span>🎯 Pick &amp; Jump</span>
-            <span class="mode-sub">Choose each island</span>
+            <span class="mode-sub">Choose islands</span>
+          </button>
+          <button id="mode-level-btn" class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="level">
+            <span>🏆 Level Climb</span>
+            <span class="mode-sub">Levels &amp; traps</span>
           </button>
         </div>
 
-        <div id="start-tips" class="tips-grid">
+        <div id="level-strip" class="level-strip hidden">
+          <button id="lvl-prev-btn" class="lvl-nav-btn" type="button" aria-label="Previous Level">◀</button>
+          <div class="lvl-info">
+            <span id="lvl-name" class="lvl-name">Level 1 · Sunny Meadow</span>
+            <span id="lvl-desc" class="lvl-desc">14 rows · Classic lookahead puzzle</span>
+          </div>
+          <button id="lvl-next-btn" class="lvl-nav-btn" type="button" aria-label="Next Level">▶</button>
+        </div>
+
+        <div class="tips-grid">
           <div class="tip-item">
             <span class="tip-icon blue">⇄</span>
             <span id="tip-1">Tap left/right or slide finger</span>
@@ -394,22 +690,39 @@
             <span id="tip-3">Auto-bounce on platforms</span>
           </div>
           <div class="tip-item">
-            <span class="tip-icon red">★</span>
-            <span id="tip-4">Reach 100% for the Gift!</span>
+            <span class="tip-icon red">🎁</span>
+            <span id="tip-4">Win Gifts to dress Caggy!</span>
           </div>
         </div>
+
         <button id="play-btn" class="btn-primary" type="button">▶ PLAY</button>
+        <div class="btn-row">
+          <button id="open-wardrobe-btn" class="btn-secondary pink-sec" type="button">🎨 Customize Caggy (<span id="unlock-badge">3/18</span>)</button>
+        </div>
       </div>
     </div>
 
-    <!-- Win Overlay -->
+    <!-- Win Overlay (with REAL Gift Unboxing!) -->
     <div id="win-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
       <div class="card">
         <div class="badge-emoji win" aria-hidden="true">
-          <canvas id="preview-gift" width="72" height="72"></canvas>
+          <canvas id="preview-gift" width="76" height="76"></canvas>
         </div>
         <h1 id="win-title" class="title win-title">YOU WIN!</h1>
-        <p class="subtitle">Woohoo! Caggy opened the Giant Gift Box at the top of the sky!</p>
+        <p id="win-subtitle" class="subtitle">Woohoo! Caggy opened the Giant Gift Box at the top of the sky!</p>
+
+        <div id="gift-reveal" class="gift-reveal">
+          <div class="gift-reveal-preview">
+            <canvas id="gift-reward-canvas" width="64" height="64"></canvas>
+          </div>
+          <div class="gift-reveal-info">
+            <span id="gift-tag" class="gift-tag">🎁 NEW GIFT UNLOCKED!</span>
+            <span id="gift-item-name" class="gift-item-name">Super Hero Cape</span>
+            <span id="gift-item-cat" class="gift-item-cat">Outfit · Ready in Wardrobe</span>
+            <button id="wear-gift-btn" class="btn-wear-now" type="button">✨ Wear It Now!</button>
+          </div>
+        </div>
+
         <div class="stats-row">
           <div class="stat-pill">
             <span class="stat-label">Climb</span>
@@ -424,8 +737,13 @@
             <span id="win-time" class="stat-value">0s</span>
           </div>
         </div>
+
+        <button id="win-next-btn" class="btn-primary purple-btn" type="button" style="display:none; margin-bottom: 8px;">▶ NEXT LEVEL</button>
         <button id="win-again-btn" class="btn-primary" type="button">↻ PLAY AGAIN</button>
-        <button id="win-switch-btn" class="btn-secondary" type="button">⇄ Switch Mode</button>
+        <div class="btn-row">
+          <button id="win-wardrobe-btn" class="btn-secondary pink-sec" type="button">🎨 Wardrobe</button>
+          <button id="win-menu-btn" class="btn-secondary" type="button">☰ Modes</button>
+        </div>
       </div>
     </div>
 
@@ -433,7 +751,7 @@
     <div id="gameover-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
       <div class="card">
         <div class="badge-emoji gameover" aria-hidden="true">
-          <canvas id="preview-oops" width="72" height="72"></canvas>
+          <canvas id="preview-oops" width="76" height="76"></canvas>
         </div>
         <h1 id="gameover-title" class="title">GAME OVER</h1>
         <p id="over-subtitle" class="subtitle">Nice jumping! Try again and reach the Gift Box!</p>
@@ -451,8 +769,35 @@
             <span id="over-bounces" class="stat-value">0</span>
           </div>
         </div>
-        <button id="over-again-btn" class="btn-primary orange-btn" type="button">↻ PLAY AGAIN</button>
-        <button id="over-switch-btn" class="btn-secondary" type="button">⇄ Switch Mode</button>
+        <button id="over-again-btn" class="btn-primary orange-btn" type="button">↻ TRY AGAIN</button>
+        <div class="btn-row">
+          <button id="over-wardrobe-btn" class="btn-secondary pink-sec" type="button">🎨 Customize</button>
+          <button id="over-menu-btn" class="btn-secondary" type="button">☰ Modes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wardrobe / Customization Overlay -->
+    <div id="wardrobe-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wardrobe-title">
+      <div class="card wardrobe-card">
+        <h2 id="wardrobe-title" class="title" style="font-size: 1.8rem; margin-bottom: 4px;">CAGGY WARDROBE</h2>
+        <div class="wardrobe-stage">
+          <canvas id="wardrobe-preview" width="110" height="110"></canvas>
+          <div class="wardrobe-summary">
+            <span id="wardrobe-count" class="wardrobe-count">🎁 3 / 18 Unlocked</span>
+            <p class="wardrobe-hint">Reach the Giant Gift Box at the top of any mode to unlock new Hair, Faces &amp; Outfits!</p>
+          </div>
+        </div>
+
+        <div class="cat-tabs" role="tablist">
+          <button class="cat-tab active" type="button" data-cat="hair">💇 Hair</button>
+          <button class="cat-tab" type="button" data-cat="face">😊 Face</button>
+          <button class="cat-tab" type="button" data-cat="outfit">👕 Outfit</button>
+        </div>
+
+        <div id="wardrobe-grid" class="wardrobe-grid"></div>
+
+        <button id="wardrobe-close-btn" class="btn-primary" type="button">✓ DONE</button>
       </div>
     </div>
   </div>
@@ -462,125 +807,93 @@
       "use strict";
 
       /* ======================================================================
-         1. WEB AUDIO API RETRO ARCADE SOUND SYNTHESIZER (No external files)
+         1. WEB AUDIO API RETRO ARCADE SOUND SYNTHESIZER
          ====================================================================== */
       class SoundEngine {
         constructor() {
           this.ctx = null;
           this.muted = false;
         }
-
         unlock() {
           if (!this.ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return;
             this.ctx = new AudioCtx();
           }
-          if (this.ctx.state === "suspended") {
-            this.ctx.resume().catch(() => {});
-          }
+          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
         }
-
         toggleMute() {
           this.muted = !this.muted;
           if (!this.muted) this.playClick();
           return this.muted;
         }
+        _ok() { return !this.muted && this.ctx && this.ctx.state === "running"; }
 
-        _canPlay() {
-          return !this.muted && this.ctx && this.ctx.state === "running";
-        }
-
-        playJump(bright = false) {
+        playJump(bright = false, streak = 0) {
           this.unlock();
-          if (!this._canPlay()) return;
+          if (!this._ok()) return;
           const t = this.ctx.currentTime;
-
+          const pitchBoost = Math.min(1.42, 1 + streak * 0.055);
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = "sine";
-          const startFreq = bright ? 290 : 230;
-          const peakFreq = bright ? 680 : 560;
-          osc.frequency.setValueAtTime(startFreq, t);
-          osc.frequency.exponentialRampToValueAtTime(peakFreq, t + 0.13);
-
+          const f0 = (bright ? 290 : 230) * pitchBoost;
+          const f1 = (bright ? 680 : 560) * pitchBoost;
+          osc.frequency.setValueAtTime(f0, t);
+          osc.frequency.exponentialRampToValueAtTime(f1, t + 0.13);
           gain.gain.setValueAtTime(0.001, t);
-          gain.gain.linearRampToValueAtTime(0.22, t + 0.015);
+          gain.gain.linearRampToValueAtTime(0.21, t + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
-
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(t);
           osc.stop(t + 0.18);
+        }
 
-          // Soft playful triangle harmonic
-          const osc2 = this.ctx.createOscillator();
-          const gain2 = this.ctx.createGain();
-          osc2.type = "triangle";
-          osc2.frequency.setValueAtTime(startFreq * 1.5, t);
-          osc2.frequency.exponentialRampToValueAtTime(peakFreq * 1.25, t + 0.11);
-          gain2.gain.setValueAtTime(0.08, t);
-          gain2.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-          osc2.connect(gain2);
-          gain2.connect(this.ctx.destination);
-          osc2.start(t);
-          osc2.stop(t + 0.13);
+        playSpring() {
+          this.unlock();
+          if (!this._ok()) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, t);
+          osc.frequency.exponentialRampToValueAtTime(1120, t + 0.24);
+          g.gain.setValueAtTime(0.24, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.29);
         }
 
         playBreak() {
           this.unlock();
-          if (!this._canPlay()) return;
+          if (!this._ok()) return;
           const t = this.ctx.currentTime;
-
-          // Short noise burst for woody snap
-          const bufferSize = Math.floor(this.ctx.sampleRate * 0.14);
-          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
-          }
-          const noise = this.ctx.createBufferSource();
-          noise.buffer = buffer;
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(950, t);
-          filter.Q.setValueAtTime(1.4, t);
-
-          const nGain = this.ctx.createGain();
-          nGain.gain.setValueAtTime(0.24, t);
-          nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-
-          noise.connect(filter);
-          filter.connect(nGain);
-          nGain.connect(this.ctx.destination);
-          noise.start(t);
-
-          // Two tumbling crack tones
-          [240, 155].forEach((freq, idx) => {
-            const osc = this.ctx.createOscillator();
-            const g = this.ctx.createGain();
-            osc.type = "square";
-            const st = t + idx * 0.045;
-            osc.frequency.setValueAtTime(freq, st);
-            osc.frequency.exponentialRampToValueAtTime(freq * 0.55, st + 0.08);
-            g.gain.setValueAtTime(0.09, st);
-            g.gain.exponentialRampToValueAtTime(0.001, st + 0.085);
-            osc.connect(g);
-            g.connect(this.ctx.destination);
-            osc.start(st);
-            osc.stop(st + 0.09);
-          });
+          const len = Math.floor(this.ctx.sampleRate * 0.14);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = "bandpass";
+          flt.frequency.setValueAtTime(920, t);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.24, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          src.connect(flt);
+          flt.connect(g);
+          g.connect(this.ctx.destination);
+          src.start(t);
         }
 
         playBoost() {
           this.unlock();
-          if (!this._canPlay()) return;
+          if (!this._ok()) return;
           const t = this.ctx.currentTime;
-
-          // Bright ascending arcade power chord
-          const notes = [440, 587.33, 880];
-          notes.forEach((f, idx) => {
+          [440, 587.33, 880].forEach((f, idx) => {
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
             osc.type = "triangle";
@@ -594,34 +907,12 @@
             osc.start(st);
             osc.stop(st + 0.21);
           });
-
-          // Airy whoosh
-          const len = Math.floor(this.ctx.sampleRate * 0.22);
-          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-          const ch = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) {
-            ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
-          }
-          const src = this.ctx.createBufferSource();
-          src.buffer = buf;
-          const flt = this.ctx.createBiquadFilter();
-          flt.type = "bandpass";
-          flt.frequency.setValueAtTime(600, t);
-          flt.frequency.exponentialRampToValueAtTime(2400, t + 0.2);
-          const wg = this.ctx.createGain();
-          wg.gain.setValueAtTime(0.14, t);
-          wg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-          src.connect(flt);
-          flt.connect(wg);
-          wg.connect(this.ctx.destination);
-          src.start(t);
         }
 
         playWinFanfare() {
           this.unlock();
-          if (!this._canPlay()) return;
+          if (!this._ok()) return;
           const t = this.ctx.currentTime;
-          // Cheerful C-major fanfare: C5 E5 G5 C6 (hold + sparkle)
           const seq = [
             { f: 523.25, at: 0.00, dur: 0.14, type: "triangle" },
             { f: 659.25, at: 0.11, dur: 0.14, type: "triangle" },
@@ -632,7 +923,7 @@
             { f: 1318.5, at: 0.50, dur: 0.35, type: "sine" },
             { f: 1567.98, at: 0.60, dur: 0.40, type: "sine" }
           ];
-          seq.forEach(n => {
+          seq.forEach((n) => {
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
             osc.type = n.type;
@@ -647,9 +938,28 @@
           });
         }
 
+        playUnlockChime() {
+          this.unlock();
+          if (!this._ok()) return;
+          const t = this.ctx.currentTime;
+          [587.33, 880, 1174.66].forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "sine";
+            const st = t + idx * 0.06;
+            osc.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.14, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + 0.22);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(st);
+            osc.stop(st + 0.24);
+          });
+        }
+
         playFall() {
           this.unlock();
-          if (!this._canPlay()) return;
+          if (!this._ok()) return;
           const t = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
@@ -666,7 +976,7 @@
 
         playClick() {
           this.unlock();
-          if (!this._canPlay()) return;
+          if (!this._ok()) return;
           const t = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
@@ -681,11 +991,156 @@
           osc.stop(t + 0.065);
         }
       }
-
       const sound = new SoundEngine();
 
       /* ======================================================================
-         2. DOM REFERENCES & CANVAS SETUP
+         2. WARDROBE & REAL GIFT BOX REWARD SYSTEM (18 Procedural Cosmetics)
+         ====================================================================== */
+      const CATALOG = {
+        hair: [
+          { id: "blonde", name: "Sunny Blonde", starter: true },
+          { id: "spiky_brown", name: "Cocoa Spikes" },
+          { id: "pink_puffs", name: "Berry Puffs" },
+          { id: "aqua_wave", name: "Ocean Wave" },
+          { id: "violet_crown", name: "Royal Crown" },
+          { id: "rainbow_tuft", name: "Rainbow Swirl" }
+        ],
+        face: [
+          { id: "classic", name: "Blue Eyes", starter: true },
+          { id: "cool_shades", name: "Star Shades" },
+          { id: "heart_eyes", name: "Sparkle Eyes" },
+          { id: "cat_whiskers", name: "Kitty Cute" },
+          { id: "hero_mask", name: "Super Mask" },
+          { id: "aviator_goggles", name: "Sky Goggles" }
+        ],
+        outfit: [
+          { id: "blue_crown", name: "Blue Crown", starter: true },
+          { id: "red_hero", name: "Hero Cape" },
+          { id: "astro_suit", name: "Space Suit" },
+          { id: "dino_hoodie", name: "Dino Green" },
+          { id: "princess_star", name: "Star Tunic" },
+          { id: "ninja_gold", name: "Gold Ninja" }
+        ]
+      };
+
+      // Curated gift unlock order (alternating Outfit / Face / Hair for exciting progression!)
+      const GIFT_QUEUE = [
+        { cat: "outfit", id: "red_hero" },
+        { cat: "face", id: "cool_shades" },
+        { cat: "hair", id: "violet_crown" },
+        { cat: "outfit", id: "astro_suit" },
+        { cat: "face", id: "cat_whiskers" },
+        { cat: "hair", id: "pink_puffs" },
+        { cat: "outfit", id: "dino_hoodie" },
+        { cat: "face", id: "hero_mask" },
+        { cat: "hair", id: "aqua_wave" },
+        { cat: "outfit", id: "princess_star" },
+        { cat: "face", id: "heart_eyes" },
+        { cat: "hair", id: "spiky_brown" },
+        { cat: "outfit", id: "ninja_gold" },
+        { cat: "face", id: "aviator_goggles" },
+        { cat: "hair", id: "rainbow_tuft" }
+      ];
+
+      const wardrobe = {
+        equipped: { hair: "blonde", face: "classic", outfit: "blue_crown" },
+        unlocked: new Set(["hair:blonde", "face:classic", "outfit:blue_crown"]),
+        activeTab: "hair",
+        lastWonGift: null,
+        returnOverlay: null
+      };
+
+      function loadWardrobe() {
+        try {
+          const savedEq = JSON.parse(localStorage.getItem("jump_caggy_equipped") || "null");
+          if (savedEq && typeof savedEq === "object") {
+            if (CATALOG.hair.some((i) => i.id === savedEq.hair)) wardrobe.equipped.hair = savedEq.hair;
+            if (CATALOG.face.some((i) => i.id === savedEq.face)) wardrobe.equipped.face = savedEq.face;
+            if (CATALOG.outfit.some((i) => i.id === savedEq.outfit)) wardrobe.equipped.outfit = savedEq.outfit;
+          }
+          const savedUnlocks = JSON.parse(localStorage.getItem("jump_caggy_unlocks") || "null");
+          if (Array.isArray(savedUnlocks)) {
+            savedUnlocks.forEach((k) => wardrobe.unlocked.add(k));
+          }
+        } catch (_) {}
+      }
+
+      function saveWardrobe() {
+        try {
+          localStorage.setItem("jump_caggy_equipped", JSON.stringify(wardrobe.equipped));
+          localStorage.setItem("jump_caggy_unlocks", JSON.stringify(Array.from(wardrobe.unlocked)));
+        } catch (_) {}
+      }
+
+      function getCatalogItem(cat, id) {
+        return CATALOG[cat].find((i) => i.id === id) || CATALOG[cat][0];
+      }
+
+      function unlockNextGift() {
+        for (let i = 0; i < GIFT_QUEUE.length; i++) {
+          const entry = GIFT_QUEUE[i];
+          const key = `${entry.cat}:${entry.id}`;
+          if (!wardrobe.unlocked.has(key)) {
+            wardrobe.unlocked.add(key);
+            saveWardrobe();
+            const item = getCatalogItem(entry.cat, entry.id);
+            return { cat: entry.cat, id: entry.id, name: item.name, isNew: true };
+          }
+        }
+        return null; // All 15 gifts unlocked!
+      }
+
+      function getTotalCatalogCount() {
+        return CATALOG.hair.length + CATALOG.face.length + CATALOG.outfit.length;
+      }
+
+      loadWardrobe();
+
+      /* ======================================================================
+         3. LEVEL DEFINITIONS (Progressive Height, Sky Themes & Obstacles)
+         ====================================================================== */
+      const LEVEL_THEMES = [
+        { name: "Sunny Meadow", top: "#0ea5ff", mid: "#1ec4ff", bot: "#45e6ff", mt1: "rgba(86,245,232,0.34)", mt2: "rgba(56,240,220,0.48)", stars: false, rainbow: false },
+        { name: "Breezy Hills", top: "#0d94f5", mid: "#2ec2ff", bot: "#8af0ff", mt1: "rgba(110,242,208,0.36)", mt2: "rgba(74,230,185,0.48)", stars: false, rainbow: false },
+        { name: "Sunset Peaks", top: "#2c73eb", mid: "#7394ff", bot: "#ffb699", mt1: "rgba(255,190,150,0.35)", mt2: "rgba(255,155,130,0.46)", stars: false, rainbow: false },
+        { name: "Starlight Sky", top: "#102a78", mid: "#1f54b8", bot: "#46a6eb", mt1: "rgba(110,185,255,0.28)", mt2: "rgba(80,215,245,0.40)", stars: true, rainbow: false },
+        { name: "Rainbow Summit", top: "#1796ff", mid: "#35cbff", bot: "#8bf2ff", mt1: "rgba(130,245,235,0.34)", mt2: "rgba(95,238,218,0.46)", stars: false, rainbow: true }
+      ];
+
+      function getLevelConfig(lvl) {
+        const level = Math.max(1, lvl);
+        const theme = LEVEL_THEMES[(level - 1) % LEVEL_THEMES.length];
+        const totalRows = Math.min(36, 10 + level * 4);
+        const hasCrumble = level >= 2;
+        const hasSprings = level >= 2;
+        const hasMoving = level >= 3;
+        const hasThorns = level >= 3;
+
+        const featureTags = [];
+        if (level === 1) featureTags.push("Classic lookahead puzzle");
+        else {
+          if (hasCrumble) featureTags.push("Crumble");
+          if (hasSprings) featureTags.push("Springs");
+          if (hasMoving) featureTags.push("Moving");
+          if (hasThorns) featureTags.push("Thorns");
+        }
+
+        return {
+          level,
+          theme,
+          totalRows,
+          crumbleChance: hasCrumble ? Math.min(0.30, 0.16 + (level - 2) * 0.05) : 0,
+          crumbleTime: Math.max(1.85, 2.9 - (level - 2) * 0.22),
+          springChance: hasSprings ? 0.15 : 0,
+          movingChance: hasMoving ? Math.min(0.28, 0.15 + (level - 3) * 0.05) : 0,
+          movingSpeed: 62 + Math.min(55, (level - 2) * 11),
+          thornChance: hasThorns ? Math.min(0.42, 0.24 + (level - 3) * 0.07) : 0,
+          desc: `${totalRows} rows · ${featureTags.join(" + ")}`
+        };
+      }
+
+      /* ======================================================================
+         4. DOM REFERENCES & CANVAS SETUP
          ====================================================================== */
       const canvas = document.getElementById("game-canvas");
       const ctx = canvas.getContext("2d");
@@ -693,20 +1148,40 @@
       const startOverlay = document.getElementById("start-overlay");
       const winOverlay = document.getElementById("win-overlay");
       const gameoverOverlay = document.getElementById("gameover-overlay");
+      const wardrobeOverlay = document.getElementById("wardrobe-overlay");
 
       const startSubtitleEl = document.getElementById("start-subtitle");
       const modeAutoBtn = document.getElementById("mode-auto-btn");
       const modeStepBtn = document.getElementById("mode-step-btn");
+      const modeLevelBtn = document.getElementById("mode-level-btn");
+      const levelStripEl = document.getElementById("level-strip");
+      const lvlPrevBtn = document.getElementById("lvl-prev-btn");
+      const lvlNextBtn = document.getElementById("lvl-next-btn");
+      const lvlNameEl = document.getElementById("lvl-name");
+      const lvlDescEl = document.getElementById("lvl-desc");
       const tip1El = document.getElementById("tip-1");
       const tip2El = document.getElementById("tip-2");
       const tip3El = document.getElementById("tip-3");
       const tip4El = document.getElementById("tip-4");
+      const unlockBadgeEl = document.getElementById("unlock-badge");
 
       const playBtn = document.getElementById("play-btn");
+      const openWardrobeBtn = document.getElementById("open-wardrobe-btn");
+      const winNextBtn = document.getElementById("win-next-btn");
       const winAgainBtn = document.getElementById("win-again-btn");
+      const winWardrobeBtn = document.getElementById("win-wardrobe-btn");
+      const winMenuBtn = document.getElementById("win-menu-btn");
       const overAgainBtn = document.getElementById("over-again-btn");
-      const winSwitchBtn = document.getElementById("win-switch-btn");
-      const overSwitchBtn = document.getElementById("over-switch-btn");
+      const overWardrobeBtn = document.getElementById("over-wardrobe-btn");
+      const overMenuBtn = document.getElementById("over-menu-btn");
+
+      const winTitleEl = document.getElementById("win-title");
+      const winSubtitleEl = document.getElementById("win-subtitle");
+      const giftTagEl = document.getElementById("gift-tag");
+      const giftItemNameEl = document.getElementById("gift-item-name");
+      const giftItemCatEl = document.getElementById("gift-item-cat");
+      const wearGiftBtn = document.getElementById("wear-gift-btn");
+      const giftRewardCanvas = document.getElementById("gift-reward-canvas");
 
       const winBouncesLabelEl = document.getElementById("win-bounces-label");
       const winBouncesEl = document.getElementById("win-bounces");
@@ -717,7 +1192,12 @@
       const overBouncesLabelEl = document.getElementById("over-bounces-label");
       const overBouncesEl = document.getElementById("over-bounces");
 
-      // Virtual world dimensions (dynamically adjusted to viewport aspect ratio)
+      const wardrobePreviewCanvas = document.getElementById("wardrobe-preview");
+      const wardrobeCountEl = document.getElementById("wardrobe-count");
+      const wardrobeGridEl = document.getElementById("wardrobe-grid");
+      const wardrobeCloseBtn = document.getElementById("wardrobe-close-btn");
+      const catTabBtns = Array.from(document.querySelectorAll(".cat-tab"));
+
       let cssW = window.innerWidth;
       let cssH = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -734,36 +1214,33 @@
 
         const aspect = cssW / Math.max(1, cssH);
         if (aspect < 0.72) {
-          // Portrait mobile: keep comfortable horizontal play space
           worldW = 480;
           worldH = Math.round(worldW / aspect);
         } else {
-          // Landscape tablets & desktops: match reference 720 logical height
           worldH = 720;
           worldW = Math.round(worldH * aspect);
         }
         viewScale = cssW / worldW;
-
         computeHudGeometry();
       }
 
       /* ======================================================================
-         3. GAME CONSTANTS & STATE
+         5. GAME CONSTANTS & STATE
          ====================================================================== */
-      const GRAVITY = 1520;         // px/s^2
-      const JUMP_VY = -855;         // px/s (~240px apex)
-      const BOOST_VY = -1240;       // px/s (~505px super boost apex)
-      const BOOST_COOLDOWN = 3.2;   // seconds
-      const GOAL_HEIGHT = 6400;     // Auto Jump climb height in logical pixels
+      const GRAVITY = 1520;
+      const JUMP_VY = -855;
+      const SPRING_VY = -1260;
+      const BOOST_VY = -1240;
+      const BOOST_COOLDOWN = 3.2;
+      const GOAL_HEIGHT = 6400;
 
-      // Mode 2 (Pick & Jump) puzzle constants
-      const STEP_TOTAL_ROWS = 18;
       const STEP_ROW_GAP = 112;
-      const STEP_JUMP_DURATION = 0.42;
+      const STEP_JUMP_DURATION = 0.41;
 
       const MODE = {
         AUTO: "auto",
-        STEP: "step"
+        STEP: "step",
+        LEVEL: "level"
       };
 
       const STATE = {
@@ -778,70 +1255,79 @@
       let gameState = STATE.MENU;
       let globalTime = 0;
       let runTime = 0;
-      const bestByMode = { auto: 0, step: 0 };
+
+      // Saved progression
+      const bestByMode = { auto: 0, step: 0, level: 0 };
+      let currentLevel = 1;
+      let highestUnlockedLevel = 1;
       try {
         bestByMode.auto = parseInt(localStorage.getItem("jump_caggy_best_auto") || localStorage.getItem("jump_caggy_best") || "0", 10) || 0;
         bestByMode.step = parseInt(localStorage.getItem("jump_caggy_best_step") || "0", 10) || 0;
+        bestByMode.level = parseInt(localStorage.getItem("jump_caggy_best_level") || "0", 10) || 0;
+        highestUnlockedLevel = Math.max(1, parseInt(localStorage.getItem("jump_caggy_max_lvl") || "1", 10) || 1);
+        currentLevel = highestUnlockedLevel;
       } catch (_) {}
 
-      // Camera tracks top of screen in world Y (negative goes UP!)
+      let activeTheme = LEVEL_THEMES[0];
       let cameraY = 0;
       let startBaseY = 580;
       let maxClimbPx = 0;
-      let progress = 0;         // 0..1
-      let displayProgress = 0;  // smoothly animated bar fill
+      let progress = 0;
+      let displayProgress = 0;
       let bounceCount = 0;
       let winCelebrateTimer = 0;
-
-      // Boost state (Auto Jump mode)
       let boostCooldown = 0;
-      let boostFlash = 0;
 
-      // Pick & Jump mode state
+      // Step & Level Climb controller state
       const stepCtrl = {
-        phase: "idle",          // "idle" | "jumping" | "falling_short"
+        phase: "idle", // "idle" | "jumping" | "springing" | "falling_short" | "thorn_fall"
+        totalRows: 16,
         currentRow: 0,
         currentPlat: null,
-        selectedPlat: null,
+        selectedPlat: null, // ONLY set by keyboard or mouse hover on row >= 2
         hoverPlat: null,
         maxStepDx: 260,
         jumpStartX: 0,
         jumpStartY: 0,
         jumpTargetPlat: null,
         jumpTimer: 0,
+        jumpDur: STEP_JUMP_DURATION,
+        jumpArcH: 92,
         fallSoundPlayed: false,
-        deadEndFall: false
+        failReason: "deadend", // "deadend" | "crumble" | "thorn"
+        streak: 0,
+        crumbleLeft: 0,
+        crumbleMax: 2.6,
+        levelConfig: getLevelConfig(1)
       };
 
-      // Character ("Caggy")
       const caggy = {
         x: 480,
-        y: 520,       // feet position
+        y: 520,
         vx: 0,
         vy: 0,
-        facing: 1,    // 1 right, -1 left
+        facing: 1,
         scaleX: 1,
         scaleY: 1,
-        targetScaleX: 1,
-        targetScaleY: 1,
         blinkTimer: 2.4,
         isBlinking: false,
         boostAura: 0,
-        mood: "happy", // happy | excited | oops | win
+        mood: "happy",
         footHalfW: 24,
         bodyH: 74
       };
 
-      // World Entities
       let platforms = [];
       let brokenPieces = [];
       let particles = [];
+      let floatingTexts = [];
       let confetti = [];
       let clouds = [];
+      let skyStars = [];
       let giftGoal = null;
       let highestGenY = 0;
+      let wardrobeBounce = 0;
 
-      // HUD Geometry (in world coordinates)
       const hud = {
         barX: 34,
         barTop: 220,
@@ -859,14 +1345,12 @@
         const topSafe = compact ? 42 : 46;
         const bottomSafe = compact ? 52 : 58;
 
-        // Left progress bar (matching tall red/yellow vertical bar on left)
         hud.barW = compact ? 22 : 28;
         hud.barX = marginX + hud.barW * 0.5;
         hud.barH = Math.min(worldH * 0.56, 420);
         hud.barTop = worldH - hud.barH - 18;
         hud.giftBadgeR = compact ? 23 : 27;
 
-        // Top-right yellow X button & subtle mute toggle next to it
         const closeR = compact ? 25 : 28;
         hud.closeBtn.r = closeR;
         hud.closeBtn.x = worldW - marginX - closeR + 4;
@@ -877,51 +1361,162 @@
         hud.muteBtn.x = hud.closeBtn.x - closeR - muteR - 14;
         hud.muteBtn.y = hud.closeBtn.y;
 
-        // Bottom-right orange boost / jump button (↗)
         const boostR = compact ? 31 : 35;
         hud.boostBtn.r = boostR;
         hud.boostBtn.x = worldW - marginX - boostR + 2;
         hud.boostBtn.y = worldH - bottomSafe;
       }
 
-      function setGameMode(mode) {
-        gameMode = mode === MODE.STEP ? MODE.STEP : MODE.AUTO;
-        const isStep = gameMode === MODE.STEP;
+      function isStepBasedMode() {
+        return gameMode === MODE.STEP || gameMode === MODE.LEVEL;
+      }
 
-        modeAutoBtn.classList.toggle("active", !isStep);
-        modeAutoBtn.setAttribute("aria-selected", String(!isStep));
+      function updateLevelStripUI() {
+        const cfg = getLevelConfig(currentLevel);
+        lvlNameEl.textContent = `Level ${cfg.level} · ${cfg.theme.name}`;
+        lvlDescEl.textContent = cfg.desc;
+        lvlPrevBtn.disabled = currentLevel <= 1;
+        lvlNextBtn.disabled = currentLevel >= highestUnlockedLevel;
+      }
+
+      function setGameMode(mode) {
+        gameMode = mode;
+        const isAuto = mode === MODE.AUTO;
+        const isStep = mode === MODE.STEP;
+        const isLevel = mode === MODE.LEVEL;
+
+        modeAutoBtn.classList.toggle("active", isAuto);
+        modeAutoBtn.setAttribute("aria-selected", String(isAuto));
         modeStepBtn.classList.toggle("active", isStep);
         modeStepBtn.classList.toggle("step-active", isStep);
         modeStepBtn.setAttribute("aria-selected", String(isStep));
+        modeLevelBtn.classList.toggle("active", isLevel);
+        modeLevelBtn.classList.toggle("level-active", isLevel);
+        modeLevelBtn.setAttribute("aria-selected", String(isLevel));
 
-        if (isStep) {
-          startSubtitleEl.textContent = "Stand on each island, look ahead, and tap the right island above to reach the Gift Box!";
-          tip1El.textContent = "Tap any island above to jump";
-          tip2El.textContent = "Look ahead 1-2 rows first!";
-          tip3El.textContent = "Wrong island = fall next jump";
-          tip4El.textContent = "Reach 100% for the Gift!";
-          winSwitchBtn.textContent = "⇄ Switch to Auto Jump";
-          overSwitchBtn.textContent = "⇄ Switch to Auto Jump";
-        } else {
+        levelStripEl.classList.toggle("hidden", !isLevel);
+        if (isLevel) updateLevelStripUI();
+
+        if (isAuto) {
           startSubtitleEl.textContent = "Bounce up the grassy sky platforms and grab the giant Gift Box at the top!";
           tip1El.textContent = "Tap left/right or slide finger";
           tip2El.textContent = "Tap boost or Space to fly";
           tip3El.textContent = "Auto-bounce on platforms";
-          tip4El.textContent = "Reach 100% for the Gift!";
-          winSwitchBtn.textContent = "⇄ Switch to Pick & Jump";
-          overSwitchBtn.textContent = "⇄ Switch to Pick & Jump";
+          tip4El.textContent = "Win Gifts to dress Caggy!";
+        } else if (isStep) {
+          startSubtitleEl.textContent = "Stand on each island, look ahead, and tap the right island above!";
+          tip1El.textContent = "Tap any island above to jump";
+          tip2El.textContent = "First 2 rows guide you!";
+          tip3El.textContent = "Wrong island = dead-end fall";
+          tip4El.textContent = "Win Gifts to dress Caggy!";
+        } else {
+          startSubtitleEl.textContent = "Climb higher each level with Crumble, Moving, Spring & Thorn obstacles!";
+          tip1El.textContent = "Tap islands to climb levels";
+          tip2El.textContent = "Watch for crumble & thorns!";
+          tip3El.textContent = "Springs boost you 2 rows up!";
+          tip4El.textContent = "Every level unlocks a Gift!";
         }
 
-        if (gameState === STATE.MENU) {
-          resetWorld(true);
-        }
+        if (gameState === STATE.MENU) resetWorld(true);
       }
 
       /* ======================================================================
-         4. INPUT HANDLING (Keyboard + Tap-Half + Drag + Pick & Jump Islands)
+         6. WARDROBE UI & GIFT REVEAL HANDLERS
+         ====================================================================== */
+      function updateUnlockBadges() {
+        const count = wardrobe.unlocked.size;
+        const total = getTotalCatalogCount();
+        unlockBadgeEl.textContent = `${count}/${total}`;
+        wardrobeCountEl.textContent = `🎁 ${count} / ${total} Unlocked`;
+      }
+
+      function renderWardrobePreview() {
+        const wctx = wardrobePreviewCanvas.getContext("2d");
+        wctx.clearRect(0, 0, 110, 110);
+        const hop = Math.sin(wardrobeBounce * Math.PI) * 10;
+        const sx = 1 - Math.sin(wardrobeBounce * Math.PI) * 0.1;
+        const sy = 1 + Math.sin(wardrobeBounce * Math.PI) * 0.14;
+        drawCaggy(wctx, 55, 102 - hop, {
+          scaleX: 1.08 * sx,
+          scaleY: 1.08 * sy,
+          vy: hop > 1 ? -150 : 0,
+          mood: hop > 1 ? "excited" : "happy",
+          look: wardrobe.equipped
+        });
+      }
+
+      function renderWardrobeGrid() {
+        const cat = wardrobe.activeTab;
+        const items = CATALOG[cat];
+        wardrobeGridEl.innerHTML = "";
+        updateUnlockBadges();
+
+        items.forEach((item) => {
+          const key = `${cat}:${item.id}`;
+          const unlocked = wardrobe.unlocked.has(key);
+          const equipped = wardrobe.equipped[cat] === item.id;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "item-tile" + (equipped ? " equipped" : "") + (!unlocked ? " locked" : "");
+          btn.disabled = !unlocked;
+
+          const tileCanvas = document.createElement("canvas");
+          tileCanvas.width = 64;
+          tileCanvas.height = 64;
+          const tctx = tileCanvas.getContext("2d");
+
+          if (unlocked) {
+            const previewLook = { ...wardrobe.equipped, [cat]: item.id };
+            const offsetY = cat === "hair" ? 80 : (cat === "face" ? 76 : 62);
+            const scale = cat === "outfit" ? 0.78 : 0.92;
+            drawCaggy(tctx, 32, offsetY, { scaleX: scale, scaleY: scale, mood: "happy", look: previewLook });
+          } else {
+            drawGiftBoxSprite(tctx, 32, 36, 34, 30, 0);
+          }
+
+          const label = document.createElement("span");
+          label.className = "item-label";
+          label.textContent = unlocked ? item.name : "🔒 Gift";
+
+          btn.appendChild(tileCanvas);
+          btn.appendChild(label);
+
+          if (equipped) {
+            const chk = document.createElement("span");
+            chk.className = "item-check";
+            chk.textContent = "✓";
+            btn.appendChild(chk);
+          }
+
+          if (unlocked) {
+            btn.addEventListener("click", () => {
+              wardrobe.equipped[cat] = item.id;
+              saveWardrobe();
+              wardrobeBounce = 1;
+              sound.playUnlockChime();
+              renderWardrobeGrid();
+              renderOverlayBadges();
+              renderWardrobePreview();
+            });
+          }
+
+          wardrobeGridEl.appendChild(btn);
+        });
+      }
+
+      function openWardrobe(returnTo) {
+        sound.playClick();
+        wardrobe.returnOverlay = returnTo;
+        showOverlay(wardrobeOverlay);
+        renderWardrobeGrid();
+        renderWardrobePreview();
+      }
+
+      /* ======================================================================
+         7. INPUT HANDLING (Auto Jump + Pick & Jump / Level Climb)
          ====================================================================== */
       const keys = { left: false, right: false };
-
       const touchCtrl = {
         active: false,
         pointerId: null,
@@ -934,9 +1529,10 @@
 
       function clientToWorld(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        const wx = ((clientX - rect.left) / Math.max(1, rect.width)) * worldW;
-        const wy = ((clientY - rect.top) / Math.max(1, rect.height)) * worldH;
-        return { x: wx, y: wy };
+        return {
+          x: ((clientX - rect.left) / Math.max(1, rect.width)) * worldW,
+          y: ((clientY - rect.top) / Math.max(1, rect.height)) * worldH
+        };
       }
 
       function hitCircle(px, py, btn, pad = 10) {
@@ -946,16 +1542,21 @@
         return dx * dx + dy * dy <= r * r;
       }
 
-      function getNextRowPlatforms() {
-        const targetRow = stepCtrl.currentRow + 1;
+      function getRowPlatforms(rowIndex) {
         return platforms
-          .filter((p) => !p.broken && p.row === targetRow)
+          .filter((p) => !p.broken && p.row === rowIndex)
           .sort((a, b) => a.x - b.x);
+      }
+
+      function getNextRowPlatforms() {
+        return getRowPlatforms(stepCtrl.currentRow + 1);
       }
 
       function isStepPlatformReachable(fromX, plat) {
         const cx = plat.x + plat.w * 0.5;
-        return Math.abs(cx - fromX) <= stepCtrl.maxStepDx * 1.03;
+        // Moving platforms get a small extra fairness cushion because they glide during the jump arc
+        const mult = plat.type === "moving" ? 1.14 : 1.04;
+        return Math.abs(cx - fromX) <= stepCtrl.maxStepDx * mult;
       }
 
       function pickStepPlatformAt(wx, wy) {
@@ -966,12 +1567,12 @@
         for (let i = 0; i < candidates.length; i++) {
           const p = candidates[i];
           const sy = p.y - cameraY;
-          if (wx >= p.x - 30 && wx <= p.x + p.w + 30 && wy >= sy - 42 && wy <= sy + p.h + 40) {
+          if (wx >= p.x - 32 && wx <= p.x + p.w + 32 && wy >= sy - 44 && wy <= sy + p.h + 42) {
             return p;
           }
         }
 
-        // 2. Kid-friendly fallback: if tapping in the upper/play area above Caggy, pick nearest island horizontally
+        // 2. Kid-friendly fallback when tapping in the sky above Caggy
         const caggySy = caggy.y - cameraY;
         if (wy < caggySy - 10) {
           let best = candidates[0];
@@ -989,45 +1590,49 @@
         return null;
       }
 
+      function spawnFloatingText(x, y, text, color = "#ffe84d") {
+        floatingTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+      }
+
       function launchStepJump(targetPlat) {
-        if (gameMode !== MODE.STEP || gameState !== STATE.PLAYING) return;
+        if (!isStepBasedMode() || gameState !== STATE.PLAYING) return;
         if (stepCtrl.phase !== "idle" || !targetPlat) return;
 
         const targetCx = targetPlat.x + targetPlat.w * 0.5;
         const dx = targetCx - caggy.x;
         caggy.facing = dx >= 0 ? 1 : -1;
-        stepCtrl.selectedPlat = targetPlat;
+        stepCtrl.selectedPlat = null;
         stepCtrl.hoverPlat = null;
         bounceCount++;
 
         if (isStepPlatformReachable(caggy.x, targetPlat)) {
-          // Valid jump arc right onto the chosen island!
           stepCtrl.phase = "jumping";
           stepCtrl.jumpStartX = caggy.x;
           stepCtrl.jumpStartY = caggy.y;
           stepCtrl.jumpTargetPlat = targetPlat;
           stepCtrl.jumpTimer = 0;
+          stepCtrl.jumpDur = STEP_JUMP_DURATION;
+          stepCtrl.jumpArcH = 92;
           caggy.scaleX = 0.82;
           caggy.scaleY = 1.24;
           caggy.mood = "excited";
           if (stepCtrl.currentPlat) stepCtrl.currentPlat.bounceAnim = 0.8;
-          sound.playJump(targetPlat.type === "summit");
+          sound.playJump(targetPlat.type === "summit" || targetPlat.type === "spring", stepCtrl.streak);
         } else {
           // Dead-end / out-of-reach! Caggy leaps bravely toward it, falls short, and drops!
           stepCtrl.phase = "falling_short";
-          stepCtrl.deadEndFall = true;
+          stepCtrl.failReason = "deadend";
           stepCtrl.fallSoundPlayed = false;
           stepCtrl.jumpTargetPlat = targetPlat;
           const dir = dx >= 0 ? 1 : -1;
           caggy.vy = -650;
-          // Sail visibly short of the distant platform so it's crystal clear why Caggy fell
-          const reachDist = Math.min(Math.abs(dx) * 0.54, stepCtrl.maxStepDx * 0.68);
+          const reachDist = Math.min(Math.abs(dx) * 0.52, stepCtrl.maxStepDx * 0.66);
           caggy.vx = dir * (reachDist / 0.52);
           caggy.scaleX = 0.82;
           caggy.scaleY = 1.22;
           caggy.mood = "excited";
           if (stepCtrl.currentPlat) stepCtrl.currentPlat.bounceAnim = 0.8;
-          sound.playJump(false);
+          sound.playJump(false, 0);
         }
       }
 
@@ -1046,21 +1651,30 @@
       function triggerBoost() {
         if (gameState !== STATE.PLAYING) return;
 
-        // In Pick & Jump mode, the orange ↗ button jumps to the currently selected island above!
-        if (gameMode === MODE.STEP) {
+        if (isStepBasedMode()) {
           if (stepCtrl.phase !== "idle") return;
           const candidates = getNextRowPlatforms();
           if (!candidates.length) return;
-          const target = candidates.includes(stepCtrl.selectedPlat) ? stepCtrl.selectedPlat : candidates[0];
+          // On tutorial rows 0-1 jump to the guided safe island; on rows >= 2 jump to keyboard-selected or closest island
+          let target = candidates.includes(stepCtrl.selectedPlat) ? stepCtrl.selectedPlat : null;
+          if (!target && stepCtrl.currentRow < 2) {
+            target = candidates.find((p) => p.isSafePath) || candidates[0];
+          }
+          if (!target) {
+            // Pick island closest to Caggy horizontally if none selected via keyboard
+            target = candidates.reduce((best, p) => {
+              const d = Math.abs(p.x + p.w * 0.5 - caggy.x);
+              const bd = Math.abs(best.x + best.w * 0.5 - caggy.x);
+              return d < bd ? p : best;
+            }, candidates[0]);
+          }
           hud.boostBtn.pressed = 1;
           launchStepJump(target);
           return;
         }
 
         if (boostCooldown > 0) return;
-
         boostCooldown = BOOST_COOLDOWN;
-        boostFlash = 1;
         caggy.vy = BOOST_VY;
         caggy.vx += caggy.facing * 220;
         caggy.scaleX = 0.78;
@@ -1068,10 +1682,8 @@
         caggy.boostAura = 0.65;
         caggy.mood = "excited";
         hud.boostBtn.pressed = 1;
-
         sound.playBoost();
 
-        // Spawn golden star & wind burst particles
         for (let i = 0; i < 18; i++) {
           const ang = Math.PI * 0.25 + Math.random() * Math.PI * 0.5;
           const spd = 90 + Math.random() * 220;
@@ -1095,6 +1707,8 @@
         hud.closeBtn.pressed = 1;
         gameState = STATE.MENU;
         resetWorld(true);
+        if (gameMode === MODE.LEVEL) updateLevelStripUI();
+        renderOverlayBadges();
         showOverlay(startOverlay);
       }
 
@@ -1102,12 +1716,16 @@
         startOverlay.classList.toggle("hidden", target !== startOverlay);
         winOverlay.classList.toggle("hidden", target !== winOverlay);
         gameoverOverlay.classList.toggle("hidden", target !== gameoverOverlay);
+        wardrobeOverlay.classList.toggle("hidden", target !== wardrobeOverlay);
       }
 
-      // Keyboard Controls (Auto Jump: Arrows/A-D + Space boost | Pick & Jump: Arrows/A-D select + Space/Enter jump)
       window.addEventListener("keydown", (e) => {
         sound.unlock();
-        if (gameState === STATE.PLAYING && gameMode === MODE.STEP) {
+        if (!wardrobeOverlay.classList.contains("hidden")) {
+          if (e.code === "Escape") showOverlay(wardrobe.returnOverlay || startOverlay);
+          return;
+        }
+        if (gameState === STATE.PLAYING && isStepBasedMode()) {
           if (e.code === "ArrowLeft" || e.code === "KeyA") {
             e.preventDefault();
             cycleStepSelection(-1);
@@ -1125,11 +1743,9 @@
           }
         }
 
-        if (e.code === "ArrowLeft" || e.code === "KeyA") {
-          keys.left = true;
-        } else if (e.code === "ArrowRight" || e.code === "KeyD") {
-          keys.right = true;
-        } else if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter") {
+        if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+        else if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+        else if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter") {
           if (gameState === STATE.PLAYING) {
             e.preventDefault();
             triggerBoost();
@@ -1149,43 +1765,27 @@
         if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
       });
 
-      // Unified Pointer Controls for Touch & Mouse on Canvas
       canvas.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         sound.unlock();
         const pt = clientToWorld(e.clientX, e.clientY);
 
         if (gameState === STATE.PLAYING) {
-          // HUD buttons always respond
-          if (hitCircle(pt.x, pt.y, hud.closeBtn, 12)) {
-            returnToMenu();
-            return;
-          }
-          if (hitCircle(pt.x, pt.y, hud.muteBtn, 10)) {
-            hud.muteBtn.pressed = 1;
-            sound.toggleMute();
-            return;
-          }
-          if (hitCircle(pt.x, pt.y, hud.boostBtn, 14)) {
-            triggerBoost();
-            return;
-          }
+          if (hitCircle(pt.x, pt.y, hud.closeBtn, 12)) { returnToMenu(); return; }
+          if (hitCircle(pt.x, pt.y, hud.muteBtn, 10)) { hud.muteBtn.pressed = 1; sound.toggleMute(); return; }
+          if (hitCircle(pt.x, pt.y, hud.boostBtn, 14)) { triggerBoost(); return; }
 
-          if (gameMode === MODE.STEP) {
-            // Pick & Jump mode: tap an island above to jump to it!
+          if (isStepBasedMode()) {
             touchCtrl.currX = pt.x;
             touchCtrl.currY = pt.y;
             touchCtrl.rippleAlpha = 1;
             if (stepCtrl.phase === "idle") {
               const target = pickStepPlatformAt(pt.x, pt.y);
-              if (target) {
-                launchStepJump(target);
-              }
+              if (target) launchStepJump(target);
             }
             return;
           }
 
-          // Auto Jump mode: tap left/right half OR smooth finger drag
           touchCtrl.active = true;
           touchCtrl.pointerId = e.pointerId;
           touchCtrl.startX = pt.x;
@@ -1199,25 +1799,19 @@
 
       canvas.addEventListener("pointermove", (e) => {
         const pt = clientToWorld(e.clientX, e.clientY);
-
-        // Desktop hover preview in Pick & Jump mode
-        if (gameState === STATE.PLAYING && gameMode === MODE.STEP && stepCtrl.phase === "idle" && e.pointerType === "mouse") {
+        if (gameState === STATE.PLAYING && isStepBasedMode() && stepCtrl.phase === "idle" && e.pointerType === "mouse") {
           const hovered = pickStepPlatformAt(pt.x, pt.y);
           stepCtrl.hoverPlat = hovered;
           if (hovered) {
-            stepCtrl.selectedPlat = hovered;
             const cx = hovered.x + hovered.w * 0.5;
             caggy.facing = cx >= caggy.x ? 1 : -1;
           }
         }
-
         if (!touchCtrl.active || e.pointerId !== touchCtrl.pointerId) return;
         e.preventDefault();
         touchCtrl.currX = pt.x;
         touchCtrl.currY = pt.y;
-        if (Math.abs(pt.x - touchCtrl.startX) > 14) {
-          touchCtrl.isDragging = true;
-        }
+        if (Math.abs(pt.x - touchCtrl.startX) > 14) touchCtrl.isDragging = true;
       }, { passive: false });
 
       function endPointer(e) {
@@ -1229,43 +1823,84 @@
       }
       canvas.addEventListener("pointerup", endPointer);
       canvas.addEventListener("pointercancel", endPointer);
-
-      // Extra iOS Safari gesture/scroll prevention
-      document.addEventListener("touchmove", (e) => {
-        if (e.target === canvas) e.preventDefault();
-      }, { passive: false });
+      document.addEventListener("touchmove", (e) => { if (e.target === canvas) e.preventDefault(); }, { passive: false });
       document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 
+      // Button events
       modeAutoBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); setGameMode(MODE.AUTO); });
       modeStepBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); setGameMode(MODE.STEP); });
+      modeLevelBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); setGameMode(MODE.LEVEL); });
+      lvlPrevBtn.addEventListener("click", () => {
+        if (currentLevel > 1) {
+          sound.playClick();
+          currentLevel--;
+          updateLevelStripUI();
+          resetWorld(true);
+        }
+      });
+      lvlNextBtn.addEventListener("click", () => {
+        if (currentLevel < highestUnlockedLevel) {
+          sound.playClick();
+          currentLevel++;
+          updateLevelStripUI();
+          resetWorld(true);
+        }
+      });
+
       playBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
       winAgainBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
-      overAgainBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
-      winSwitchBtn.addEventListener("click", () => {
+      winNextBtn.addEventListener("click", () => {
         sound.unlock(); sound.playClick();
-        setGameMode(gameMode === MODE.AUTO ? MODE.STEP : MODE.AUTO);
+        currentLevel++;
+        if (currentLevel > highestUnlockedLevel) {
+          highestUnlockedLevel = currentLevel;
+          try { localStorage.setItem("jump_caggy_max_lvl", String(highestUnlockedLevel)); } catch (_) {}
+        }
         startNewGame();
       });
-      overSwitchBtn.addEventListener("click", () => {
-        sound.unlock(); sound.playClick();
-        setGameMode(gameMode === MODE.AUTO ? MODE.STEP : MODE.AUTO);
-        startNewGame();
+      overAgainBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
+      winMenuBtn.addEventListener("click", () => returnToMenu());
+      overMenuBtn.addEventListener("click", () => returnToMenu());
+
+      openWardrobeBtn.addEventListener("click", () => openWardrobe(startOverlay));
+      winWardrobeBtn.addEventListener("click", () => openWardrobe(winOverlay));
+      overWardrobeBtn.addEventListener("click", () => openWardrobe(gameoverOverlay));
+      wardrobeCloseBtn.addEventListener("click", () => {
+        sound.playClick();
+        renderOverlayBadges();
+        showOverlay(wardrobe.returnOverlay || startOverlay);
+      });
+
+      catTabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sound.playClick();
+          wardrobe.activeTab = btn.dataset.cat;
+          catTabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          renderWardrobeGrid();
+        });
+      });
+
+      wearGiftBtn.addEventListener("click", () => {
+        if (!wardrobe.lastWonGift) return;
+        const g = wardrobe.lastWonGift;
+        wardrobe.equipped[g.cat] = g.id;
+        saveWardrobe();
+        sound.playUnlockChime();
+        wearGiftBtn.textContent = "✓ Equipped!";
+        wearGiftBtn.disabled = true;
+        renderOverlayBadges();
       });
 
       /* ======================================================================
-         5. LEVEL & PLATFORM GENERATION (Reachable & Progressively Varied)
+         8. LEVEL & PLATFORM GENERATION (Auto Jump + Pick & Jump + Level Climb)
          ====================================================================== */
       function getPlayableBounds() {
-        // Keep platforms clear of the left progress bar and side foliage trunks
         const leftPad = Math.max(84, hud.barX + hud.barW + 38);
         const rightPad = 72;
-        return {
-          minX: leftPad,
-          maxX: Math.max(leftPad + 220, worldW - rightPad)
-        };
+        return { minX: leftPad, maxX: Math.max(leftPad + 220, worldW - rightPad) };
       }
 
-      function initClouds() {
+      function initSkyDecor() {
         clouds = [];
         for (let i = 0; i < 8; i++) {
           clouds.push({
@@ -1276,24 +1911,33 @@
             alpha: 0.16 + Math.random() * 0.18
           });
         }
+        skyStars = [];
+        for (let i = 0; i < 38; i++) {
+          skyStars.push({
+            x: Math.random() * 1400,
+            y: Math.random() * 720,
+            r: 1.2 + Math.random() * 2.2,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
       }
 
       function createPlatform(x, y, w, type, bounds) {
         const p = {
-          x,
-          y,
-          w,
-          h: 28,
-          type, // "normal" | "moving" | "fragile" | "summit"
+          x, y, w, h: 28,
+          type, // "normal" | "moving" | "fragile" | "crumble" | "spring" | "thorn" | "summit"
           vx: 0,
           minX: bounds.minX,
           maxX: bounds.maxX - w,
           bounceAnim: 0,
           broken: false,
-          seed: Math.random() * 100
+          seed: Math.random() * 100,
+          crumbleTimer: 0,
+          crumbleMax: 2.6,
+          crumbling: false
         };
         if (type === "moving") {
-          const speed = 78 + Math.random() * 68;
+          const speed = 78 + Math.random() * 64;
           p.vx = Math.random() < 0.5 ? speed : -speed;
         }
         return p;
@@ -1301,107 +1945,72 @@
 
       let lastSpineX = 480;
 
-      function generatePlatformsUpTo(targetY) {
+      function generateAutoPlatformsUpTo(targetY) {
         const bounds = getPlayableBounds();
         const spanW = bounds.maxX - bounds.minX;
         const goalY = startBaseY - GOAL_HEIGHT;
 
-        // If we've reached the summit zone, spawn the Giant Gift Box platform once!
         if (!giftGoal && highestGenY <= goalY + 135) {
           const summitW = Math.min(260, spanW * 0.62);
           const summitX = bounds.minX + (spanW - summitW) * 0.5;
           const summitY = goalY;
-
-          // Guarantee a stepping-stone platform right below summit if gap > 130
           if (highestGenY - summitY > 135) {
             const bridgeY = summitY + 105;
             const bridgeW = 114;
             const bridgeX = Math.max(bounds.minX, Math.min(bounds.maxX - bridgeW, summitX + summitW * 0.5 - bridgeW * 0.5));
             platforms.push(createPlatform(bridgeX, bridgeY, bridgeW, "normal", bounds));
           }
-
-          const summitPlat = createPlatform(summitX, summitY, summitW, "summit", bounds);
-          platforms.push(summitPlat);
-
-          giftGoal = {
-            x: summitX + summitW * 0.5,
-            y: summitY, // bottom of gift box sits on summit platform
-            w: 96,
-            h: 88,
-            opened: false,
-            openAnim: 0,
-            bobPhase: 0
-          };
+          platforms.push(createPlatform(summitX, summitY, summitW, "summit", bounds));
+          giftGoal = { x: summitX + summitW * 0.5, y: summitY, w: 96, h: 88, opened: false, openAnim: 0, bobPhase: 0 };
           highestGenY = summitY - 400;
           return;
         }
-
         if (giftGoal) return;
 
         while (highestGenY > targetY && highestGenY > goalY + 135) {
           const climbed = Math.max(0, startBaseY - highestGenY);
           const prog = Math.min(1, climbed / GOAL_HEIGHT);
-
-          // Progressive vertical spacing (always well within 240px jump peak!)
           const minGap = 78 + prog * 28;
           const maxGap = 114 + prog * 40;
-          const gap = minGap + Math.random() * (maxGap - minGap);
-          const nextY = highestGenY - gap;
-
+          const nextY = highestGenY - (minGap + Math.random() * (maxGap - minGap));
           const platW = Math.max(88, Math.min(118, (worldW < 560 ? 96 : 114) - prog * 14));
 
-          // Pick platform type with progressive difficulty
           let type = "normal";
           const roll = Math.random();
-          if (prog > 0.35 && roll < 0.14 + (prog - 0.35) * 0.18) {
-            type = "fragile";
-          } else if (prog > 0.16 && roll > 1 - (0.16 + (prog - 0.16) * 0.28)) {
-            type = "moving";
-          }
+          if (prog > 0.12 && roll < 0.08) type = "spring";
+          else if (prog > 0.35 && roll < 0.22 + (prog - 0.35) * 0.16) type = "fragile";
+          else if (prog > 0.16 && roll > 1 - (0.16 + (prog - 0.16) * 0.28)) type = "moving";
 
-          // Helper to ensure new platforms never overlap existing nearby platforms
           const hasOverlap = (candX, candY, candW) => {
             const candCx = candX + candW * 0.5;
-            const checkStart = Math.max(0, platforms.length - 16);
-            for (let j = platforms.length - 1; j >= checkStart; j--) {
-              const other = platforms[j];
-              const otherCx = other.x + other.w * 0.5;
-              const minHoriz = (other.w + candW) * 0.5 + 22;
-              if (Math.abs(other.y - candY) < 46 && Math.abs(otherCx - candCx) < minHoriz) {
-                return true;
-              }
+            const start = Math.max(0, platforms.length - 16);
+            for (let j = platforms.length - 1; j >= start; j--) {
+              const o = platforms[j];
+              const minH = (o.w + candW) * 0.5 + 22;
+              if (Math.abs(o.y - candY) < 46 && Math.abs((o.x + o.w * 0.5) - candCx) < minH) return true;
             }
             return false;
           };
 
-          // Place reachable spine platform within comfortable horizontal delta
           const maxHorizDelta = Math.min(spanW * 0.72, 260);
           let nextX = lastSpineX + (Math.random() * 2 - 1) * maxHorizDelta;
           if (nextX < bounds.minX) nextX = bounds.minX + Math.random() * Math.min(140, spanW * 0.35);
           if (nextX > bounds.maxX - platW) nextX = bounds.maxX - platW - Math.random() * Math.min(140, spanW * 0.35);
-
-          for (let attempt = 0; attempt < 8 && hasOverlap(nextX, nextY, platW); attempt++) {
+          for (let a = 0; a < 8 && hasOverlap(nextX, nextY, platW); a++) {
             nextX = bounds.minX + Math.random() * Math.max(10, spanW - platW);
           }
-
           platforms.push(createPlatform(nextX, nextY, platW, type, bounds));
           lastSpineX = nextX + platW * 0.5;
 
-          // On wider screens (iPad landscape / desktop), spawn 1-2 extra playful platforms across the row
-          // just like the multi-platform sky in the reference screenshot!
           const extraChance = worldW > 760 ? 0.78 : (worldW > 580 ? 0.48 : 0.22);
           if (Math.random() < extraChance) {
             const extraCount = worldW > 860 && Math.random() < 0.38 ? 2 : 1;
             for (let e = 0; e < extraCount; e++) {
-              // Keep extra platforms within or slightly below nextY so they never encroach on the next row above
               const exY = nextY + Math.random() * 24;
               let exX = bounds.minX + Math.random() * Math.max(10, spanW - platW);
               let placed = false;
-              for (let attempt = 0; attempt < 6; attempt++) {
-                if (!hasOverlap(exX, exY, platW)) {
-                  placed = true;
-                  break;
-                }
+              for (let a = 0; a < 6; a++) {
+                if (!hasOverlap(exX, exY, platW)) { placed = true; break; }
                 exX = bounds.minX + Math.random() * Math.max(10, spanW - platW);
               }
               if (placed) {
@@ -1413,14 +2022,31 @@
               }
             }
           }
-
           highestGenY = nextY;
         }
       }
 
       function generateStepLevel() {
+        const isLevelMode = gameMode === MODE.LEVEL;
+        const cfg = isLevelMode
+          ? getLevelConfig(currentLevel)
+          : {
+              level: 1,
+              theme: LEVEL_THEMES[0],
+              totalRows: 16,
+              crumbleChance: 0,
+              crumbleTime: 2.8,
+              springChance: 0.12,
+              movingChance: 0,
+              movingSpeed: 65,
+              thornChance: 0
+            };
+
+        stepCtrl.levelConfig = cfg;
+        stepCtrl.totalRows = cfg.totalRows;
+        activeTheme = cfg.theme;
+
         const bounds = getPlayableBounds();
-        const spanW = bounds.maxX - bounds.minX;
         const compact = worldW < 560;
         const platW = compact ? 88 : 114;
         const halfW = platW * 0.5;
@@ -1428,92 +2054,96 @@
         const maxCx = bounds.maxX - halfW - 8;
         const usableW = Math.max(180, maxCx - minCx);
 
-        // 4 columns on tablet/desktop, 3 columns on compact portrait phones
         const colRatios = worldW >= 680 ? [0.08, 0.36, 0.64, 0.92] : [0.10, 0.50, 0.90];
         const numCols = colRatios.length;
         stepCtrl.maxStepDx = worldW >= 680 ? usableW * 0.38 : usableW * 0.54;
 
-        // 1. Build a meandering, always-reachable safe spine from row 0 to STEP_TOTAL_ROWS
-        const safeCols = new Array(STEP_TOTAL_ROWS + 1);
-        const safeCxs = new Array(STEP_TOTAL_ROWS + 1);
+        const totalRows = cfg.totalRows;
+        const safeCols = new Array(totalRows + 1);
+        const safeCxs = new Array(totalRows + 1);
         safeCols[0] = Math.floor(numCols / 2);
         let sweepDir = Math.random() < 0.5 ? 1 : -1;
 
-        for (let r = 1; r <= STEP_TOTAL_ROWS; r++) {
+        for (let r = 1; r <= totalRows; r++) {
           const prev = safeCols[r - 1];
-          if (r === STEP_TOTAL_ROWS) {
-            // Summit stays reachable from the penultimate safe platform
+          if (r === totalRows) {
             const mid = Math.floor(numCols / 2);
-            if (Math.abs(mid - prev) <= 1) safeCols[r] = mid;
-            else safeCols[r] = prev + Math.sign(mid - prev);
+            safeCols[r] = Math.abs(mid - prev) <= 1 ? mid : prev + Math.sign(mid - prev);
           } else {
-            // Sweep toward edges and reverse so almost every row creates a real dead-end choice
             if (prev === 0) sweepDir = 1;
             else if (prev === numCols - 1) sweepDir = -1;
             else if (Math.random() < 0.18) sweepDir = -sweepDir;
-
             const holdEdge = (prev === 0 || prev === numCols - 1) && r >= 2 && safeCols[r - 2] !== prev && Math.random() < 0.55;
             safeCols[r] = holdEdge ? prev : Math.max(0, Math.min(numCols - 1, prev + sweepDir));
           }
         }
 
-        // Convert spine columns to organic horizontal positions
         const colToCx = (col, jitter = true) => {
-          const j = jitter ? (Math.random() - 0.5) * 0.04 * usableW : 0;
+          const j = jitter ? (Math.random() - 0.5) * 0.035 * usableW : 0;
           return Math.max(minCx, Math.min(maxCx, minCx + colRatios[col] * usableW + j));
         };
 
-        for (let r = 0; r <= STEP_TOTAL_ROWS; r++) {
-          safeCxs[r] = colToCx(safeCols[r], r > 0 && r < STEP_TOTAL_ROWS);
+        for (let r = 0; r <= totalRows; r++) {
+          safeCxs[r] = colToCx(safeCols[r], r > 0 && r < totalRows);
         }
 
-        // Keep row buckets so we can place dead-end decoys top-down with 100% mathematical verification
-        const rows = Array.from({ length: STEP_TOTAL_ROWS + 1 }, () => []);
+        const rows = Array.from({ length: totalRows + 1 }, () => []);
 
-        // Create Summit platform & Giant Gift Box at row STEP_TOTAL_ROWS
-        const summitY = startBaseY - STEP_TOTAL_ROWS * STEP_ROW_GAP;
+        // Summit platform & Gift Box
+        const summitY = startBaseY - totalRows * STEP_ROW_GAP;
         const summitW = Math.min(180, platW + 52);
-        const summitCx = Math.max(bounds.minX + summitW * 0.5 + 4, Math.min(bounds.maxX - summitW * 0.5 - 4, safeCxs[STEP_TOTAL_ROWS]));
-        safeCxs[STEP_TOTAL_ROWS] = summitCx;
+        const summitCx = Math.max(bounds.minX + summitW * 0.5 + 4, Math.min(bounds.maxX - summitW * 0.5 - 4, safeCxs[totalRows]));
+        safeCxs[totalRows] = summitCx;
         const summitPlat = createPlatform(summitCx - summitW * 0.5, summitY, summitW, "summit", bounds);
-        summitPlat.row = STEP_TOTAL_ROWS;
+        summitPlat.row = totalRows;
         summitPlat.isSafePath = true;
-        summitPlat.isDeadEnd = false;
-        rows[STEP_TOTAL_ROWS].push(summitPlat);
+        rows[totalRows].push(summitPlat);
 
-        giftGoal = {
-          x: summitCx,
-          y: summitY,
-          w: 96,
-          h: 88,
-          opened: false,
-          openAnim: 0,
-          bobPhase: 0
-        };
+        giftGoal = { x: summitCx, y: summitY, w: 96, h: 88, opened: false, openAnim: 0, bobPhase: 0 };
 
-        // Create Starter platform at row 0
+        // Row 0 starter platform
         const startW = compact ? 114 : 132;
         const startPlat = createPlatform(safeCxs[0] - startW * 0.5, startBaseY, startW, "normal", bounds);
         startPlat.row = 0;
         startPlat.isSafePath = true;
-        startPlat.isDeadEnd = false;
         rows[0].push(startPlat);
 
-        // Place safe spine platforms and top-down verified dead-end decoy islands
-        for (let r = STEP_TOTAL_ROWS - 1; r >= 1; r--) {
+        // Build rows top-down so every decoy is mathematically verified to be a true dead-end!
+        for (let r = totalRows - 1; r >= 1; r--) {
           const rowY = startBaseY - r * STEP_ROW_GAP;
-          const safePlat = createPlatform(safeCxs[r] - platW * 0.5, rowY, platW, "normal", bounds);
+
+          // Choose safe platform type based on level obstacles (keep rows 1-2 clean for tutorial clarity!)
+          let safeType = "normal";
+          if (r >= 3) {
+            const roll = Math.random();
+            if (r <= totalRows - 2 && roll < cfg.springChance) {
+              safeType = "spring";
+            } else if (roll < cfg.springChance + cfg.crumbleChance) {
+              safeType = "crumble";
+            } else if (roll < cfg.springChance + cfg.crumbleChance + cfg.movingChance) {
+              safeType = "moving";
+            }
+          }
+
+          const safePlat = createPlatform(safeCxs[r] - platW * 0.5, rowY, platW, safeType, bounds);
           safePlat.row = r;
           safePlat.isSafePath = true;
-          safePlat.isDeadEnd = false;
+          safePlat.crumbleMax = cfg.crumbleTime;
+
+          // Keep moving platforms gliding tightly around safeCxs[r] so reachability stays 100% fair!
+          if (safeType === "moving") {
+            const amp = Math.min(48, usableW * 0.11);
+            safePlat.minX = Math.max(bounds.minX, safeCxs[r] - amp - platW * 0.5);
+            safePlat.maxX = Math.min(bounds.maxX - platW, safeCxs[r] + amp - platW * 0.5);
+            safePlat.vx = (Math.random() < 0.5 ? 1 : -1) * cfg.movingSpeed;
+          }
           rows[r].push(safePlat);
 
-          // Try adding 1 (or 2 on wide screens) reachable decoy island(s) that are guaranteed dead-ends on row r+1
+          // Candidate decoy columns (guaranteed dead-end OR thorn obstacle!)
           const candidateCols = [];
           for (let c = 0; c < numCols; c++) {
             if (c !== safeCols[r]) candidateCols.push(c);
           }
-          // Shuffle candidates for variety
           for (let i = candidateCols.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [candidateCols[i], candidateCols[j]] = [candidateCols[j], candidateCols[i]];
@@ -1525,33 +2155,34 @@
             const col = candidateCols[i];
             const candCx = colToCx(col, true);
 
-            // 1) Must be reachable from row r-1's safe island (so the player CAN jump onto it!)
+            // Must be reachable from row r-1's safe island
             if (Math.abs(candCx - safeCxs[r - 1]) > stepCtrl.maxStepDx * 0.92) continue;
 
-            // 2) Must not overlap any platform already on row r
+            // Avoid overlapping existing platforms on row r (extra space if safePlat moves!)
+            const extraPad = safeType === "moving" ? 58 : 22;
             let overlaps = false;
             for (let k = 0; k < rows[r].length; k++) {
               const otherCx = rows[r][k].x + rows[r][k].w * 0.5;
-              if (Math.abs(otherCx - candCx) < platW + 22) {
-                overlaps = true;
-                break;
-              }
+              if (Math.abs(otherCx - candCx) < platW + extraPad) { overlaps = true; break; }
             }
             if (overlaps) continue;
 
-            // 3) CRITICAL: Must be UNREACHABLE to EVERY platform on row r+1 (guaranteed dead end!)
-            let canReachNextRow = false;
+            // Must be UNREACHABLE to EVERY platform on row r+1 (guaranteed dead end!)
+            let canReachNext = false;
             for (let k = 0; k < rows[r + 1].length; k++) {
               const upper = rows[r + 1][k];
               const upperCx = upper.x + upper.w * 0.5;
-              if (Math.abs(upperCx - candCx) < stepCtrl.maxStepDx * 1.15) {
-                canReachNextRow = true;
+              const checkMult = upper.type === "moving" ? 1.28 : 1.15;
+              if (Math.abs(upperCx - candCx) < stepCtrl.maxStepDx * checkMult) {
+                canReachNext = true;
                 break;
               }
             }
-            if (canReachNextRow) continue;
+            if (canReachNext) continue;
 
-            const decoyPlat = createPlatform(candCx - platW * 0.5, rowY, platW, "normal", bounds);
+            // Level 3+: some dead-end islands carry visible prickly thorns as an extra hazard!
+            const decoyType = (r >= 3 && Math.random() < cfg.thornChance) ? "thorn" : "normal";
+            const decoyPlat = createPlatform(candCx - platW * 0.5, rowY, platW, decoyType, bounds);
             decoyPlat.row = r;
             decoyPlat.isSafePath = false;
             decoyPlat.isDeadEnd = true;
@@ -1560,25 +2191,21 @@
           }
         }
 
-        // Flatten all rows into platforms array (bottom to top)
-        for (let r = 0; r <= STEP_TOTAL_ROWS; r++) {
+        for (let r = 0; r <= totalRows; r++) {
           rows[r].sort((a, b) => a.x - b.x);
-          for (let k = 0; k < rows[r].length; k++) {
-            platforms.push(rows[r][k]);
-          }
+          for (let k = 0; k < rows[r].length; k++) platforms.push(rows[r][k]);
         }
 
-        // Initialize Caggy standing stably on row 0
         stepCtrl.phase = "idle";
         stepCtrl.currentRow = 0;
         stepCtrl.currentPlat = startPlat;
+        stepCtrl.selectedPlat = null; // Never auto-highlight wrong islands!
         stepCtrl.hoverPlat = null;
         stepCtrl.jumpTargetPlat = null;
-        stepCtrl.deadEndFall = false;
+        stepCtrl.failReason = "deadend";
         stepCtrl.fallSoundPlayed = false;
-
-        const nextRow = getNextRowPlatforms();
-        stepCtrl.selectedPlat = nextRow.length ? nextRow[0] : null;
+        stepCtrl.streak = 0;
+        stepCtrl.crumbleLeft = 0;
 
         caggy.x = safeCxs[0];
         caggy.y = startBaseY;
@@ -1591,6 +2218,7 @@
         platforms = [];
         brokenPieces = [];
         particles = [];
+        floatingTexts = [];
         confetti = [];
         giftGoal = null;
         bounceCount = 0;
@@ -1599,15 +2227,15 @@
         progress = 0;
         displayProgress = 0;
         boostCooldown = 0;
-        boostFlash = 0;
         winCelebrateTimer = 0;
         touchCtrl.active = false;
         touchCtrl.isDragging = false;
 
         startBaseY = worldH - 120;
         cameraY = 0;
+        activeTheme = LEVEL_THEMES[0];
 
-        if (gameMode === MODE.STEP) {
+        if (isStepBasedMode()) {
           generateStepLevel();
           caggy.facing = 1;
           caggy.scaleX = 1;
@@ -1619,12 +2247,8 @@
 
         const bounds = getPlayableBounds();
         const centerX = bounds.minX + (bounds.maxX - bounds.minX) * 0.5;
-
-        // Safe starter platform right under Caggy
         const startW = 136;
         platforms.push(createPlatform(centerX - startW * 0.5, startBaseY, startW, "normal", bounds));
-
-        // Friendly side starter platforms for immediate visual richness
         if (worldW > 640) {
           platforms.push(createPlatform(Math.max(bounds.minX, centerX - 245), startBaseY - 70, 114, "normal", bounds));
           platforms.push(createPlatform(Math.min(bounds.maxX - 114, centerX + 145), startBaseY - 82, 114, "normal", bounds));
@@ -1632,9 +2256,8 @@
 
         lastSpineX = centerX;
         highestGenY = startBaseY - 85;
-        generatePlatformsUpTo(-worldH);
+        generateAutoPlatformsUpTo(-worldH);
 
-        // Place Caggy right above starter platform
         caggy.x = centerX;
         caggy.y = startBaseY - 30;
         caggy.vx = 0;
@@ -1653,26 +2276,28 @@
       }
 
       /* ======================================================================
-         6. EFFECTS: LANDING PUFFS, CRUMBS, CONFETTI
+         9. EFFECTS: PARTICLES, BROKEN CRUMBS, FLOATING TEXT & CONFETTI
          ====================================================================== */
       function spawnBounceParticles(x, y, type) {
-        const colors = type === "fragile"
+        const colors = type === "fragile" || type === "crumble"
           ? ["#e09a48", "#c27327", "#f2c679"]
-          : (type === "moving" ? ["#42f5c5", "#6cf244", "#ffffff"] : ["#6bf739", "#3ed61e", "#ffe259"]);
-        for (let i = 0; i < 8; i++) {
+          : (type === "spring" ? ["#ffe44d", "#ff5252", "#ffffff"]
+          : (type === "moving" ? ["#42f5c5", "#6cf244", "#ffffff"] : ["#6bf739", "#3ed61e", "#ffe259"]));
+        const count = type === "spring" ? 14 : 8;
+        for (let i = 0; i < count; i++) {
           const ang = Math.PI + (Math.random() - 0.5) * Math.PI * 0.9;
-          const spd = 55 + Math.random() * 130;
+          const spd = 55 + Math.random() * 145;
           particles.push({
             x: x + (Math.random() - 0.5) * 34,
             y: y + 2,
             vx: Math.cos(ang) * spd,
             vy: -Math.abs(Math.sin(ang)) * spd * 0.65 - 20,
             size: 3.5 + Math.random() * 4.5,
-            life: 0.32 + Math.random() * 0.22,
-            maxLife: 0.54,
+            life: 0.34 + Math.random() * 0.22,
+            maxLife: 0.56,
             color: colors[i % colors.length],
-            shape: "circle",
-            rot: 0
+            shape: type === "spring" && i % 2 === 0 ? "star" : "circle",
+            rot: Math.random() * Math.PI
           });
         }
       }
@@ -1680,30 +2305,8 @@
       function spawnBrokenPlatform(p) {
         const halfW = p.w * 0.5;
         brokenPieces.push(
-          {
-            x: p.x,
-            y: p.y,
-            w: halfW,
-            h: p.h,
-            vx: -75 - Math.random() * 45,
-            vy: -40,
-            rot: 0,
-            vrot: -2.4,
-            side: "left",
-            alpha: 1
-          },
-          {
-            x: p.x + halfW,
-            y: p.y,
-            w: halfW,
-            h: p.h,
-            vx: 75 + Math.random() * 45,
-            vy: -30,
-            rot: 0,
-            vrot: 2.4,
-            side: "right",
-            alpha: 1
-          }
+          { x: p.x, y: p.y, w: halfW, h: p.h, vx: -75 - Math.random() * 45, vy: -40, rot: 0, vrot: -2.4, alpha: 1 },
+          { x: p.x + halfW, y: p.y, w: halfW, h: p.h, vx: 75 + Math.random() * 45, vy: -30, rot: 0, vrot: 2.4, alpha: 1 }
         );
       }
 
@@ -1729,61 +2332,69 @@
       }
 
       /* ======================================================================
-         7. UPDATE LOOP (Delta-Time Normalized for 60Hz / 120Hz Consistency)
+         10. UPDATE LOOP (Delta-Time Normalized)
          ====================================================================== */
       function update(dt) {
         globalTime += dt;
 
-        // Animate clouds
-        for (let i = 0; i < clouds.length; i++) {
-          const c = clouds[i];
-          c.x += c.speed * dt;
-          if (c.x > worldW + 140) c.x = -140;
+        // Animate wardrobe preview bounce when open
+        if (!wardrobeOverlay.classList.contains("hidden")) {
+          if (wardrobeBounce > 0) {
+            wardrobeBounce = Math.max(0, wardrobeBounce - dt * 2.8);
+          }
+          renderWardrobePreview();
         }
 
-        // Decay HUD press animations
+        for (let i = 0; i < clouds.length; i++) {
+          clouds[i].x += clouds[i].speed * dt;
+          if (clouds[i].x > worldW + 140) clouds[i].x = -140;
+        }
+
         hud.closeBtn.pressed = Math.max(0, hud.closeBtn.pressed - dt * 5);
         hud.muteBtn.pressed = Math.max(0, hud.muteBtn.pressed - dt * 5);
         hud.boostBtn.pressed = Math.max(0, hud.boostBtn.pressed - dt * 4);
-        boostFlash = Math.max(0, boostFlash - dt * 2.5);
         touchCtrl.rippleAlpha = Math.max(0, touchCtrl.rippleAlpha - dt * 2.2);
 
-        // Blink animation
         caggy.blinkTimer -= dt;
         if (caggy.blinkTimer <= 0) {
           caggy.isBlinking = !caggy.isBlinking;
           caggy.blinkTimer = caggy.isBlinking ? 0.11 : (2.2 + Math.random() * 2.6);
         }
 
-        // Menu attract-mode gentle idle bounce
+        // Update floating text popups
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.life -= dt;
+          ft.y -= 42 * dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
         if (gameState === STATE.MENU) {
           updateMenuAttract(dt);
           updateParticles(dt);
           return;
         }
-
         if (gameState === STATE.WIN_CELEBRATE || gameState === STATE.WIN) {
           updateWinState(dt);
           updateParticles(dt);
           updateConfetti(dt);
           return;
         }
-
         if (gameState === STATE.GAMEOVER) {
           updateParticles(dt);
           updateBrokenPieces(dt);
           return;
         }
 
-        // --- PLAYING STATE ---
         runTime += dt;
-        if (gameMode === MODE.STEP) {
+        if (isStepBasedMode()) {
           updateStepMode(dt);
           updateParticles(dt);
           updateBrokenPieces(dt);
           return;
         }
 
+        // --- AUTO JUMP MODE UPDATE ---
         if (boostCooldown > 0) boostCooldown = Math.max(0, boostCooldown - dt);
         if (caggy.boostAura > 0) {
           caggy.boostAura = Math.max(0, caggy.boostAura - dt);
@@ -1794,16 +2405,11 @@
               vx: (Math.random() - 0.5) * 40,
               vy: 80 + Math.random() * 80,
               size: 4 + Math.random() * 4,
-              life: 0.25,
-              maxLife: 0.25,
-              color: "#ffe44d",
-              shape: "star",
-              rot: Math.random() * Math.PI
+              life: 0.25, maxLife: 0.25, color: "#ffe44d", shape: "star", rot: Math.random() * Math.PI
             });
           }
         }
 
-        // Horizontal Control (Keyboard + Tap-Half + Drag/Follow-Finger)
         const maxVx = Math.max(430, Math.min(580, worldW * 0.58));
         const accel = maxVx * 7.5;
         const friction = maxVx * 6.8;
@@ -1814,17 +2420,12 @@
 
         if (touchCtrl.active) {
           if (touchCtrl.isDragging) {
-            // Smooth follow-finger movement
             let dx = touchCtrl.currX - caggy.x;
-            // Shortest wrapped distance feels ultra-natural if dragging near edges
-            if (Math.abs(dx) > worldW * 0.5) {
-              dx -= Math.sign(dx) * worldW;
-            }
+            if (Math.abs(dx) > worldW * 0.5) dx -= Math.sign(dx) * worldW;
             const desiredVx = Math.max(-maxVx * 1.45, Math.min(maxVx * 1.45, dx * 10.5));
             caggy.vx += (desiredVx - caggy.vx) * Math.min(1, dt * 16);
             if (Math.abs(dx) > 4) caggy.facing = dx >= 0 ? 1 : -1;
           } else {
-            // Touch/hold left half moves left, right half moves right
             dir = touchCtrl.currX < worldW * 0.5 ? -1 : 1;
           }
         }
@@ -1835,83 +2436,64 @@
             if (Math.abs(caggy.vx) > maxVx) caggy.vx = Math.sign(caggy.vx) * maxVx;
             caggy.facing = dir;
           } else {
-            // Crisp deceleration
             const drop = friction * dt;
             if (Math.abs(caggy.vx) <= drop) caggy.vx = 0;
             else caggy.vx -= Math.sign(caggy.vx) * drop;
           }
         }
 
-        // Update moving platforms
         for (let i = 0; i < platforms.length; i++) {
           const p = platforms[i];
           if (p.bounceAnim > 0) p.bounceAnim = Math.max(0, p.bounceAnim - dt * 5.5);
           if (p.type === "moving" && !p.broken) {
             p.x += p.vx * dt;
-            if (p.x <= p.minX) {
-              p.x = p.minX;
-              p.vx = Math.abs(p.vx);
-            } else if (p.x >= p.maxX) {
-              p.x = p.maxX;
-              p.vx = -Math.abs(p.vx);
-            }
+            if (p.x <= p.minX) { p.x = p.minX; p.vx = Math.abs(p.vx); }
+            else if (p.x >= p.maxX) { p.x = p.maxX; p.vx = -Math.abs(p.vx); }
           }
         }
 
-        // Integrate Caggy position
         const prevY = caggy.y;
         caggy.vy += GRAVITY * dt;
         caggy.x += caggy.vx * dt;
         caggy.y += caggy.vy * dt;
 
-        // Smooth screen wrapping left <-> right
         if (caggy.x < 0) caggy.x += worldW;
         else if (caggy.x >= worldW) caggy.x -= worldW;
 
-        // Squash & stretch elastic spring recovery
         caggy.scaleX += (1 - caggy.scaleX) * Math.min(1, dt * 13);
         caggy.scaleY += (1 - caggy.scaleY) * Math.min(1, dt * 13);
 
-        // Facial expression based on motion
-        if (caggy.boostAura > 0.1) {
-          caggy.mood = "excited";
-        } else if (caggy.vy > 480 && caggy.y - cameraY > worldH * 0.72) {
-          caggy.mood = "oops";
-        } else {
-          caggy.mood = "happy";
-        }
+        if (caggy.boostAura > 0.1) caggy.mood = "excited";
+        else if (caggy.vy > 480 && caggy.y - cameraY > worldH * 0.72) caggy.mood = "oops";
+        else caggy.mood = "happy";
 
-        // Auto-bounce platform collision (only when falling, swept feet test)
         if (caggy.vy > 0) {
           for (let i = 0; i < platforms.length; i++) {
             const p = platforms[i];
             if (p.broken) continue;
             if (prevY <= p.y + 12 && caggy.y >= p.y) {
-              // Check direct and wrapped X overlap
               const hitX =
                 (caggy.x + caggy.footHalfW > p.x && caggy.x - caggy.footHalfW < p.x + p.w) ||
                 (caggy.x + worldW + caggy.footHalfW > p.x && caggy.x + worldW - caggy.footHalfW < p.x + p.w) ||
                 (caggy.x - worldW + caggy.footHalfW > p.x && caggy.x - worldW - caggy.footHalfW < p.x + p.w);
-
               if (hitX) {
                 caggy.y = p.y;
-                caggy.vy = JUMP_VY;
+                caggy.vy = p.type === "spring" ? SPRING_VY : JUMP_VY;
                 caggy.scaleX = 1.28;
                 caggy.scaleY = 0.72;
                 p.bounceAnim = 1;
                 bounceCount++;
-
                 spawnBounceParticles(caggy.x, p.y, p.type);
-
                 if (p.type === "fragile") {
                   p.broken = true;
                   spawnBrokenPlatform(p);
                   sound.playBreak();
                   sound.playJump(false);
-                } else if (p.type === "moving") {
-                  sound.playJump(true);
+                } else if (p.type === "spring") {
+                  caggy.boostAura = 0.5;
+                  sound.playSpring();
                 } else {
-                  sound.playJump(false);
+                  sound.playJump(p.type === "moving");
                 }
                 break;
               }
@@ -1919,13 +2501,9 @@
           }
         }
 
-        // Camera smooth upward tracking when Caggy passes middle of screen
         const targetCamY = caggy.y - worldH * 0.48;
-        if (targetCamY < cameraY) {
-          cameraY += (targetCamY - cameraY) * Math.min(1, dt * 11);
-        }
+        if (targetCamY < cameraY) cameraY += (targetCamY - cameraY) * Math.min(1, dt * 11);
 
-        // Track climb progress (0..1)
         const climbed = Math.max(0, startBaseY - caggy.y);
         if (climbed > maxClimbPx) {
           maxClimbPx = climbed;
@@ -1933,30 +2511,20 @@
         }
         displayProgress += (progress - displayProgress) * Math.min(1, dt * 8);
 
-        // Generate upcoming platforms above the camera
-        generatePlatformsUpTo(cameraY - worldH * 0.85);
-
-        // Prune platforms far below bottom of screen
+        generateAutoPlatformsUpTo(cameraY - worldH * 0.85);
         const cullY = cameraY + worldH + 140;
-        if (platforms.length > 40) {
-          platforms = platforms.filter(p => !p.broken && p.y < cullY);
-        }
+        if (platforms.length > 40) platforms = platforms.filter((p) => !p.broken && p.y < cullY);
 
-        // Check Gift Box Summit Collision!
         if (giftGoal && !giftGoal.opened) {
           giftGoal.bobPhase += dt * 3.5;
-          const gx = giftGoal.x;
-          const gy = giftGoal.y - giftGoal.h * 0.5;
-          const caggyCenterY = caggy.y - caggy.bodyH * 0.5;
-          const dx = Math.abs(caggy.x - gx);
-          const dy = Math.abs(caggyCenterY - gy);
+          const dx = Math.abs(caggy.x - giftGoal.x);
+          const dy = Math.abs((caggy.y - caggy.bodyH * 0.5) - (giftGoal.y - giftGoal.h * 0.5));
           if (dx < giftGoal.w * 0.62 + 24 && dy < giftGoal.h * 0.62 + 32) {
             triggerWin();
             return;
           }
         }
 
-        // Check Game Over (falling below bottom of visible camera)
         if (caggy.y - caggy.bodyH > cameraY + worldH + 24) {
           triggerGameOver();
           return;
@@ -1967,74 +2535,151 @@
       }
 
       function updateStepMode(dt) {
-        // Decay platform bounce animations
+        // Animate moving platforms & bounce decay
         for (let i = 0; i < platforms.length; i++) {
-          if (platforms[i].bounceAnim > 0) {
-            platforms[i].bounceAnim = Math.max(0, platforms[i].bounceAnim - dt * 5.5);
+          const p = platforms[i];
+          if (p.bounceAnim > 0) p.bounceAnim = Math.max(0, p.bounceAnim - dt * 5.5);
+          if (p.type === "moving" && !p.broken) {
+            p.x += p.vx * dt;
+            if (p.x <= p.minX) { p.x = p.minX; p.vx = Math.abs(p.vx); }
+            else if (p.x >= p.maxX) { p.x = p.maxX; p.vx = -Math.abs(p.vx); }
           }
         }
-        if (giftGoal && !giftGoal.opened) {
-          giftGoal.bobPhase += dt * 3.5;
-        }
+        if (giftGoal && !giftGoal.opened) giftGoal.bobPhase += dt * 3.5;
 
         if (stepCtrl.phase === "idle") {
-          // Caggy stands stably on the current island with a subtle breathing animation
           caggy.vx = 0;
           caggy.vy = 0;
           if (stepCtrl.currentPlat) {
             caggy.x = stepCtrl.currentPlat.x + stepCtrl.currentPlat.w * 0.5;
             caggy.y = stepCtrl.currentPlat.y;
+
+            // Timed Crumble Island countdown!
+            if (stepCtrl.currentPlat.type === "crumble" && stepCtrl.currentPlat.crumbling) {
+              stepCtrl.currentPlat.crumbleTimer -= dt;
+              if (stepCtrl.currentPlat.crumbleTimer <= 0) {
+                stepCtrl.currentPlat.broken = true;
+                spawnBrokenPlatform(stepCtrl.currentPlat);
+                sound.playBreak();
+                stepCtrl.phase = "falling_short";
+                stepCtrl.failReason = "crumble";
+                stepCtrl.fallSoundPlayed = false;
+                caggy.vy = -120;
+                caggy.vx = 0;
+                caggy.mood = "oops";
+                return;
+              }
+            }
           }
           const breathe = Math.sin(globalTime * 4.2) * 0.025;
           caggy.scaleX += (1 - breathe * 0.6 - caggy.scaleX) * Math.min(1, dt * 12);
           caggy.scaleY += (1 + breathe - caggy.scaleY) * Math.min(1, dt * 12);
-          caggy.mood = "happy";
-        } else if (stepCtrl.phase === "jumping") {
+          caggy.mood = (stepCtrl.currentPlat && stepCtrl.currentPlat.crumbling && stepCtrl.currentPlat.crumbleTimer < 0.9) ? "oops" : "happy";
+        } else if (stepCtrl.phase === "jumping" || stepCtrl.phase === "springing") {
           stepCtrl.jumpTimer += dt;
-          const u = Math.min(1, stepCtrl.jumpTimer / STEP_JUMP_DURATION);
+          const u = Math.min(1, stepCtrl.jumpTimer / stepCtrl.jumpDur);
           const target = stepCtrl.jumpTargetPlat;
           const tx = target.x + target.w * 0.5;
           const ty = target.y;
 
           const prevX = caggy.x;
           const prevY = caggy.y;
-          const arcH = 92;
           caggy.x = stepCtrl.jumpStartX + (tx - stepCtrl.jumpStartX) * u;
-          caggy.y = stepCtrl.jumpStartY + (ty - stepCtrl.jumpStartY) * u - 4 * arcH * u * (1 - u);
+          caggy.y = stepCtrl.jumpStartY + (ty - stepCtrl.jumpStartY) * u - 4 * stepCtrl.jumpArcH * u * (1 - u);
           caggy.vx = (caggy.x - prevX) / Math.max(0.001, dt);
           caggy.vy = (caggy.y - prevY) / Math.max(0.001, dt);
 
           caggy.scaleX += (1 - caggy.scaleX) * Math.min(1, dt * 10);
           caggy.scaleY += (1 - caggy.scaleY) * Math.min(1, dt * 10);
 
+          if (stepCtrl.phase === "springing" && Math.random() < 0.75) {
+            particles.push({
+              x: caggy.x + (Math.random() - 0.5) * 20,
+              y: caggy.y - 10,
+              vx: (Math.random() - 0.5) * 35,
+              vy: 60 + Math.random() * 50,
+              size: 4 + Math.random() * 4,
+              life: 0.28, maxLife: 0.28, color: "#ffe44d", shape: "star", rot: Math.random() * Math.PI
+            });
+          }
+
           if (u >= 1) {
-            // Land cleanly and stand still on the chosen island!
             caggy.x = tx;
             caggy.y = ty;
             caggy.vx = 0;
             caggy.vy = 0;
             caggy.scaleX = 1.28;
             caggy.scaleY = 0.72;
-            caggy.mood = "happy";
             target.bounceAnim = 1;
             spawnBounceParticles(caggy.x, ty, target.type);
 
+            // Thorny hazard trap! Bounce off with oops and fall!
+            if (target.type === "thorn") {
+              stepCtrl.phase = "falling_short";
+              stepCtrl.failReason = "thorn";
+              stepCtrl.fallSoundPlayed = false;
+              caggy.vy = -420;
+              caggy.vx = (tx < worldW * 0.5 ? -1 : 1) * 140;
+              caggy.mood = "oops";
+              sound.playBreak();
+              spawnFloatingText(tx, ty - 45, "Ouch! Thorns!", "#ff4d4d");
+              return;
+            }
+
+            // Spring Pad! Auto-launch 2 rows up straight to a safe platform!
+            if (target.type === "spring" && stepCtrl.phase !== "springing") {
+              const jumpRow = Math.min(stepCtrl.totalRows, target.row + 2);
+              const upperSafe = getRowPlatforms(jumpRow).find((p) => p.isSafePath) || getRowPlatforms(jumpRow)[0];
+              if (upperSafe) {
+                stepCtrl.currentPlat = target;
+                stepCtrl.currentRow = target.row;
+                stepCtrl.phase = "springing";
+                stepCtrl.jumpStartX = tx;
+                stepCtrl.jumpStartY = ty;
+                stepCtrl.jumpTargetPlat = upperSafe;
+                stepCtrl.jumpTimer = 0;
+                stepCtrl.jumpDur = 0.58;
+                stepCtrl.jumpArcH = 148;
+                stepCtrl.streak++;
+                caggy.mood = "excited";
+                sound.playSpring();
+                spawnFloatingText(tx, ty - 48, "SUPER SPRING! +2", "#ffe84d");
+                return;
+              }
+            }
+
+            // Clean landing! Stand stably on this island
+            caggy.mood = "happy";
             stepCtrl.currentPlat = target;
             stepCtrl.currentRow = target.row;
             stepCtrl.phase = "idle";
             stepCtrl.jumpTargetPlat = null;
-            progress = Math.min(1, stepCtrl.currentRow / STEP_TOTAL_ROWS);
+            stepCtrl.selectedPlat = null;
+            stepCtrl.hoverPlat = null;
+            progress = Math.min(1, stepCtrl.currentRow / stepCtrl.totalRows);
 
-            const nextRow = getNextRowPlatforms();
-            stepCtrl.selectedPlat = nextRow.length ? nextRow[0] : null;
+            if (target.isSafePath) {
+              stepCtrl.streak++;
+              if (stepCtrl.streak >= 3 && stepCtrl.currentRow < stepCtrl.totalRows) {
+                spawnFloatingText(tx, ty - 48, `★ ${stepCtrl.streak}x Streak!`, "#fff066");
+              }
+            } else {
+              stepCtrl.streak = 0;
+            }
 
-            if (target.type === "summit" || stepCtrl.currentRow >= STEP_TOTAL_ROWS) {
+            // Start timed crumble if landed on a crumble island
+            if (target.type === "crumble") {
+              target.crumbling = true;
+              target.crumbleTimer = target.crumbleMax;
+              spawnFloatingText(tx, ty - 46, "Hurry! Crumbling!", "#ffae42");
+            }
+
+            if (target.type === "summit" || stepCtrl.currentRow >= stepCtrl.totalRows) {
               triggerWin();
               return;
             }
           }
         } else if (stepCtrl.phase === "falling_short") {
-          // Dead-end / unreachable jump: Caggy leaps, comes up short, and falls down!
           caggy.vy += GRAVITY * 0.92 * dt;
           caggy.x += caggy.vx * dt;
           caggy.y += caggy.vy * dt;
@@ -2048,25 +2693,22 @@
               sound.playFall();
             }
           }
-
           if (caggy.y - caggy.bodyH > cameraY + worldH + 24) {
             triggerGameOver(true);
             return;
           }
         }
 
-        // Smooth camera tracking keeping current island comfortably in the lower third so 3+ rows ahead are visible!
         const anchorY = stepCtrl.currentPlat ? stepCtrl.currentPlat.y : caggy.y;
         const desiredCamY = anchorY - worldH * 0.74;
         cameraY += (desiredCamY - cameraY) * Math.min(1, dt * 7);
-
         displayProgress += (progress - displayProgress) * Math.min(1, dt * 8);
       }
 
       function updateMenuAttract(dt) {
         const starter = platforms[0];
         if (!starter) return;
-        if (gameMode === MODE.STEP) {
+        if (isStepBasedMode()) {
           caggy.x = starter.x + starter.w * 0.5;
           caggy.y = starter.y;
           caggy.vx = 0;
@@ -2099,6 +2741,15 @@
         bestByMode[gameMode] = 100;
         try { localStorage.setItem(`jump_caggy_best_${gameMode}`, "100"); } catch (_) {}
 
+        if (gameMode === MODE.LEVEL && currentLevel >= highestUnlockedLevel) {
+          highestUnlockedLevel = currentLevel + 1;
+          try { localStorage.setItem("jump_caggy_max_lvl", String(highestUnlockedLevel)); } catch (_) {}
+        }
+
+        // REAL Gift Box reward unlock!
+        wardrobe.lastWonGift = unlockNextGift();
+        updateUnlockBadges();
+
         gameState = STATE.WIN_CELEBRATE;
         winCelebrateTimer = 0;
         caggy.mood = "win";
@@ -2109,16 +2760,56 @@
 
         sound.playWinFanfare();
         spawnConfettiBurst(giftGoal.x, giftGoal.y - 25);
-        // Second side bursts
         spawnConfettiBurst(giftGoal.x - 80, giftGoal.y - 60);
         spawnConfettiBurst(giftGoal.x + 80, giftGoal.y - 60);
+      }
+
+      function populateWinOverlay() {
+        const isLevel = gameMode === MODE.LEVEL;
+        winTitleEl.textContent = isLevel ? `LEVEL ${currentLevel} CLEAR!` : "YOU WIN!";
+        winSubtitleEl.textContent = isLevel
+          ? `Awesome climb! Level ${currentLevel + 1} is now unlocked!`
+          : "Woohoo! Caggy opened the Giant Gift Box at the top of the sky!";
+
+        winBouncesLabelEl.textContent = isStepBasedMode() ? "Jumps" : "Bounces";
+        winBouncesEl.textContent = String(bounceCount);
+        winTimeEl.textContent = `${Math.max(1, Math.round(runTime))}s`;
+
+        winNextBtn.style.display = isLevel ? "inline-flex" : "none";
+        if (isLevel) {
+          const nextCfg = getLevelConfig(currentLevel + 1);
+          winNextBtn.textContent = `▶ NEXT: LEVEL ${nextCfg.level} (${nextCfg.theme.name})`;
+        }
+
+        // Render Gift Box Reward Preview!
+        const rctx = giftRewardCanvas.getContext("2d");
+        rctx.clearRect(0, 0, 64, 64);
+
+        if (wardrobe.lastWonGift) {
+          const g = wardrobe.lastWonGift;
+          const catNames = { hair: "Hair Style", face: "Face Style", outfit: "Outfit" };
+          giftTagEl.textContent = "🎁 NEW GIFT UNLOCKED!";
+          giftItemNameEl.textContent = g.name;
+          giftItemCatEl.textContent = `${catNames[g.cat]} · Added to Wardrobe!`;
+          wearGiftBtn.style.display = "inline-block";
+          wearGiftBtn.textContent = "✨ Wear It Now!";
+          wearGiftBtn.disabled = false;
+
+          const previewLook = { ...wardrobe.equipped, [g.cat]: g.id };
+          drawCaggy(rctx, 32, 62, { scaleX: 0.78, scaleY: 0.78, mood: "win", look: previewLook });
+        } else {
+          giftTagEl.textContent = "🌟 MASTER COLLECTOR!";
+          giftItemNameEl.textContent = "All 15 Gifts Unlocked!";
+          giftItemCatEl.textContent = "Mix & match any style in Wardrobe!";
+          wearGiftBtn.style.display = "none";
+          drawCaggy(rctx, 32, 62, { scaleX: 0.78, scaleY: 0.78, mood: "win", look: wardrobe.equipped });
+        }
       }
 
       function updateWinState(dt) {
         winCelebrateTimer += dt;
         if (giftGoal) {
           giftGoal.openAnim = Math.min(1, giftGoal.openAnim + dt * 3.2);
-          // Happy little celebratory hops on the summit platform
           caggy.vy += GRAVITY * 0.8 * dt;
           caggy.y += caggy.vy * dt;
           if (caggy.y >= giftGoal.y) {
@@ -2129,35 +2820,25 @@
           }
           caggy.scaleX += (1 - caggy.scaleX) * Math.min(1, dt * 12);
           caggy.scaleY += (1 - caggy.scaleY) * Math.min(1, dt * 12);
-
-          // Center camera smoothly on the festive summit
-          const targetCam = giftGoal.y - worldH * 0.62;
-          cameraY += (targetCam - cameraY) * Math.min(1, dt * 5);
+          cameraY += ((giftGoal.y - worldH * 0.62) - cameraY) * Math.min(1, dt * 5);
         }
 
-        // Ongoing light confetti sprinkles during Win screen
         if (Math.random() < dt * 18 && confetti.length < 150) {
           const palette = ["#ff3b30", "#ffcc00", "#34c759", "#00c7be", "#007aff", "#ff2d55", "#ff9500"];
           confetti.push({
-            x: Math.random() * worldW,
-            y: cameraY - 20,
-            vx: (Math.random() - 0.5) * 90,
-            vy: 80 + Math.random() * 140,
-            w: 7 + Math.random() * 7,
-            h: 5 + Math.random() * 5,
+            x: Math.random() * worldW, y: cameraY - 20,
+            vx: (Math.random() - 0.5) * 90, vy: 80 + Math.random() * 140,
+            w: 7 + Math.random() * 7, h: 5 + Math.random() * 5,
             color: palette[Math.floor(Math.random() * palette.length)],
-            rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 10,
-            wobble: Math.random() * Math.PI * 2,
-            life: 4.5
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 10,
+            wobble: Math.random() * Math.PI * 2, life: 4.5
           });
         }
 
-        if (gameState === STATE.WIN_CELEBRATE && winCelebrateTimer >= 0.75) {
+        if (gameState === STATE.WIN_CELEBRATE && winCelebrateTimer >= 0.78) {
           gameState = STATE.WIN;
-          winBouncesLabelEl.textContent = gameMode === MODE.STEP ? "Jumps" : "Bounces";
-          winBouncesEl.textContent = String(bounceCount);
-          winTimeEl.textContent = `${Math.max(1, Math.round(runTime))}s`;
+          populateWinOverlay();
+          renderOverlayBadges();
           showOverlay(winOverlay);
         }
       }
@@ -2170,13 +2851,24 @@
           bestByMode[gameMode] = pct;
           try { localStorage.setItem(`jump_caggy_best_${gameMode}`, String(bestByMode[gameMode])); } catch (_) {}
         }
-        overSubtitleEl.textContent = gameMode === MODE.STEP
-          ? "Dead end! Look 1-2 rows ahead to pick the winning island path!"
-          : "Nice jumping! Try again and reach the Gift Box!";
-        overBouncesLabelEl.textContent = gameMode === MODE.STEP ? "Jumps" : "Bounces";
+
+        if (isStepBasedMode()) {
+          if (stepCtrl.failReason === "crumble") {
+            overSubtitleEl.textContent = "That cracked island crumbled! Jump quickly off cracked islands!";
+          } else if (stepCtrl.failReason === "thorn") {
+            overSubtitleEl.textContent = "Watch out for prickly thorny islands! Pick a safe green island!";
+          } else {
+            overSubtitleEl.textContent = "Dead end! Look 1-2 rows ahead to choose the connected island path!";
+          }
+        } else {
+          overSubtitleEl.textContent = "Nice jumping! Try again and reach the Gift Box!";
+        }
+
+        overBouncesLabelEl.textContent = isStepBasedMode() ? "Jumps" : "Bounces";
         overProgressEl.textContent = `${pct}%`;
         overBestEl.textContent = `${bestByMode[gameMode]}%`;
         overBouncesEl.textContent = String(bounceCount);
+        renderOverlayBadges();
         showOverlay(gameoverOverlay);
       }
 
@@ -2184,10 +2876,7 @@
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.life -= dt;
-          if (p.life <= 0) {
-            particles.splice(i, 1);
-            continue;
-          }
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
           p.vy += 420 * dt;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
@@ -2211,10 +2900,7 @@
         for (let i = confetti.length - 1; i >= 0; i--) {
           const c = confetti[i];
           c.life -= dt;
-          if (c.life <= 0) {
-            confetti.splice(i, 1);
-            continue;
-          }
+          if (c.life <= 0) { confetti.splice(i, 1); continue; }
           c.wobble += dt * 7;
           c.vy = Math.min(260, c.vy + 460 * dt);
           c.vx *= 0.992;
@@ -2225,7 +2911,7 @@
       }
 
       /* ======================================================================
-         8. PROCEDURAL CANVAS 2D RENDERING (Visual Style Inspired by Reference)
+         11. PROCEDURAL CANVAS 2D WORLD RENDERING
          ====================================================================== */
       function drawRoundedRect(c, x, y, w, h, r) {
         const radius = Math.min(r, w * 0.5, h * 0.5);
@@ -2239,15 +2925,43 @@
       }
 
       function drawSkyAndBackground() {
-        // Vibrant sky-blue gradient matching reference photo
+        const th = activeTheme;
         const sky = ctx.createLinearGradient(0, 0, 0, worldH);
-        sky.addColorStop(0, "#0ea5ff");
-        sky.addColorStop(0.55, "#1ec4ff");
-        sky.addColorStop(1, "#45e6ff");
+        sky.addColorStop(0, th.top);
+        sky.addColorStop(0.55, th.mid);
+        sky.addColorStop(1, th.bot);
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, worldW, worldH);
 
-        // Soft glowing clouds drifting in parallax
+        // Twinkling stars on Starlight levels
+        if (th.stars) {
+          ctx.save();
+          for (let i = 0; i < skyStars.length; i++) {
+            const st = skyStars[i];
+            const a = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(globalTime * 3 + st.phase));
+            ctx.fillStyle = `rgba(255, 250, 200, ${a})`;
+            ctx.beginPath();
+            ctx.arc(st.x % worldW, st.y % (worldH * 0.78), st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Soft pastel rainbow arc on Rainbow Summit levels
+        if (th.rainbow) {
+          ctx.save();
+          const cols = ["rgba(255,90,90,0.20)", "rgba(255,180,50,0.20)", "rgba(255,235,70,0.20)", "rgba(80,235,110,0.20)", "rgba(80,175,255,0.20)", "rgba(180,110,255,0.20)"];
+          const rBase = Math.min(worldW, worldH) * 0.72;
+          cols.forEach((col, i) => {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.arc(worldW * 0.5, worldH * 0.92, rBase - i * 13, Math.PI, Math.PI * 2);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
         const cloudParallax = -cameraY * 0.12;
         for (let i = 0; i < clouds.length; i++) {
           const cl = clouds[i];
@@ -2255,10 +2969,7 @@
           drawCloud(cl.x, cy, cl.scale, cl.alpha);
         }
 
-        // Subtle distant mountain & evergreen silhouettes at the bottom (matching photo!)
         drawDistantMountains();
-
-        // Lush framing green trees & orange-brown trunks on left and right edges
         drawSideFoliage();
       }
 
@@ -2267,13 +2978,7 @@
         ctx.translate(x, y);
         ctx.scale(scale, scale);
         ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-        const puffs = [
-          [-28, 6, 22],
-          [0, -4, 30],
-          [30, 6, 22],
-          [10, 14, 20],
-          [-14, 14, 18]
-        ];
+        const puffs = [[-28, 6, 22], [0, -4, 30], [30, 6, 22], [10, 14, 20], [-14, 14, 18]];
         ctx.beginPath();
         for (let i = 0; i < puffs.length; i++) {
           const [px, py, pr] = puffs[i];
@@ -2285,13 +2990,11 @@
       }
 
       function drawDistantMountains() {
-        // Gentle parallax so silhouettes stay softly anchored near bottom
         const shift = Math.min(95, Math.max(0, -cameraY * 0.025));
         const baseY = worldH + shift * 0.35;
 
-        // Back misty turquoise mountain range
         ctx.save();
-        ctx.fillStyle = "rgba(86, 245, 232, 0.34)";
+        ctx.fillStyle = activeTheme.mt1;
         ctx.beginPath();
         ctx.moveTo(0, baseY);
         const step = Math.max(120, worldW / 6.5);
@@ -2305,15 +3008,10 @@
         ctx.closePath();
         ctx.fill();
 
-        // Foreground pointed evergreen/mountain peaks like in the tablet photo
-        ctx.fillStyle = "rgba(56, 240, 220, 0.48)";
+        ctx.fillStyle = activeTheme.mt2;
         const peaks = [
-          { rx: 0.14, w: 120, h: 105 },
-          { rx: 0.34, w: 105, h: 92 },
-          { rx: 0.49, w: 138, h: 132 },
-          { rx: 0.62, w: 112, h: 108 },
-          { rx: 0.77, w: 96, h: 86 },
-          { rx: 0.90, w: 124, h: 112 }
+          { rx: 0.14, w: 120, h: 105 }, { rx: 0.34, w: 105, h: 92 }, { rx: 0.49, w: 138, h: 132 },
+          { rx: 0.62, w: 112, h: 108 }, { rx: 0.77, w: 96, h: 86 }, { rx: 0.90, w: 124, h: 112 }
         ];
         peaks.forEach((pk) => {
           const cx = worldW * pk.rx;
@@ -2332,10 +3030,7 @@
         const tileH = 520;
         const parallaxY = -cameraY * 0.28;
         const offset = ((parallaxY % tileH) + tileH) % tileH;
-        const compact = worldW < 560;
-        const treeScale = compact ? 0.62 : 1.0;
-
-        // Draw repeating tree trunks & lush green bushes along left & right edges
+        const treeScale = worldW < 560 ? 0.62 : 1.0;
         for (let y = offset - tileH; y < worldH + tileH; y += tileH) {
           drawEdgeTree(0, y, 1, treeScale);
           drawEdgeTree(worldW, y + 180, -1, treeScale);
@@ -2343,12 +3038,10 @@
       }
 
       function drawEdgeTree(edgeX, baseY, side, s) {
-        // side: +1 = left edge facing right, -1 = right edge facing left
         ctx.save();
         ctx.translate(edgeX, baseY);
         ctx.scale(side * s, s);
 
-        // Warm orange-brown curved trunk hugging the screen edge
         const trunkGrad = ctx.createLinearGradient(0, 0, 32, 0);
         trunkGrad.addColorStop(0, "#bd5214");
         trunkGrad.addColorStop(0.55, "#e67825");
@@ -2362,7 +3055,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Small cute leafy branch near upper section
         ctx.strokeStyle = "#d96c1e";
         ctx.lineWidth = 7;
         ctx.lineCap = "round";
@@ -2371,12 +3063,10 @@
         ctx.quadraticCurveTo(36, 36, 52, 18);
         ctx.stroke();
 
-        // Individual leaf blades on upper branch
         drawLeaf(46, 22, -0.5, 17);
         drawLeaf(32, 34, 0.3, 15);
         drawLeaf(56, 12, -0.1, 16);
 
-        // Big puffy multi-layered bright green tree canopy cluster (matching photo!)
         const fillPuffs = (color, circles) => {
           ctx.fillStyle = color;
           ctx.beginPath();
@@ -2387,34 +3077,13 @@
           }
           ctx.fill();
         };
-
         const drawCanopyCluster = (cx, cy, r) => {
-          // Deep green back shadow
-          fillPuffs("#0ea319", [
-            [cx + 8, cy + 12, r * 0.96],
-            [cx + r * 0.72, cy + 28, r * 0.68],
-            [cx + r * 0.45, cy - r * 0.52, r * 0.72]
-          ]);
-
-          // Vibrant mid green
-          fillPuffs("#1fd424", [
-            [cx, cy, r],
-            [cx + r * 0.68, cy + 18, r * 0.72],
-            [cx + r * 0.42, cy - r * 0.56, r * 0.74],
-            [cx + r * 0.25, cy + r * 0.66, r * 0.66]
-          ]);
-
-          // Sunny lime highlights
-          fillPuffs("#5ef536", [
-            [cx + r * 0.15, cy - r * 0.28, r * 0.46],
-            [cx + r * 0.56, cy + 4, r * 0.34],
-            [cx + r * 0.34, cy - r * 0.7, r * 0.3]
-          ]);
+          fillPuffs("#0ea319", [[cx + 8, cy + 12, r * 0.96], [cx + r * 0.72, cy + 28, r * 0.68], [cx + r * 0.45, cy - r * 0.52, r * 0.72]]);
+          fillPuffs("#1fd424", [[cx, cy, r], [cx + r * 0.68, cy + 18, r * 0.72], [cx + r * 0.42, cy - r * 0.56, r * 0.74], [cx + r * 0.25, cy + r * 0.66, r * 0.66]]);
+          fillPuffs("#5ef536", [[cx + r * 0.15, cy - r * 0.28, r * 0.46], [cx + r * 0.56, cy + 4, r * 0.34], [cx + r * 0.34, cy - r * 0.7, r * 0.3]]);
         };
-
         drawCanopyCluster(24, 248, 66);
         drawCanopyCluster(12, -45, 42);
-
         ctx.restore();
       }
 
@@ -2434,31 +3103,32 @@
       }
 
       /* ======================================================================
-         9. PLATFORMS RENDERING (Grassy Static, Moving, Fragile, Summit)
+         12. PLATFORMS & OBSTACLES RENDERING
          ====================================================================== */
       function drawPlatform(p) {
         const sy = p.y - cameraY;
-        if (sy < -70 || sy > worldH + 70) return;
+        if (sy < -80 || sy > worldH + 80) return;
 
-        // Subtle spring squish when bounced on
         const squish = Math.sin(p.bounceAnim * Math.PI) * 5;
-        ctx.save();
-        ctx.translate(p.x + p.w * 0.5, sy + p.h * 0.5 + squish);
-        if (p.bounceAnim > 0) {
-          ctx.scale(1 + p.bounceAnim * 0.06, 1 - p.bounceAnim * 0.12);
+        let shakeX = 0;
+        if (p.crumbling) {
+          const urgency = 1 - Math.max(0, p.crumbleTimer / p.crumbleMax);
+          shakeX = Math.sin(globalTime * (28 + urgency * 30)) * (2.5 + urgency * 4);
         }
-        drawPlatformShape(ctx, -p.w * 0.5, -p.h * 0.5, p.w, p.h, p.type);
+
+        ctx.save();
+        ctx.translate(p.x + p.w * 0.5 + shakeX, sy + p.h * 0.5 + squish);
+        if (p.bounceAnim > 0) ctx.scale(1 + p.bounceAnim * 0.06, 1 - p.bounceAnim * 0.12);
+        drawPlatformShape(ctx, -p.w * 0.5, -p.h * 0.5, p.w, p.h, p.type, p);
         ctx.restore();
       }
 
-      function drawPlatformShape(c, x, y, w, h, type) {
-        // Soft drop shadow beneath floating island
+      function drawPlatformShape(c, x, y, w, h, type, plat = null) {
         c.fillStyle = "rgba(8, 92, 158, 0.22)";
         drawRoundedRect(c, x + 4, y + 7, w - 8, h, 13);
         c.fill();
 
-        if (type === "fragile") {
-          // Warm sandy-brown crumbly platform with crack lines
+        if (type === "fragile" || type === "crumble") {
           const dirtGrad = c.createLinearGradient(0, y + 6, 0, y + h);
           dirtGrad.addColorStop(0, "#d98c45");
           dirtGrad.addColorStop(1, "#9c531e");
@@ -2466,15 +3136,13 @@
           drawRoundedRect(c, x + 2, y + 5, w - 4, h - 5, 12);
           c.fill();
 
-          // Dry golden-olive grass cap
           const topGrad = c.createLinearGradient(0, y, 0, y + 14);
-          topGrad.addColorStop(0, "#e6d845");
-          topGrad.addColorStop(1, "#b5a021");
+          topGrad.addColorStop(0, "#ebd84b");
+          topGrad.addColorStop(1, "#b8a01e");
           c.fillStyle = topGrad;
           drawRoundedRect(c, x, y, w, 13, 8);
           c.fill();
 
-          // Distinct dark zigzag crack in the middle so kids spot it immediately
           c.strokeStyle = "#5c2c0c";
           c.lineWidth = 2.4;
           c.lineCap = "round";
@@ -2486,48 +3154,54 @@
           c.lineTo(mx - 5, y + 18);
           c.lineTo(mx + 2, y + h - 2);
           c.stroke();
-
-          // Secondary mini crack
           c.lineWidth = 1.6;
           c.beginPath();
           c.moveTo(mx + 14, y + 6);
           c.lineTo(mx + 10, y + 15);
           c.stroke();
+
+          // Crumble countdown bar underneath when standing on it
+          if (plat && plat.crumbling) {
+            const pct = Math.max(0, plat.crumbleTimer / plat.crumbleMax);
+            c.fillStyle = "rgba(0,0,0,0.35)";
+            drawRoundedRect(c, x + 10, y + h + 4, w - 20, 6, 3);
+            c.fill();
+            c.fillStyle = pct > 0.4 ? "#ffd026" : "#ff3b30";
+            drawRoundedRect(c, x + 10, y + h + 4, (w - 20) * pct, 6, 3);
+            c.fill();
+          }
           return;
         }
 
-        // Standard / Moving / Summit: orange-brown dirt underside + lush green grassy cap!
+        // Standard / Moving / Spring / Thorn / Summit dirt belly
         const dirtGrad = c.createLinearGradient(0, y + 8, 0, y + h);
-        if (type === "moving") {
-          dirtGrad.addColorStop(0, "#f59d45");
-          dirtGrad.addColorStop(1, "#cc6520");
-        } else {
-          dirtGrad.addColorStop(0, "#f59542");
-          dirtGrad.addColorStop(1, "#cc5f1d");
-        }
+        dirtGrad.addColorStop(0, type === "thorn" ? "#915568" : "#f59542");
+        dirtGrad.addColorStop(1, type === "thorn" ? "#5c2b3c" : "#cc5f1d");
         c.fillStyle = dirtGrad;
         drawRoundedRect(c, x + 2, y + 7, w - 4, h - 6, 13);
         c.fill();
 
-        // Warm peach highlight on dirt belly
-        c.fillStyle = "rgba(255, 226, 178, 0.35)";
+        c.fillStyle = "rgba(255, 226, 178, 0.32)";
         drawRoundedRect(c, x + 10, y + 14, w - 20, 6, 3);
         c.fill();
 
-        // Little dirt speckles
-        c.fillStyle = "rgba(153, 62, 12, 0.38)";
+        c.fillStyle = "rgba(153, 62, 12, 0.36)";
         c.beginPath();
+        c.moveTo(x + w * 0.26 + 2.4, y + h - 7);
         c.arc(x + w * 0.26, y + h - 7, 2.4, 0, Math.PI * 2);
+        c.moveTo(x + w * 0.68 + 2.8, y + h - 8);
         c.arc(x + w * 0.68, y + h - 8, 2.8, 0, Math.PI * 2);
-        c.arc(x + w * 0.48, y + h - 6, 1.9, 0, Math.PI * 2);
         c.fill();
 
-        // Lush rounded grassy green top cap
+        // Grassy cap
         const grassGrad = c.createLinearGradient(0, y, 0, y + 16);
         if (type === "moving") {
-          grassGrad.addColorStop(0, "#68ff8a");
-          grassGrad.addColorStop(0.55, "#1ee06b");
+          grassGrad.addColorStop(0, "#68ff9e");
+          grassGrad.addColorStop(0.55, "#1ee075");
           grassGrad.addColorStop(1, "#0db35a");
+        } else if (type === "thorn") {
+          grassGrad.addColorStop(0, "#a854b8");
+          grassGrad.addColorStop(1, "#6b237a");
         } else if (type === "summit") {
           grassGrad.addColorStop(0, "#9eff4d");
           grassGrad.addColorStop(0.55, "#3ee622");
@@ -2541,8 +3215,8 @@
         drawRoundedRect(c, x, y, w, 15, 9);
         c.fill();
 
-        // Cute scalloped grass-blade overhangs along front lip (just like the photo!)
-        c.fillStyle = type === "moving" ? "#16c462" : "#2bc718";
+        // Grass overhang scallops
+        c.fillStyle = type === "moving" ? "#16c462" : (type === "thorn" ? "#7a2c8a" : "#2bc718");
         const tufts = Math.max(4, Math.floor(w / 18));
         const step = (w - 14) / tufts;
         for (let i = 0; i < tufts; i++) {
@@ -2553,33 +3227,71 @@
           c.fill();
         }
 
-        // Bright top highlight blades
-        c.strokeStyle = "rgba(225, 255, 165, 0.7)";
-        c.lineWidth = 2;
-        c.lineCap = "round";
-        for (let i = 0; i < tufts; i++) {
-          const tx = x + 12 + i * step;
-          c.beginPath();
-          c.moveTo(tx, y + 4);
-          c.lineTo(tx + 4, y + 9);
-          c.stroke();
+        if (type !== "thorn") {
+          c.strokeStyle = "rgba(225, 255, 165, 0.7)";
+          c.lineWidth = 2;
+          c.lineCap = "round";
+          for (let i = 0; i < tufts; i++) {
+            const tx = x + 12 + i * step;
+            c.beginPath();
+            c.moveTo(tx, y + 4);
+            c.lineTo(tx + 4, y + 9);
+            c.stroke();
+          }
         }
 
-        // Cute tiny side-glide arrows on moving platforms
+        // Moving glide arrows
         if (type === "moving") {
           c.fillStyle = "#ffffff";
           c.beginPath();
-          c.moveTo(x + 12, y + 7.5);
-          c.lineTo(x + 18, y + 4);
-          c.lineTo(x + 18, y + 11);
-          c.closePath();
+          c.moveTo(x + 12, y + 7.5); c.lineTo(x + 18, y + 4); c.lineTo(x + 18, y + 11); c.closePath();
           c.fill();
           c.beginPath();
-          c.moveTo(x + w - 12, y + 7.5);
-          c.lineTo(x + w - 18, y + 4);
-          c.lineTo(x + w - 18, y + 11);
-          c.closePath();
+          c.moveTo(x + w - 12, y + 7.5); c.lineTo(x + w - 18, y + 4); c.lineTo(x + w - 18, y + 11); c.closePath();
           c.fill();
+        }
+
+        // Coiled Red & Gold Spring Pad on top!
+        if (type === "spring") {
+          const cx = x + w * 0.5;
+          c.strokeStyle = "#ffd52e";
+          c.lineWidth = 3.2;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(cx - 11, y + 1);
+          c.lineTo(cx + 11, y - 4);
+          c.lineTo(cx - 11, y - 9);
+          c.lineTo(cx + 11, y - 13);
+          c.stroke();
+
+          const capGrad = c.createLinearGradient(0, y - 19, 0, y - 11);
+          capGrad.addColorStop(0, "#ff5c4d");
+          capGrad.addColorStop(1, "#d91414");
+          c.fillStyle = capGrad;
+          drawRoundedRect(c, cx - 18, y - 19, 36, 8, 4);
+          c.fill();
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = 1.4;
+          c.stroke();
+        }
+
+        // Cute Cartoon Prickly Thorns Hazard!
+        if (type === "thorn") {
+          const spikes = Math.max(4, Math.floor((w - 18) / 17));
+          const spStep = (w - 22) / spikes;
+          for (let i = 0; i < spikes; i++) {
+            const sx = x + 11 + i * spStep + spStep * 0.5;
+            c.fillStyle = "#ff4066";
+            c.strokeStyle = "#5c1130";
+            c.lineWidth = 1.8;
+            c.beginPath();
+            c.moveTo(sx - 7, y + 2);
+            c.lineTo(sx, y - 12);
+            c.lineTo(sx + 7, y + 2);
+            c.closePath();
+            c.fill();
+            c.stroke();
+          }
         }
       }
 
@@ -2602,7 +3314,7 @@
       }
 
       /* ======================================================================
-         10. GIANT GIFT BOX GOAL AT THE SUMMIT
+         13. GIANT GIFT BOX GOAL SPRITE
          ====================================================================== */
       function drawGiftGoal() {
         if (!giftGoal) return;
@@ -2610,19 +3322,15 @@
         if (sy < -180 || sy > worldH + 160) return;
 
         const bob = giftGoal.opened ? 0 : Math.sin(giftGoal.bobPhase) * 6;
-        const gx = giftGoal.x;
-        const gy = sy + bob;
-
         ctx.save();
-        ctx.translate(gx, gy);
+        ctx.translate(giftGoal.x, sy + bob);
 
-        // Radiant golden sunbeams behind the giant gift box
         ctx.save();
         ctx.translate(0, -44);
         ctx.rotate(globalTime * 0.55);
         for (let i = 0; i < 10; i++) {
           ctx.rotate((Math.PI * 2) / 10);
-          ctx.fillStyle = "rgba(255, 240, 120, 0.24)";
+          ctx.fillStyle = "rgba(255, 240, 120, 0.25)";
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.lineTo(-14, -105);
@@ -2632,28 +3340,20 @@
         }
         ctx.restore();
 
-        // Draw the giant red & gold gift box (opens lid on win!)
         drawGiftBoxSprite(ctx, 0, -40, 88, 78, giftGoal.openAnim);
-
         ctx.restore();
       }
 
       function drawGiftBoxSprite(c, cx, cy, w, h, openAnim = 0) {
         c.save();
         c.translate(cx, cy);
+        const boxX = -w * 0.46, boxY = -h * 0.28, boxW = w * 0.92, boxH = h * 0.78;
 
-        const boxX = -w * 0.46;
-        const boxY = -h * 0.28;
-        const boxW = w * 0.92;
-        const boxH = h * 0.78;
-
-        // Soft shadow
         c.fillStyle = "rgba(0, 0, 0, 0.16)";
         c.beginPath();
         c.ellipse(0, h * 0.52, w * 0.44, 7, 0, 0, Math.PI * 2);
         c.fill();
 
-        // Box body (vivid glossy red)
         const bodyGrad = c.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
         bodyGrad.addColorStop(0, "#ff4b3e");
         bodyGrad.addColorStop(0.55, "#e61919");
@@ -2662,7 +3362,6 @@
         drawRoundedRect(c, boxX, boxY, boxW, boxH, w * 0.11);
         c.fill();
 
-        // Vertical golden-yellow ribbon
         const ribW = w * 0.19;
         const ribGrad = c.createLinearGradient(-ribW * 0.5, 0, ribW * 0.5, 0);
         ribGrad.addColorStop(0, "#ffe854");
@@ -2670,25 +3369,20 @@
         ribGrad.addColorStop(1, "#ff9100");
         c.fillStyle = ribGrad;
         c.fillRect(-ribW * 0.5, boxY, ribW, boxH);
-
-        // Horizontal ribbon
         c.fillRect(boxX, boxY + boxH * 0.38, boxW, ribW * 0.85);
 
-        // Subtle white box outline
         c.strokeStyle = "rgba(255,255,255,0.5)";
         c.lineWidth = Math.max(1.5, w * 0.03);
         drawRoundedRect(c, boxX, boxY, boxW, boxH, w * 0.11);
         c.stroke();
 
-        // Lid (flies upward and tilts when opened!)
         c.save();
         c.translate(0, boxY);
         if (openAnim > 0) {
           c.translate(-openAnim * 18, -openAnim * 36);
           c.rotate(-openAnim * 0.42);
         }
-        const lidW = w * 1.02;
-        const lidH = h * 0.26;
+        const lidW = w * 1.02, lidH = h * 0.26;
         const lidGrad = c.createLinearGradient(0, -lidH, 0, 4);
         lidGrad.addColorStop(0, "#ff5c4d");
         lidGrad.addColorStop(1, "#d91414");
@@ -2696,59 +3390,53 @@
         drawRoundedRect(c, -lidW * 0.5, -lidH + 4, lidW, lidH, w * 0.09);
         c.fill();
 
-        // Lid ribbon stripe
         c.fillStyle = ribGrad;
         c.fillRect(-ribW * 0.5, -lidH + 4, ribW, lidH);
 
-        // Fluffy golden bow loops on top
         c.fillStyle = "#ffd52e";
         c.strokeStyle = "#e08700";
         c.lineWidth = Math.max(1.2, w * 0.028);
-
-        // Left loop
         c.beginPath();
         c.ellipse(-w * 0.19, -lidH - 4, w * 0.21, h * 0.14, -0.35, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
-
-        // Right loop
+        c.fill(); c.stroke();
         c.beginPath();
         c.ellipse(w * 0.19, -lidH - 4, w * 0.21, h * 0.14, 0.35, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
-
-        // Center bow knot
+        c.fill(); c.stroke();
         c.fillStyle = "#ffae00";
         c.beginPath();
         c.arc(0, -lidH - 1, w * 0.1, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
+        c.fill(); c.stroke();
         c.restore();
-
         c.restore();
       }
 
       /* ======================================================================
-         11. CAGGY CHARACTER SPRITE (Cute Blonde Kid in Blue Crown Shirt)
+         14. CUSTOMIZABLE CAGGY CHARACTER SPRITE (Hair, Face & Outfit)
          ====================================================================== */
-      function drawCaggy(c, x, feetY, opts) {
+      const OUTFIT_STYLES = {
+        blue_crown:    { top: "#2486ff", bot: "#0d57db", stroke: "#0a43ad", sleeve: "#1972f5", shoe: "#ff9636", emblem: "crown", cape: false },
+        red_hero:      { top: "#ff473d", bot: "#c91414", stroke: "#8c0b0b", sleeve: "#e6241c", shoe: "#ffd026", emblem: "bolt", cape: true },
+        astro_suit:    { top: "#f5fbff", bot: "#cce4f5", stroke: "#5c91bd", sleeve: "#e3f2fd", shoe: "#38b6ff", emblem: "planet", cape: false },
+        dino_hoodie:   { top: "#3ce038", bot: "#18a322", stroke: "#0e6e15", sleeve: "#2bc427", shoe: "#ffbe26", emblem: "paw", cape: false },
+        princess_star: { top: "#ff66c4", bot: "#b829d9", stroke: "#7a1499", sleeve: "#eb47b7", shoe: "#ffe047", emblem: "star", cape: false },
+        ninja_gold:    { top: "#2c3566", bot: "#161b3d", stroke: "#0c0f24", sleeve: "#232b57", shoe: "#ffb700", emblem: "sash", cape: false }
+      };
+
+      function drawCaggy(c, x, feetY, opts = {}) {
         const {
-          scaleX = 1,
-          scaleY = 1,
-          vx = 0,
-          vy = 0,
-          facing = 1,
-          isBlinking = false,
-          mood = "happy",
-          boostAura = 0
+          scaleX = 1, scaleY = 1, vx = 0, vy = 0, facing = 1,
+          isBlinking = false, mood = "happy", boostAura = 0,
+          look = wardrobe.equipped
         } = opts;
+
+        const outfit = OUTFIT_STYLES[look.outfit] || OUTFIT_STYLES.blue_crown;
+        const hairId = look.hair || "blonde";
+        const faceId = look.face || "classic";
 
         c.save();
         c.translate(x, feetY);
 
-        // Soft golden boost halo when quick-boosting
         if (boostAura > 0) {
-          c.save();
           const auraGrad = c.createRadialGradient(0, -36, 8, 0, -36, 54);
           auraGrad.addColorStop(0, `rgba(255, 240, 120, ${boostAura * 0.7})`);
           auraGrad.addColorStop(1, "rgba(255, 166, 0, 0)");
@@ -2756,109 +3444,132 @@
           c.beginPath();
           c.arc(0, -36, 54, 0, Math.PI * 2);
           c.fill();
-          c.restore();
         }
 
-        // Subtle tilt toward movement velocity
         const tilt = Math.max(-0.22, Math.min(0.22, vx * 0.00038));
         c.rotate(tilt);
         c.scale(scaleX, scaleY);
 
-        // Dynamic limb poses from vertical velocity
-        const rising = vy < 0;
-        const armAngle = rising ? -0.42 : 0.22;
-        const legSpread = rising ? 2 : 5;
+        const rising = vy < -20;
+        const armAngle = rising ? -0.42 : (Math.abs(vy) < 15 ? 0.08 : 0.24);
+        const legSpread = rising ? 2 : 4;
 
-        // --- LEGS & SHOES ---
-        const drawLeg = (side) => {
+        // Fluttering superhero cape behind body!
+        if (outfit.cape) {
+          const sway = Math.sin(globalTime * 8) * 4;
+          c.fillStyle = "#e01616";
+          c.beginPath();
+          c.moveTo(-14, -40);
+          c.quadraticCurveTo(-26 + sway, -22, -22 + sway, -6);
+          c.lineTo(22 + sway * 0.7, -6);
+          c.quadraticCurveTo(26 + sway, -22, 14, -40);
+          c.closePath();
+          c.fill();
+        }
+
+        // Legs & Shoes
+        [-1, 1].forEach((side) => {
           const lx = side * (9 + legSpread * 0.35);
-          const kick = rising ? -2 : 2;
-          // Little peach leg
+          const kick = rising ? -2 : 1;
           c.fillStyle = "#ffd3b2";
           drawRoundedRect(c, lx - 5.5, -18 + kick, 11, 13, 5);
           c.fill();
-          // Orange/cream cute sneaker
-          c.fillStyle = "#ff9636";
+          c.fillStyle = outfit.shoe;
           c.beginPath();
           c.ellipse(lx + side * 2, -4 + kick, 9, 5.5, 0, 0, Math.PI * 2);
           c.fill();
-          // White shoe sole
           c.fillStyle = "#ffffff";
           c.beginPath();
           c.ellipse(lx + side * 2, -1.5 + kick, 8.2, 2.5, 0, 0, Math.PI * 2);
           c.fill();
-        };
-        drawLeg(-1);
-        drawLeg(1);
+        });
 
-        // --- ARMS & HANDS ---
-        const drawArm = (side) => {
+        // Arms & Hands
+        [-1, 1].forEach((side) => {
           c.save();
           c.translate(side * 16, -34);
           c.rotate(side * armAngle);
-          // Blue short sleeve
-          c.fillStyle = "#1972f5";
+          c.fillStyle = outfit.sleeve;
           drawRoundedRect(c, side > 0 ? -3 : -13, -6, 16, 12, 6);
           c.fill();
-          // Cute outstretched hand
           c.fillStyle = "#ffd9bc";
           c.beginPath();
           c.arc(side * 15, 0, 6.2, 0, Math.PI * 2);
           c.fill();
           c.restore();
-        };
-        drawArm(-1);
-        drawArm(1);
+        });
 
-        // --- BLUE T-SHIRT TORSO (Matching photo!) ---
+        // Torso / Outfit
         const shirtGrad = c.createLinearGradient(0, -44, 0, -14);
-        shirtGrad.addColorStop(0, "#2486ff");
-        shirtGrad.addColorStop(1, "#0d57db");
+        shirtGrad.addColorStop(0, outfit.top);
+        shirtGrad.addColorStop(1, outfit.bot);
         c.fillStyle = shirtGrad;
         drawRoundedRect(c, -17, -42, 34, 27, 11);
         c.fill();
-        c.strokeStyle = "#0a43ad";
+        c.strokeStyle = outfit.stroke;
         c.lineWidth = 1.6;
         c.stroke();
 
-        // Little white collar trim
-        c.strokeStyle = "rgba(255,255,255,0.7)";
-        c.lineWidth = 2;
-        c.beginPath();
-        c.arc(0, -42, 7.5, 0.25, Math.PI - 0.25);
-        c.stroke();
-
-        // Small white crown emblem on the blue shirt (seen in reference photo!)
+        // Outfit Emblem
         c.save();
         c.translate(0, -27);
-        c.fillStyle = "#ffffff";
-        c.beginPath();
-        c.moveTo(-7, 4);
-        c.lineTo(-8, -3);
-        c.lineTo(-3.5, 0.5);
-        c.lineTo(0, -5);
-        c.lineTo(3.5, 0.5);
-        c.lineTo(8, -3);
-        c.lineTo(7, 4);
-        c.closePath();
-        c.fill();
+        if (outfit.emblem === "crown") {
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.moveTo(-7, 4); c.lineTo(-8, -3); c.lineTo(-3.5, 0.5); c.lineTo(0, -5);
+          c.lineTo(3.5, 0.5); c.lineTo(8, -3); c.lineTo(7, 4); c.closePath();
+          c.fill();
+        } else if (outfit.emblem === "bolt") {
+          c.fillStyle = "#ffe847";
+          c.beginPath();
+          c.moveTo(1, -7); c.lineTo(-6, 1); c.lineTo(0, 1); c.lineTo(-2, 7); c.lineTo(6, -1); c.lineTo(0, -1); c.closePath();
+          c.fill();
+        } else if (outfit.emblem === "planet") {
+          c.fillStyle = "#1698ff";
+          c.beginPath(); c.arc(0, 0, 5.5, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "#ffb700"; c.lineWidth = 2;
+          c.beginPath(); c.ellipse(0, 0, 9.5, 3, -0.35, 0, Math.PI * 2); c.stroke();
+        } else if (outfit.emblem === "paw") {
+          c.fillStyle = "#ffe64d";
+          c.beginPath(); c.arc(0, 2, 4.5, 0, Math.PI * 2); c.fill();
+          [-5, 0, 5].forEach((px, i) => {
+            c.beginPath(); c.arc(px, i === 1 ? -4.5 : -3, 2.2, 0, Math.PI * 2); c.fill();
+          });
+        } else if (outfit.emblem === "star") {
+          c.fillStyle = "#ffe84d";
+          drawMiniStar(c, 0, 0, 5, 7.5, 3.4);
+        } else if (outfit.emblem === "sash") {
+          c.strokeStyle = "#ffd026"; c.lineWidth = 4;
+          c.beginPath(); c.moveTo(-14, -10); c.lineTo(14, 10); c.stroke();
+          c.fillStyle = "#fff176";
+          drawMiniStar(c, 0, 0, 4, 5.5, 2.4);
+        }
         c.restore();
 
-        // --- HEAD ---
-        // Back blonde hair fullness
-        c.fillStyle = "#f09611";
+        // Back Hair Layer
+        const backHairColors = {
+          blonde: "#f09611", spiky_brown: "#6e3b17", pink_puffs: "#d92b8a",
+          aqua_wave: "#0d91b8", violet_crown: "#6c2bd9", rainbow_tuft: "#ff6b35"
+        };
+        c.fillStyle = backHairColors[hairId] || "#f09611";
         c.beginPath();
         c.ellipse(0, -59, 23, 21, 0, 0, Math.PI * 2);
         c.fill();
 
-        // Cute little ears
-        c.fillStyle = "#ffcfb0";
-        c.beginPath();
-        c.arc(-19, -56, 5, 0, Math.PI * 2);
-        c.arc(19, -56, 5, 0, Math.PI * 2);
-        c.fill();
+        // Pink Puffs side hair buns!
+        if (hairId === "pink_puffs") {
+          c.fillStyle = "#ff5cb8";
+          c.beginPath(); c.arc(-22, -66, 9, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(22, -66, 9, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#ffaad8";
+          c.beginPath(); c.arc(-23, -68, 3.5, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(21, -68, 3.5, 0, Math.PI * 2); c.fill();
+        }
 
-        // Round warm cartoon face
+        // Ears & Face
+        c.fillStyle = "#ffcfb0";
+        c.beginPath(); c.arc(-19, -56, 5, 0, Math.PI * 2); c.arc(19, -56, 5, 0, Math.PI * 2); c.fill();
+
         const faceGrad = c.createRadialGradient(-4, -60, 4, 0, -56, 21);
         faceGrad.addColorStop(0, "#ffebd9");
         faceGrad.addColorStop(1, "#ffc9a3");
@@ -2874,127 +3585,186 @@
         c.ellipse(11.5, -50.5, 4.4, 2.8, 0, 0, Math.PI * 2);
         c.fill();
 
-        // --- EXPRESSIVE CARTOON EYES ---
-        const lookX = facing * 1.6;
-        const lookY = rising ? -1.1 : 1.0;
-
-        [-7.5, 7.5].forEach((ex) => {
-          if (isBlinking && mood === "happy") {
-            // Happy curved blink
-            c.strokeStyle = "#4d2c19";
-            c.lineWidth = 2.4;
-            c.lineCap = "round";
-            c.beginPath();
-            c.arc(ex, -55.5, 4.8, Math.PI + 0.35, -0.35);
-            c.stroke();
-          } else {
-            // White sclera
-            c.fillStyle = "#ffffff";
-            c.beginPath();
-            c.ellipse(ex, -56, 5.4, 6.2, 0, 0, Math.PI * 2);
-            c.fill();
-
-            // Bright sky-blue iris
-            c.fillStyle = "#1890ff";
-            c.beginPath();
-            c.arc(ex + lookX * 0.7, -55.8 + lookY * 0.7, 3.6, 0, Math.PI * 2);
-            c.fill();
-
-            // Dark pupil
-            c.fillStyle = "#14243b";
-            c.beginPath();
-            c.arc(ex + lookX, -55.8 + lookY, 2.1, 0, Math.PI * 2);
-            c.fill();
-
-            // Crisp sparkle highlights
-            c.fillStyle = "#ffffff";
-            c.beginPath();
-            c.arc(ex - 1.4 + lookX * 0.3, -57.7, 1.5, 0, Math.PI * 2);
-            c.arc(ex + 1.6, -54.2, 0.8, 0, Math.PI * 2);
-            c.fill();
-          }
-        });
-
-        // Tiny cute nose
-        c.fillStyle = "#f2a47e";
-        c.beginPath();
-        c.ellipse(0, -51.8, 2.2, 1.5, 0, 0, Math.PI * 2);
-        c.fill();
-
-        // --- HAPPY FACIAL EXPRESSIONS ---
-        if (mood === "oops") {
-          // Cute surprised "o" mouth when falling fast
-          c.fillStyle = "#c94343";
-          c.beginPath();
-          c.ellipse(0, -45.5, 3.6, 4.5, 0, 0, Math.PI * 2);
+        // Superhero Mask (under eyes!)
+        if (faceId === "hero_mask") {
+          c.fillStyle = "#e61919";
+          drawRoundedRect(c, -17, -61.5, 34, 11, 5.5);
           c.fill();
-          c.strokeStyle = "#6e2518";
-          c.lineWidth = 1.4;
+        }
+
+        // Eyes
+        const lookX = facing * 1.5;
+        const lookY = rising ? -1.0 : 0.8;
+        const irisColor = faceId === "heart_eyes" ? "#10b85c" : "#1890ff";
+
+        if (faceId === "cool_shades") {
+          // Stylish Star Sunglasses
+          c.fillStyle = "#182840";
+          c.strokeStyle = "#ffd026";
+          c.lineWidth = 2;
+          drawRoundedRect(c, -16, -61, 14, 10, 4); c.fill(); c.stroke();
+          drawRoundedRect(c, 2, -61, 14, 10, 4); c.fill(); c.stroke();
+          c.beginPath(); c.moveTo(-2, -57); c.lineTo(2, -57); c.stroke();
+          // Lens sheen
+          c.strokeStyle = "rgba(255,255,255,0.6)"; c.lineWidth = 1.6;
+          c.beginPath(); c.moveTo(-13, -58.5); c.lineTo(-9, -53.5); c.moveTo(5, -58.5); c.lineTo(9, -53.5); c.stroke();
+        } else {
+          [-7.5, 7.5].forEach((ex) => {
+            if (isBlinking && mood === "happy") {
+              c.strokeStyle = "#4d2c19"; c.lineWidth = 2.4; c.lineCap = "round";
+              c.beginPath(); c.arc(ex, -55.5, 4.8, Math.PI + 0.35, -0.35); c.stroke();
+            } else {
+              c.fillStyle = "#ffffff";
+              c.beginPath(); c.ellipse(ex, -56, 5.4, 6.2, 0, 0, Math.PI * 2); c.fill();
+              c.fillStyle = irisColor;
+              c.beginPath(); c.arc(ex + lookX * 0.7, -55.8 + lookY * 0.7, 3.6, 0, Math.PI * 2); c.fill();
+              c.fillStyle = "#14243b";
+              c.beginPath(); c.arc(ex + lookX, -55.8 + lookY, 2.1, 0, Math.PI * 2); c.fill();
+              c.fillStyle = "#ffffff";
+              c.beginPath();
+              c.arc(ex - 1.4 + lookX * 0.3, -57.7, 1.6, 0, Math.PI * 2);
+              c.arc(ex + 1.6, -54.2, 0.9, 0, Math.PI * 2);
+              c.fill();
+              if (faceId === "heart_eyes") {
+                // Extra twinkling sparkle
+                c.fillStyle = "#ffe84d";
+                c.beginPath(); c.arc(ex + 1.8, -58.2, 1.2, 0, Math.PI * 2); c.fill();
+              }
+            }
+          });
+        }
+
+        // Cute freckles on Sparkle Eyes
+        if (faceId === "heart_eyes") {
+          c.fillStyle = "rgba(180, 95, 55, 0.5)";
+          [-13, -10, 10, 13].forEach((fx, idx) => {
+            c.beginPath(); c.arc(fx, idx % 2 === 0 ? -50 : -51.5, 0.9, 0, Math.PI * 2); c.fill();
+          });
+        }
+
+        // Kitty Whiskers & Pink Cat Nose!
+        if (faceId === "cat_whiskers") {
+          c.fillStyle = "#ff5c93";
+          c.beginPath();
+          c.moveTo(0, -50.2); c.lineTo(-2.8, -52.8); c.lineTo(2.8, -52.8); c.closePath(); c.fill();
+          c.strokeStyle = "#5c3322"; c.lineWidth = 1.4; c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(-9, -51); c.lineTo(-17, -52.5);
+          c.moveTo(-9, -49); c.lineTo(-17, -49);
+          c.moveTo(9, -51); c.lineTo(17, -52.5);
+          c.moveTo(9, -49); c.lineTo(17, -49);
           c.stroke();
+        } else {
+          c.fillStyle = "#f2a47e";
+          c.beginPath(); c.ellipse(0, -51.8, 2.2, 1.5, 0, 0, Math.PI * 2); c.fill();
+        }
+
+        // Mouth Expressions
+        if (mood === "oops") {
+          c.fillStyle = "#c94343";
+          c.beginPath(); c.ellipse(0, -45.5, 3.6, 4.5, 0, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "#6e2518"; c.lineWidth = 1.4; c.stroke();
         } else if (mood === "excited" || mood === "win") {
-          // Big joyful open laughing mouth!
           c.fillStyle = "#d93b48";
-          c.beginPath();
-          c.arc(0, -47.5, 6.8, 0.08, Math.PI - 0.08);
-          c.closePath();
-          c.fill();
-          // Little pink tongue
+          c.beginPath(); c.arc(0, -47.5, 6.8, 0.08, Math.PI - 0.08); c.closePath(); c.fill();
           c.fillStyle = "#ff8599";
-          c.beginPath();
-          c.ellipse(0, -43, 3.8, 2, 0, 0, Math.PI * 2);
-          c.fill();
-          // White upper tooth glint
+          c.beginPath(); c.ellipse(0, -43, 3.8, 2, 0, 0, Math.PI * 2); c.fill();
           c.fillStyle = "#ffffff";
           c.fillRect(-4.5, -47.4, 9, 2);
         } else {
-          // Warm cheerful cartoon smile
           c.fillStyle = "#d9434f";
-          c.beginPath();
-          c.arc(0, -47.5, 5.5, 0.15, Math.PI - 0.15);
-          c.closePath();
-          c.fill();
-          c.strokeStyle = "#7a2c1c";
-          c.lineWidth = 1.5;
-          c.beginPath();
-          c.arc(0, -47.6, 5.6, 0.18, Math.PI - 0.18);
-          c.stroke();
+          c.beginPath(); c.arc(0, -47.5, 5.5, 0.15, Math.PI - 0.15); c.closePath(); c.fill();
+          c.strokeStyle = "#7a2c1c"; c.lineWidth = 1.5;
+          c.beginPath(); c.arc(0, -47.6, 5.6, 0.18, Math.PI - 0.18); c.stroke();
         }
 
-        // --- FLUFFY GOLDEN-BLONDE HAIR (Signature Caggy style!) ---
-        const hairGrad = c.createLinearGradient(0, -82, 0, -56);
-        hairGrad.addColorStop(0, "#ffe066");
-        hairGrad.addColorStop(0.55, "#ffb524");
-        hairGrad.addColorStop(1, "#e8880c");
-        c.fillStyle = hairGrad;
+        // Front Hair Styles!
+        drawHairFront(c, hairId);
+
+        // Sky Aviator Goggles on forehead!
+        if (faceId === "aviator_goggles") {
+          c.strokeStyle = "#8c4a14"; c.lineWidth = 3;
+          c.beginPath(); c.moveTo(-19, -66); c.lineTo(19, -66); c.stroke();
+          [-7.5, 7.5].forEach((gx) => {
+            c.fillStyle = "#ffd026";
+            c.beginPath(); c.arc(gx, -66, 6.2, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#4ce8ff";
+            c.beginPath(); c.arc(gx, -66, 4.2, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "rgba(255,255,255,0.75)";
+            c.beginPath(); c.arc(gx - 1.4, -67.5, 1.4, 0, Math.PI * 2); c.fill();
+          });
+        }
+
+        c.restore();
+      }
+
+      function drawHairFront(c, hairId) {
+        if (hairId === "spiky_brown") {
+          const g = c.createLinearGradient(0, -86, 0, -58);
+          g.addColorStop(0, "#b5682a"); g.addColorStop(1, "#663210");
+          c.fillStyle = g;
+          c.beginPath();
+          c.moveTo(-20, -59);
+          c.lineTo(-22, -74); c.lineTo(-12, -72); c.lineTo(-9, -85); c.lineTo(-1, -76);
+          c.lineTo(6, -86); c.lineTo(11, -74); c.lineTo(22, -77); c.lineTo(20, -59);
+          c.quadraticCurveTo(8, -64, 0, -61);
+          c.quadraticCurveTo(-10, -65, -20, -59);
+          c.closePath();
+          c.fill();
+          return;
+        }
+
+        const g = c.createLinearGradient(0, -82, 0, -56);
+        if (hairId === "pink_puffs") {
+          g.addColorStop(0, "#ff99d6"); g.addColorStop(0.55, "#ff47a8"); g.addColorStop(1, "#cc1e7a");
+        } else if (hairId === "aqua_wave") {
+          g.addColorStop(0, "#8afff7"); g.addColorStop(0.55, "#17c8e8"); g.addColorStop(1, "#0b82b5");
+        } else if (hairId === "violet_crown") {
+          g.addColorStop(0, "#d9a8ff"); g.addColorStop(0.55, "#944dff"); g.addColorStop(1, "#5e1ec4");
+        } else if (hairId === "rainbow_tuft") {
+          const rg = c.createLinearGradient(-20, -78, 22, -60);
+          rg.addColorStop(0, "#ff4d6d"); rg.addColorStop(0.28, "#ffbe0b");
+          rg.addColorStop(0.55, "#38d94b"); rg.addColorStop(0.8, "#1cb8ff"); rg.addColorStop(1, "#a855f7");
+          c.fillStyle = rg;
+        } else {
+          g.addColorStop(0, "#ffe066"); g.addColorStop(0.55, "#ffb524"); g.addColorStop(1, "#e8880c");
+        }
+        if (hairId !== "rainbow_tuft") c.fillStyle = g;
 
         c.beginPath();
         c.moveTo(-20, -59);
         c.quadraticCurveTo(-24, -75, -9, -78);
         c.quadraticCurveTo(0, -84, 12, -77);
         c.quadraticCurveTo(24, -73, 20, -59);
-        // Cute wavy bangs over forehead
         c.quadraticCurveTo(13, -64, 7, -60);
         c.quadraticCurveTo(1, -65, -5, -60);
         c.quadraticCurveTo(-13, -64, -20, -59);
         c.closePath();
         c.fill();
 
-        // Playful curled tuft on top
         c.beginPath();
-        c.ellipse(2, -77, 10.5, 6.2, -0.18, 0, Math.PI * 2);
+        c.ellipse(hairId === "aqua_wave" ? 5 : 2, -77, hairId === "aqua_wave" ? 13 : 10.5, 6.2, -0.18, 0, Math.PI * 2);
         c.fill();
 
-        // Glossy blonde hair sheen
-        c.fillStyle = "rgba(255, 250, 196, 0.72)";
+        c.fillStyle = "rgba(255, 255, 255, 0.55)";
         c.beginPath();
-        c.ellipse(-4, -74, 7.5, 2.8, -0.22, 0, Math.PI * 2);
+        c.ellipse(-4, -74, 7.5, 2.6, -0.22, 0, Math.PI * 2);
         c.fill();
 
-        c.restore();
+        // Shiny Gold Mini-Crown on Royal Crown hair!
+        if (hairId === "violet_crown") {
+          c.fillStyle = "#ffd52e";
+          c.strokeStyle = "#c97b00";
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.moveTo(-9, -79); c.lineTo(-10, -89); c.lineTo(-4, -84); c.lineTo(0, -92);
+          c.lineTo(4, -84); c.lineTo(10, -89); c.lineTo(9, -79); c.closePath();
+          c.fill(); c.stroke();
+        }
       }
 
       /* ======================================================================
-         12. HUD RENDERING (Left Red/Yellow Progress Bar, Top-Right X, Bottom-Right ↗)
+         15. HUD & PICK-AND-JUMP GUIDES (Tutorial ONLY on First 2 Rows!)
          ====================================================================== */
       function drawHUD() {
         drawProgressBar();
@@ -3002,319 +3772,61 @@
           drawCloseButton();
           drawMuteButton();
           drawBoostButton();
+          drawTopModePill();
         }
       }
 
-      function drawProgressBar() {
-        const bx = hud.barX - hud.barW * 0.5;
-        const by = hud.barTop;
-        const bw = hud.barW;
-        const bh = hud.barH;
+      function drawTopModePill() {
+        if (gameMode !== MODE.LEVEL && stepCtrl.streak < 2) return;
+        const label = gameMode === MODE.LEVEL
+          ? `LVL ${currentLevel} · ${activeTheme.name}${stepCtrl.streak >= 2 ? `  ★${stepCtrl.streak}x` : ""}`
+          : `★ ${stepCtrl.streak}x Streak`;
 
         ctx.save();
+        ctx.font = "900 15px Fredoka, Nunito, system-ui, sans-serif";
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 28;
+        const ph = 32;
+        const px = worldW * 0.5 - pw * 0.5;
+        const py = 18;
 
-        // Outer drop shadow
-        ctx.fillStyle = "rgba(8, 74, 138, 0.28)";
-        drawRoundedRect(ctx, bx - 4, by - 4 + 4, bw + 8, bh + 12, bw * 0.65);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+        drawRoundedRect(ctx, px, py, pw, ph, 16);
         ctx.fill();
-
-        // Bright golden-yellow outer frame (matching the thick yellow rim in the photo!)
-        const frameGrad = ctx.createLinearGradient(bx - 5, 0, bx + bw + 5, 0);
-        frameGrad.addColorStop(0, "#ffea47");
-        frameGrad.addColorStop(0.5, "#ffbe00");
-        frameGrad.addColorStop(1, "#ff9900");
-        ctx.fillStyle = frameGrad;
-        drawRoundedRect(ctx, bx - 5, by - 4, bw + 10, bh + 10, bw * 0.65);
-        ctx.fill();
-
-        // Recessed inner track (warm cream-yellow so progress fill stands out unmistakably)
-        const trackGrad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-        trackGrad.addColorStop(0, "#fff2b3");
-        trackGrad.addColorStop(0.5, "#ffe480");
-        trackGrad.addColorStop(1, "#ffd24d");
-        ctx.fillStyle = trackGrad;
-        drawRoundedRect(ctx, bx + 1, by + 2, bw - 2, bh - 2, bw * 0.45);
-        ctx.fill();
-
-        // Vivid glossy red progress fill rising from bottom to top
-        const fillPct = Math.max(0.03, Math.min(1, displayProgress));
-        const fillH = Math.max(14, (bh - 4) * fillPct);
-        const fillY = by + bh - fillH;
-
-        ctx.save();
-        drawRoundedRect(ctx, bx + 1, by + 2, bw - 2, bh - 2, bw * 0.45);
-        ctx.clip();
-
-        const redGrad = ctx.createLinearGradient(bx, fillY, bx + bw, fillY);
-        redGrad.addColorStop(0, "#d91414");
-        redGrad.addColorStop(0.42, "#ff3026");
-        redGrad.addColorStop(0.7, "#ff5c47");
-        redGrad.addColorStop(1, "#c90e14");
-        ctx.fillStyle = redGrad;
-        drawRoundedRect(ctx, bx + 1, fillY, bw - 2, fillH + 4, bw * 0.35);
-        ctx.fill();
-
-        // Glossy vertical shine stripe on red bar
-        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
-        ctx.fillRect(bx + 5, fillY + 4, Math.max(3, bw * 0.2), fillH);
-
-        // Glowing top highlight cap on the active fill
-        ctx.fillStyle = "rgba(255, 236, 130, 0.72)";
-        ctx.beginPath();
-        ctx.ellipse(hud.barX, fillY + 2, bw * 0.38, 3.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // White circular Gift Box medallion at the summit of the progress bar
-        const r = hud.giftBadgeR;
-        const gx = hud.barX;
-        const gy = by - 2;
-        const excite = displayProgress > 0.82 ? Math.sin(globalTime * 11) * 0.1 : 0;
-
-        ctx.save();
-        ctx.translate(gx, gy);
-        ctx.rotate(excite);
-        const pulse = displayProgress > 0.82 ? 1 + Math.sin(globalTime * 7) * 0.06 : 1;
-        ctx.scale(pulse, pulse);
-
-        // Badge shadow
-        ctx.fillStyle = "rgba(8, 74, 138, 0.28)";
-        ctx.beginPath();
-        ctx.arc(0, 4, r + 2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Golden outer ring + crisp white medallion
-        ctx.fillStyle = "#ffbb00";
-        ctx.beginPath();
-        ctx.arc(0, 0, r + 3, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Mini Red & Yellow Gift Box icon inside the summit medallion
-        drawGiftBoxSprite(ctx, 0, 2, r * 1.18, r * 1.06, 0);
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      function drawCloseButton() {
-        const b = hud.closeBtn;
-        const pressScale = 1 - b.pressed * 0.12;
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.scale(pressScale, pressScale);
-
-        // Shadow
-        ctx.fillStyle = "rgba(10, 80, 145, 0.28)";
-        ctx.beginPath();
-        ctx.arc(0, 4, b.r + 1, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Glossy bright yellow circle (matching top-right X button in photo!)
-        const grad = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.35, 3, 0, 0, b.r);
-        grad.addColorStop(0, "#fff780");
-        grad.addColorStop(0.55, "#ffde2e");
-        grad.addColorStop(1, "#ebb000");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Soft cream rim
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.strokeStyle = "#ffd026";
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        // Upper glossy highlight crescent
-        ctx.fillStyle = "rgba(255, 255, 255, 0.36)";
-        ctx.beginPath();
-        ctx.ellipse(0, -b.r * 0.42, b.r * 0.56, b.r * 0.25, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Crisp rounded white X
-        const d = b.r * 0.36;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = Math.max(4.5, b.r * 0.2);
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-d, -d);
-        ctx.lineTo(d, d);
-        ctx.moveTo(d, -d);
-        ctx.lineTo(-d, d);
-        ctx.stroke();
-
+        ctx.fillStyle = gameMode === MODE.LEVEL ? "#6b1ad9" : "#d96800";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, worldW * 0.5, py + ph * 0.5 + 1);
         ctx.restore();
       }
 
-      function drawMuteButton() {
-        const b = hud.muteBtn;
-        const pressScale = 1 - b.pressed * 0.12;
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.scale(pressScale, pressScale);
-
-        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
-        ctx.beginPath();
-        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-
-        // Simple speaker glyph
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.moveTo(-9, -4);
-        ctx.lineTo(-4, -4);
-        ctx.lineTo(2, -9);
-        ctx.lineTo(2, 9);
-        ctx.lineTo(-4, 4);
-        ctx.lineTo(-9, 4);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = "round";
-        if (sound.muted) {
-          ctx.beginPath();
-          ctx.moveTo(5, -5);
-          ctx.lineTo(12, 5);
-          ctx.moveTo(12, -5);
-          ctx.lineTo(5, 5);
-          ctx.stroke();
-        } else {
-          ctx.beginPath();
-          ctx.arc(3, 0, 5.5, -0.7, 0.7);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(3, 0, 9.2, -0.7, 0.7);
-          ctx.stroke();
-        }
-
-        ctx.restore();
-      }
-
-      function drawBoostButton() {
-        const b = hud.boostBtn;
-        const ready = gameMode === MODE.STEP ? stepCtrl.phase === "idle" : boostCooldown <= 0;
-        const ratio = gameMode === MODE.STEP ? (ready ? 1 : 0.35) : (ready ? 1 : 1 - boostCooldown / BOOST_COOLDOWN);
-        const pulse = ready ? 1 + Math.sin(globalTime * 4.5) * 0.035 : 1;
-        const pressScale = (1 - b.pressed * 0.13) * pulse;
-
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.scale(pressScale, pressScale);
-
-        // Soft glow ring when boost is ready
-        if (ready) {
-          ctx.fillStyle = "rgba(255, 210, 60, 0.32)";
-          ctx.beginPath();
-          ctx.arc(0, 0, b.r + 7, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Drop shadow
-        ctx.fillStyle = "rgba(10, 80, 145, 0.3)";
-        ctx.beginPath();
-        ctx.arc(0, 5, b.r + 1, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Glossy orange circle (matching bottom-right orange button in photo!)
-        const grad = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.32, 4, 0, 0, b.r);
-        if (ready) {
-          grad.addColorStop(0, "#ffbe42");
-          grad.addColorStop(0.55, "#ff8400");
-          grad.addColorStop(1, "#e04f00");
-        } else {
-          grad.addColorStop(0, "#f5a55b");
-          grad.addColorStop(1, "#bd6524");
-        }
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Cooldown progress arc while recharging
-        if (!ready) {
-          ctx.strokeStyle = "#fff176";
-          ctx.lineWidth = 4.5;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.arc(0, 0, b.r - 3, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * ratio);
-          ctx.stroke();
-        } else {
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-        }
-
-        // Upper sheen
-        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
-        ctx.beginPath();
-        ctx.ellipse(0, -b.r * 0.44, b.r * 0.54, b.r * 0.24, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Bold white rounded ↗ arrow icon (reflecting Caggy's direction subtly when active!)
-        ctx.save();
-        if (caggy.facing < 0) {
-          // Subtle ↖ / ↗ direction hint while keeping the classic diagonal upward-boost arrow look
-          ctx.rotate(-0.18);
-        } else {
-          ctx.rotate(0.0);
-        }
-        const a = b.r * 0.34;
-        ctx.strokeStyle = ready ? "#ffffff" : "rgba(255,255,255,0.68)";
-        ctx.lineWidth = Math.max(5, b.r * 0.17);
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        // Shaft from bottom-left to top-right (↗)
-        ctx.moveTo(-a, a);
-        ctx.lineTo(a, -a);
-        // Arrowhead
-        ctx.moveTo(-a * 0.15, -a);
-        ctx.lineTo(a, -a);
-        ctx.lineTo(a, a * 0.15);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      /* ======================================================================
-         13. PARTICLES, CONFETTI, STEP GUIDES & TOUCH FEEDBACK RENDERING
-         ====================================================================== */
       function drawStepGuides() {
-        if (gameMode !== MODE.STEP || gameState !== STATE.PLAYING || stepCtrl.phase !== "idle") return;
+        if (!isStepBasedMode() || gameState !== STATE.PLAYING || stepCtrl.phase !== "idle") return;
         const candidates = getNextRowPlatforms();
         if (!candidates.length) return;
 
         const pulse = 0.5 + 0.5 * Math.sin(globalTime * 5.2);
+        const isTutorial = stepCtrl.currentRow < 2; // STRICTLY first 2 rows ONLY!
+        const safePlat = isTutorial ? candidates.find((p) => p.isSafePath) : null;
 
-        // Highlight all islands on the next row above so kids clearly know which row to pick from
         for (let i = 0; i < candidates.length; i++) {
           const p = candidates[i];
           const sy = p.y - cameraY;
-          const isSelected = p === stepCtrl.selectedPlat || p === stepCtrl.hoverPlat;
+          const isTutorialTarget = isTutorial && p === safePlat;
+          const isUserFocus = !isTutorial && (p === stepCtrl.selectedPlat || p === stepCtrl.hoverPlat);
 
           ctx.save();
-          drawRoundedRect(ctx, p.x - 5, sy - 5, p.w + 10, p.h + 10, 16);
-          if (isSelected) {
-            ctx.strokeStyle = `rgba(255, 240, 90, ${0.78 + pulse * 0.22})`;
-            ctx.lineWidth = 4;
-          } else {
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.38 + pulse * 0.25})`;
-            ctx.lineWidth = 2.6;
-          }
-          ctx.stroke();
+          if (isTutorialTarget) {
+            // Friendly tutorial highlight on the GUARANTEED CORRECT island (Rows 0 & 1 only!)
+            drawRoundedRect(ctx, p.x - 6, sy - 6, p.w + 12, p.h + 12, 16);
+            ctx.strokeStyle = `rgba(255, 240, 80, ${0.82 + pulse * 0.18})`;
+            ctx.lineWidth = 4.2;
+            ctx.stroke();
 
-          // Cute gentle bobbing pointer chevron above the highlighted island
-          if (isSelected) {
             const cx = p.x + p.w * 0.5;
             const ay = sy - 16 - pulse * 5;
             ctx.fillStyle = "#ffe84d";
@@ -3327,43 +3839,197 @@
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
+          } else if (isUserFocus) {
+            // Subtle neutral hover/keyboard focus ring after Row 2 (never spoils or misleads!)
+            drawRoundedRect(ctx, p.x - 4, sy - 4, p.w + 8, p.h + 8, 15);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          } else {
+            // Very soft subtle shimmer so players see which row is active
+            drawRoundedRect(ctx, p.x - 3, sy - 3, p.w + 6, p.h + 6, 14);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.22 + pulse * 0.14})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
           }
           ctx.restore();
         }
 
-        // Subtle dotted jump-arc preview toward the selected/hovered island
-        const target = stepCtrl.hoverPlat || stepCtrl.selectedPlat;
-        if (target) {
+        // Dotted tutorial jump arc ONLY on the first 2 rows pointing strictly to the TRUE safe island!
+        if (isTutorial && safePlat) {
           const sx = caggy.x;
           const sy = caggy.y - cameraY - 12;
-          const tx = target.x + target.w * 0.5;
-          const ty = target.y - cameraY;
-          const reachable = isStepPlatformReachable(caggy.x, target);
+          const tx = safePlat.x + safePlat.w * 0.5;
+          const ty = safePlat.y - cameraY;
 
           ctx.save();
-          const dots = 9;
+          const dots = 8;
           for (let i = 1; i <= dots; i++) {
             const u = i / (dots + 1);
-            let px, py;
-            if (reachable) {
-              px = sx + (tx - sx) * u;
-              py = sy + (ty - sy) * u - 4 * 88 * u * (1 - u);
-            } else {
-              // If standing on a dead-end island, show arc curving short without crossing the unreachable gap
-              const dir = tx >= sx ? 1 : -1;
-              const shortDx = dir * Math.min(Math.abs(tx - sx) * 0.52, stepCtrl.maxStepDx * 0.65);
-              px = sx + shortDx * u;
-              py = sy - 105 * Math.sin(u * Math.PI * 0.85) + 45 * u * u;
-            }
-            ctx.fillStyle = reachable
-              ? `rgba(255, 255, 255, ${0.72 - u * 0.25})`
-              : `rgba(255, 224, 130, ${0.65 - u * 0.35})`;
+            const px = sx + (tx - sx) * u;
+            const py = sy + (ty - sy) * u - 4 * 88 * u * (1 - u);
+            ctx.fillStyle = `rgba(255, 245, 140, ${0.82 - u * 0.25})`;
             ctx.beginPath();
-            ctx.arc(px, py, 3.6 - u * 1.0, 0, Math.PI * 2);
+            ctx.arc(px, py, 3.8 - u * 0.9, 0, Math.PI * 2);
             ctx.fill();
           }
+          // Friendly tutorial caption on first 2 rows
+          const msg = stepCtrl.currentRow === 0 ? "Tap here to jump!" : "Look ahead & tap!";
+          ctx.font = "900 14px Fredoka, Nunito, system-ui, sans-serif";
+          const mw = ctx.measureText(msg).width + 22;
+          const mx = Math.max(90, Math.min(worldW - mw - 20, tx - mw * 0.5));
+          const my = ty - 52;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          drawRoundedRect(ctx, mx, my, mw, 26, 13);
+          ctx.fill();
+          ctx.strokeStyle = "#ffb800";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = "#d96600";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(msg, mx + mw * 0.5, my + 13.5);
           ctx.restore();
         }
+      }
+
+      function drawProgressBar() {
+        const bx = hud.barX - hud.barW * 0.5, by = hud.barTop, bw = hud.barW, bh = hud.barH;
+        ctx.save();
+
+        ctx.fillStyle = "rgba(8, 74, 138, 0.28)";
+        drawRoundedRect(ctx, bx - 4, by, bw + 8, bh + 12, bw * 0.65);
+        ctx.fill();
+
+        const frameGrad = ctx.createLinearGradient(bx - 5, 0, bx + bw + 5, 0);
+        frameGrad.addColorStop(0, "#ffea47"); frameGrad.addColorStop(0.5, "#ffbe00"); frameGrad.addColorStop(1, "#ff9900");
+        ctx.fillStyle = frameGrad;
+        drawRoundedRect(ctx, bx - 5, by - 4, bw + 10, bh + 10, bw * 0.65);
+        ctx.fill();
+
+        const trackGrad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+        trackGrad.addColorStop(0, "#fff2b3"); trackGrad.addColorStop(0.5, "#ffe480"); trackGrad.addColorStop(1, "#ffd24d");
+        ctx.fillStyle = trackGrad;
+        drawRoundedRect(ctx, bx + 1, by + 2, bw - 2, bh - 2, bw * 0.45);
+        ctx.fill();
+
+        const fillPct = Math.max(0.03, Math.min(1, displayProgress));
+        const fillH = Math.max(14, (bh - 4) * fillPct);
+        const fillY = by + bh - fillH;
+
+        ctx.save();
+        drawRoundedRect(ctx, bx + 1, by + 2, bw - 2, bh - 2, bw * 0.45);
+        ctx.clip();
+        const redGrad = ctx.createLinearGradient(bx, fillY, bx + bw, fillY);
+        redGrad.addColorStop(0, "#d91414"); redGrad.addColorStop(0.42, "#ff3026");
+        redGrad.addColorStop(0.7, "#ff5c47"); redGrad.addColorStop(1, "#c90e14");
+        ctx.fillStyle = redGrad;
+        drawRoundedRect(ctx, bx + 1, fillY, bw - 2, fillH + 4, bw * 0.35);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+        ctx.fillRect(bx + 5, fillY + 4, Math.max(3, bw * 0.2), fillH);
+        ctx.fillStyle = "rgba(255, 236, 130, 0.72)";
+        ctx.beginPath(); ctx.ellipse(hud.barX, fillY + 2, bw * 0.38, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        const r = hud.giftBadgeR;
+        const excite = displayProgress > 0.82 ? Math.sin(globalTime * 11) * 0.1 : 0;
+        const pulse = displayProgress > 0.82 ? 1 + Math.sin(globalTime * 7) * 0.06 : 1;
+        ctx.save();
+        ctx.translate(hud.barX, by - 2);
+        ctx.rotate(excite);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = "rgba(8, 74, 138, 0.28)";
+        ctx.beginPath(); ctx.arc(0, 4, r + 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffbb00";
+        ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.fill();
+        drawGiftBoxSprite(ctx, 0, 2, r * 1.18, r * 1.06, 0);
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawCloseButton() {
+        const b = hud.closeBtn;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(1 - b.pressed * 0.12, 1 - b.pressed * 0.12);
+        ctx.fillStyle = "rgba(10, 80, 145, 0.28)";
+        ctx.beginPath(); ctx.arc(0, 4, b.r + 1, 0, Math.PI * 2); ctx.fill();
+        const grad = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.35, 3, 0, 0, b.r);
+        grad.addColorStop(0, "#fff780"); grad.addColorStop(0.55, "#ffde2e"); grad.addColorStop(1, "#ebb000");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.78)"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.36)";
+        ctx.beginPath(); ctx.ellipse(0, -b.r * 0.42, b.r * 0.56, b.r * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+        const d = b.r * 0.36;
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(4.5, b.r * 0.2); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-d, -d); ctx.lineTo(d, d); ctx.moveTo(d, -d); ctx.lineTo(-d, d); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawMuteButton() {
+        const b = hud.muteBtn;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(1 - b.pressed * 0.12, 1 - b.pressed * 0.12);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+        ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.75)"; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(-9, -4); ctx.lineTo(-4, -4); ctx.lineTo(2, -9); ctx.lineTo(2, 9); ctx.lineTo(-4, 4); ctx.lineTo(-9, 4);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+        if (sound.muted) {
+          ctx.beginPath(); ctx.moveTo(5, -5); ctx.lineTo(12, 5); ctx.moveTo(12, -5); ctx.lineTo(5, 5); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(3, 0, 5.5, -0.7, 0.7); ctx.stroke();
+          ctx.beginPath(); ctx.arc(3, 0, 9.2, -0.7, 0.7); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBoostButton() {
+        const b = hud.boostBtn;
+        const ready = isStepBasedMode() ? stepCtrl.phase === "idle" : boostCooldown <= 0;
+        const ratio = isStepBasedMode() ? (ready ? 1 : 0.35) : (ready ? 1 : 1 - boostCooldown / BOOST_COOLDOWN);
+        const pulse = ready ? 1 + Math.sin(globalTime * 4.5) * 0.035 : 1;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale((1 - b.pressed * 0.13) * pulse, (1 - b.pressed * 0.13) * pulse);
+        if (ready) {
+          ctx.fillStyle = "rgba(255, 210, 60, 0.32)";
+          ctx.beginPath(); ctx.arc(0, 0, b.r + 7, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "rgba(10, 80, 145, 0.3)";
+        ctx.beginPath(); ctx.arc(0, 5, b.r + 1, 0, Math.PI * 2); ctx.fill();
+        const grad = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.32, 4, 0, 0, b.r);
+        if (ready) { grad.addColorStop(0, "#ffbe42"); grad.addColorStop(0.55, "#ff8400"); grad.addColorStop(1, "#e04f00"); }
+        else { grad.addColorStop(0, "#f5a55b"); grad.addColorStop(1, "#bd6524"); }
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
+        if (!ready) {
+          ctx.strokeStyle = "#fff176"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(0, 0, b.r - 3, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * ratio); ctx.stroke();
+        } else {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.8)"; ctx.lineWidth = 3; ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.beginPath(); ctx.ellipse(0, -b.r * 0.44, b.r * 0.54, b.r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        if (caggy.facing < 0) ctx.rotate(-0.18);
+        const a = b.r * 0.34;
+        ctx.strokeStyle = ready ? "#ffffff" : "rgba(255,255,255,0.68)";
+        ctx.lineWidth = Math.max(5, b.r * 0.17); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(-a, a); ctx.lineTo(a, -a);
+        ctx.moveTo(-a * 0.15, -a); ctx.lineTo(a, -a); ctx.lineTo(a, a * 0.15);
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
       }
 
       function drawParticles() {
@@ -3376,13 +4042,25 @@
           ctx.translate(p.x, sy);
           ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
-          if (p.shape === "star") {
-            drawMiniStar(ctx, 0, 0, 5, p.size, p.size * 0.45);
-          } else {
-            ctx.beginPath();
-            ctx.arc(0, 0, p.size * alpha + 1, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          if (p.shape === "star") drawMiniStar(ctx, 0, 0, 5, p.size, p.size * 0.45);
+          else { ctx.beginPath(); ctx.arc(0, 0, p.size * alpha + 1, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        }
+      }
+
+      function drawFloatingTexts() {
+        for (let i = 0; i < floatingTexts.length; i++) {
+          const ft = floatingTexts[i];
+          const alpha = Math.min(1, ft.life / (ft.maxLife * 0.4));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = "900 18px Fredoka, Nunito, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeStyle = "rgba(18, 45, 92, 0.72)";
+          ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x, ft.y - cameraY);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y - cameraY);
           ctx.restore();
         }
       }
@@ -3432,84 +4110,58 @@
       }
 
       /* ======================================================================
-         14. MAIN RENDER FUNCTION & OVERLAY BADGE SPRITES
+         16. MAIN RENDER LOOP & BOOTSTRAP
          ====================================================================== */
       function render() {
         ctx.save();
         ctx.scale(dpr * viewScale, dpr * viewScale);
 
         drawSkyAndBackground();
-
-        // Draw platforms
         for (let i = 0; i < platforms.length; i++) {
           if (!platforms[i].broken) drawPlatform(platforms[i]);
         }
         drawBrokenPieces();
-
-        // Draw Pick & Jump island selection highlights and trajectory preview
         drawStepGuides();
-
-        // Draw giant Gift Box goal when spawned
         drawGiftGoal();
-
-        // Draw landing/boost particles
         drawParticles();
 
-        // Draw Caggy (and seamless wrap ghost in Auto Jump mode)
         const caggyScreenY = caggy.y - cameraY;
         const caggyOpts = {
-          scaleX: caggy.scaleX,
-          scaleY: caggy.scaleY,
-          vx: caggy.vx,
-          vy: caggy.vy,
-          facing: caggy.facing,
-          isBlinking: caggy.isBlinking,
-          mood: caggy.mood,
-          boostAura: caggy.boostAura
+          scaleX: caggy.scaleX, scaleY: caggy.scaleY,
+          vx: caggy.vx, vy: caggy.vy, facing: caggy.facing,
+          isBlinking: caggy.isBlinking, mood: caggy.mood,
+          boostAura: caggy.boostAura, look: wardrobe.equipped
         };
         drawCaggy(ctx, caggy.x, caggyScreenY, caggyOpts);
         if (gameMode === MODE.AUTO) {
-          if (caggy.x < 42) {
-            drawCaggy(ctx, caggy.x + worldW, caggyScreenY, caggyOpts);
-          } else if (caggy.x > worldW - 42) {
-            drawCaggy(ctx, caggy.x - worldW, caggyScreenY, caggyOpts);
-          }
+          if (caggy.x < 42) drawCaggy(ctx, caggy.x + worldW, caggyScreenY, caggyOpts);
+          else if (caggy.x > worldW - 42) drawCaggy(ctx, caggy.x - worldW, caggyScreenY, caggyOpts);
         }
 
-        // Celebratory confetti on top of world
+        drawFloatingTexts();
         drawConfetti();
-
-        // Subtle tactile touch guide ring
         drawTouchIndicator();
-
-        // Crisp HUD (Left Progress Bar, Top-Right X, Bottom-Right ↗)
         drawHUD();
-
         ctx.restore();
       }
 
       function renderOverlayBadges() {
-        // Start badge: Happy Caggy portrait
         const c1 = document.getElementById("preview-caggy").getContext("2d");
-        c1.clearRect(0, 0, 72, 72);
-        drawCaggy(c1, 36, 74, { scaleX: 0.85, scaleY: 0.85, vy: -200, mood: "happy" });
+        c1.clearRect(0, 0, 76, 76);
+        drawCaggy(c1, 38, 76, { scaleX: 0.85, scaleY: 0.85, vy: -200, mood: "happy", look: wardrobe.equipped });
 
-        // Win badge: Festive Gift Box
         const c2 = document.getElementById("preview-gift").getContext("2d");
-        c2.clearRect(0, 0, 72, 72);
-        drawGiftBoxSprite(c2, 36, 40, 44, 40, 0);
+        c2.clearRect(0, 0, 76, 76);
+        drawGiftBoxSprite(c2, 38, 42, 46, 42, 0);
 
-        // Game Over badge: Cute surprised Caggy
         const c3 = document.getElementById("preview-oops").getContext("2d");
-        c3.clearRect(0, 0, 72, 72);
-        drawCaggy(c3, 36, 74, { scaleX: 0.85, scaleY: 0.85, vy: 200, mood: "oops" });
+        c3.clearRect(0, 0, 76, 76);
+        drawCaggy(c3, 38, 76, { scaleX: 0.85, scaleY: 0.85, vy: 200, mood: "oops", look: wardrobe.equipped });
       }
 
-      /* ======================================================================
-         15. BOOTSTRAP & 60/120Hz DELTA-TIME ANIMATION LOOP
-         ====================================================================== */
       resizeCanvas();
-      initClouds();
+      initSkyDecor();
+      updateUnlockBadges();
       renderOverlayBadges();
       setGameMode(MODE.AUTO);
 
@@ -3517,18 +4169,17 @@
         const oldW = worldW;
         resizeCanvas();
         if (oldW > 0) {
-          // Proportionally keep Caggy & platforms inside updated viewport
           const ratio = worldW / oldW;
           caggy.x *= ratio;
           stepCtrl.maxStepDx *= ratio;
           const bounds = getPlayableBounds();
           platforms.forEach((p) => {
             p.x = Math.max(bounds.minX, Math.min(bounds.maxX - p.w, p.x * ratio));
-            p.minX = bounds.minX;
-            p.maxX = bounds.maxX - p.w;
+            p.minX = Math.max(bounds.minX, p.minX * ratio);
+            p.maxX = Math.min(bounds.maxX - p.w, p.maxX * ratio);
           });
           if (giftGoal) {
-            if (gameMode === MODE.STEP) {
+            if (isStepBasedMode()) {
               const summit = platforms.find((p) => p.type === "summit");
               if (summit) giftGoal.x = summit.x + summit.w * 0.5;
             } else {
