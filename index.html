@@ -270,10 +270,88 @@
         inset 0 3px 0 rgba(255, 255, 255, 0.35);
     }
 
+    .mode-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 5px;
+      background: #ffe8a3;
+      border-radius: 20px;
+      border: 3px solid #ffd026;
+    }
+
+    .mode-btn {
+      border: 3px solid transparent;
+      border-radius: 14px;
+      padding: 10px 8px;
+      background: rgba(255, 255, 255, 0.65);
+      color: #5b4d2b;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .mode-btn .mode-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(180deg, #32baff 0%, #0e7ef0 100%);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 4px 0 #0958b0, 0 6px 12px rgba(14, 126, 240, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .mode-btn.active.step-active {
+      background: linear-gradient(180deg, #ffa826 0%, #f06000 100%);
+      box-shadow: 0 4px 0 #b34200, 0 6px 12px rgba(240, 96, 0, 0.28);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 16px;
+      border: 3px solid #ffe08a;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #167ee6;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary:hover {
+      background: #fff9e6;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+    }
+
     @media (max-height: 540px) {
-      .card { padding: 18px 18px 20px; }
-      .badge-emoji { width: 64px; height: 64px; margin-top: -42px; }
-      .tips-grid { margin-bottom: 14px; }
+      .card { padding: 16px 16px 18px; }
+      .badge-emoji { width: 60px; height: 60px; margin-top: -40px; }
+      .mode-picker { margin-bottom: 10px; }
+      .tips-grid { margin-bottom: 12px; }
       .btn-primary { padding: 11px 20px; font-size: 1.25rem; }
     }
   </style>
@@ -289,23 +367,35 @@
           <canvas id="preview-caggy" width="72" height="72"></canvas>
         </div>
         <h1 id="start-title" class="title">JUMP CAGGY!</h1>
-        <p class="subtitle">Bounce up the grassy sky platforms and grab the giant Gift Box at the top!</p>
-        <div class="tips-grid">
+        <p id="start-subtitle" class="subtitle">Bounce up the grassy sky platforms and grab the giant Gift Box at the top!</p>
+
+        <div class="mode-picker" role="tablist" aria-label="Game Mode">
+          <button id="mode-auto-btn" class="mode-btn active" type="button" role="tab" aria-selected="true" data-mode="auto">
+            <span>⚡ Auto Jump</span>
+            <span class="mode-sub">Continuous bounce</span>
+          </button>
+          <button id="mode-step-btn" class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="step">
+            <span>🎯 Pick &amp; Jump</span>
+            <span class="mode-sub">Choose each island</span>
+          </button>
+        </div>
+
+        <div id="start-tips" class="tips-grid">
           <div class="tip-item">
             <span class="tip-icon blue">⇄</span>
-            <span>Tap left/right or slide finger</span>
+            <span id="tip-1">Tap left/right or slide finger</span>
           </div>
           <div class="tip-item">
             <span class="tip-icon orange">↗</span>
-            <span>Tap boost or Space to fly</span>
+            <span id="tip-2">Tap boost or Space to fly</span>
           </div>
           <div class="tip-item">
             <span class="tip-icon green">▲</span>
-            <span>Auto-bounce on platforms</span>
+            <span id="tip-3">Auto-bounce on platforms</span>
           </div>
           <div class="tip-item">
             <span class="tip-icon red">★</span>
-            <span>Reach 100% for the Gift!</span>
+            <span id="tip-4">Reach 100% for the Gift!</span>
           </div>
         </div>
         <button id="play-btn" class="btn-primary" type="button">▶ PLAY</button>
@@ -326,7 +416,7 @@
             <span class="stat-value">100%</span>
           </div>
           <div class="stat-pill">
-            <span class="stat-label">Bounces</span>
+            <span id="win-bounces-label" class="stat-label">Bounces</span>
             <span id="win-bounces" class="stat-value">0</span>
           </div>
           <div class="stat-pill">
@@ -335,6 +425,7 @@
           </div>
         </div>
         <button id="win-again-btn" class="btn-primary" type="button">↻ PLAY AGAIN</button>
+        <button id="win-switch-btn" class="btn-secondary" type="button">⇄ Switch Mode</button>
       </div>
     </div>
 
@@ -345,7 +436,7 @@
           <canvas id="preview-oops" width="72" height="72"></canvas>
         </div>
         <h1 id="gameover-title" class="title">GAME OVER</h1>
-        <p class="subtitle">Nice jumping! Try again and reach the Gift Box!</p>
+        <p id="over-subtitle" class="subtitle">Nice jumping! Try again and reach the Gift Box!</p>
         <div class="stats-row">
           <div class="stat-pill">
             <span class="stat-label">Progress</span>
@@ -356,11 +447,12 @@
             <span id="over-best" class="stat-value">0%</span>
           </div>
           <div class="stat-pill">
-            <span class="stat-label">Bounces</span>
+            <span id="over-bounces-label" class="stat-label">Bounces</span>
             <span id="over-bounces" class="stat-value">0</span>
           </div>
         </div>
         <button id="over-again-btn" class="btn-primary orange-btn" type="button">↻ PLAY AGAIN</button>
+        <button id="over-switch-btn" class="btn-secondary" type="button">⇄ Switch Mode</button>
       </div>
     </div>
   </div>
@@ -602,14 +694,27 @@
       const winOverlay = document.getElementById("win-overlay");
       const gameoverOverlay = document.getElementById("gameover-overlay");
 
+      const startSubtitleEl = document.getElementById("start-subtitle");
+      const modeAutoBtn = document.getElementById("mode-auto-btn");
+      const modeStepBtn = document.getElementById("mode-step-btn");
+      const tip1El = document.getElementById("tip-1");
+      const tip2El = document.getElementById("tip-2");
+      const tip3El = document.getElementById("tip-3");
+      const tip4El = document.getElementById("tip-4");
+
       const playBtn = document.getElementById("play-btn");
       const winAgainBtn = document.getElementById("win-again-btn");
       const overAgainBtn = document.getElementById("over-again-btn");
+      const winSwitchBtn = document.getElementById("win-switch-btn");
+      const overSwitchBtn = document.getElementById("over-switch-btn");
 
+      const winBouncesLabelEl = document.getElementById("win-bounces-label");
       const winBouncesEl = document.getElementById("win-bounces");
       const winTimeEl = document.getElementById("win-time");
+      const overSubtitleEl = document.getElementById("over-subtitle");
       const overProgressEl = document.getElementById("over-progress");
       const overBestEl = document.getElementById("over-best");
+      const overBouncesLabelEl = document.getElementById("over-bounces-label");
       const overBouncesEl = document.getElementById("over-bounces");
 
       // Virtual world dimensions (dynamically adjusted to viewport aspect ratio)
@@ -649,7 +754,17 @@
       const JUMP_VY = -855;         // px/s (~240px apex)
       const BOOST_VY = -1240;       // px/s (~505px super boost apex)
       const BOOST_COOLDOWN = 3.2;   // seconds
-      const GOAL_HEIGHT = 6400;     // climb height in logical pixels to reach 100%
+      const GOAL_HEIGHT = 6400;     // Auto Jump climb height in logical pixels
+
+      // Mode 2 (Pick & Jump) puzzle constants
+      const STEP_TOTAL_ROWS = 18;
+      const STEP_ROW_GAP = 112;
+      const STEP_JUMP_DURATION = 0.42;
+
+      const MODE = {
+        AUTO: "auto",
+        STEP: "step"
+      };
 
       const STATE = {
         MENU: "menu",
@@ -659,15 +774,15 @@
         GAMEOVER: "gameover"
       };
 
+      let gameMode = MODE.AUTO;
       let gameState = STATE.MENU;
       let globalTime = 0;
       let runTime = 0;
-      let bestProgress = 0;
+      const bestByMode = { auto: 0, step: 0 };
       try {
-        bestProgress = parseInt(localStorage.getItem("jump_caggy_best") || "0", 10) || 0;
-      } catch (_) {
-        bestProgress = 0;
-      }
+        bestByMode.auto = parseInt(localStorage.getItem("jump_caggy_best_auto") || localStorage.getItem("jump_caggy_best") || "0", 10) || 0;
+        bestByMode.step = parseInt(localStorage.getItem("jump_caggy_best_step") || "0", 10) || 0;
+      } catch (_) {}
 
       // Camera tracks top of screen in world Y (negative goes UP!)
       let cameraY = 0;
@@ -678,9 +793,25 @@
       let bounceCount = 0;
       let winCelebrateTimer = 0;
 
-      // Boost state
+      // Boost state (Auto Jump mode)
       let boostCooldown = 0;
       let boostFlash = 0;
+
+      // Pick & Jump mode state
+      const stepCtrl = {
+        phase: "idle",          // "idle" | "jumping" | "falling_short"
+        currentRow: 0,
+        currentPlat: null,
+        selectedPlat: null,
+        hoverPlat: null,
+        maxStepDx: 260,
+        jumpStartX: 0,
+        jumpStartY: 0,
+        jumpTargetPlat: null,
+        jumpTimer: 0,
+        fallSoundPlayed: false,
+        deadEndFall: false
+      };
 
       // Character ("Caggy")
       const caggy = {
@@ -746,15 +877,48 @@
         hud.muteBtn.x = hud.closeBtn.x - closeR - muteR - 14;
         hud.muteBtn.y = hud.closeBtn.y;
 
-        // Bottom-right orange boost button (↗)
+        // Bottom-right orange boost / jump button (↗)
         const boostR = compact ? 31 : 35;
         hud.boostBtn.r = boostR;
         hud.boostBtn.x = worldW - marginX - boostR + 2;
         hud.boostBtn.y = worldH - bottomSafe;
       }
 
+      function setGameMode(mode) {
+        gameMode = mode === MODE.STEP ? MODE.STEP : MODE.AUTO;
+        const isStep = gameMode === MODE.STEP;
+
+        modeAutoBtn.classList.toggle("active", !isStep);
+        modeAutoBtn.setAttribute("aria-selected", String(!isStep));
+        modeStepBtn.classList.toggle("active", isStep);
+        modeStepBtn.classList.toggle("step-active", isStep);
+        modeStepBtn.setAttribute("aria-selected", String(isStep));
+
+        if (isStep) {
+          startSubtitleEl.textContent = "Stand on each island, look ahead, and tap the right island above to reach the Gift Box!";
+          tip1El.textContent = "Tap any island above to jump";
+          tip2El.textContent = "Look ahead 1-2 rows first!";
+          tip3El.textContent = "Wrong island = fall next jump";
+          tip4El.textContent = "Reach 100% for the Gift!";
+          winSwitchBtn.textContent = "⇄ Switch to Auto Jump";
+          overSwitchBtn.textContent = "⇄ Switch to Auto Jump";
+        } else {
+          startSubtitleEl.textContent = "Bounce up the grassy sky platforms and grab the giant Gift Box at the top!";
+          tip1El.textContent = "Tap left/right or slide finger";
+          tip2El.textContent = "Tap boost or Space to fly";
+          tip3El.textContent = "Auto-bounce on platforms";
+          tip4El.textContent = "Reach 100% for the Gift!";
+          winSwitchBtn.textContent = "⇄ Switch to Pick & Jump";
+          overSwitchBtn.textContent = "⇄ Switch to Pick & Jump";
+        }
+
+        if (gameState === STATE.MENU) {
+          resetWorld(true);
+        }
+      }
+
       /* ======================================================================
-         4. INPUT HANDLING (Keyboard + Tap-Half + Smooth Finger Drag + HUD)
+         4. INPUT HANDLING (Keyboard + Tap-Half + Drag + Pick & Jump Islands)
          ====================================================================== */
       const keys = { left: false, right: false };
 
@@ -782,8 +946,117 @@
         return dx * dx + dy * dy <= r * r;
       }
 
+      function getNextRowPlatforms() {
+        const targetRow = stepCtrl.currentRow + 1;
+        return platforms
+          .filter((p) => !p.broken && p.row === targetRow)
+          .sort((a, b) => a.x - b.x);
+      }
+
+      function isStepPlatformReachable(fromX, plat) {
+        const cx = plat.x + plat.w * 0.5;
+        return Math.abs(cx - fromX) <= stepCtrl.maxStepDx * 1.03;
+      }
+
+      function pickStepPlatformAt(wx, wy) {
+        const candidates = getNextRowPlatforms();
+        if (!candidates.length) return null;
+
+        // 1. Direct generous hit check on any platform in the next row
+        for (let i = 0; i < candidates.length; i++) {
+          const p = candidates[i];
+          const sy = p.y - cameraY;
+          if (wx >= p.x - 30 && wx <= p.x + p.w + 30 && wy >= sy - 42 && wy <= sy + p.h + 40) {
+            return p;
+          }
+        }
+
+        // 2. Kid-friendly fallback: if tapping in the upper/play area above Caggy, pick nearest island horizontally
+        const caggySy = caggy.y - cameraY;
+        if (wy < caggySy - 10) {
+          let best = candidates[0];
+          let bestDist = Infinity;
+          for (let i = 0; i < candidates.length; i++) {
+            const cx = candidates[i].x + candidates[i].w * 0.5;
+            const d = Math.abs(cx - wx);
+            if (d < bestDist) {
+              bestDist = d;
+              best = candidates[i];
+            }
+          }
+          return best;
+        }
+        return null;
+      }
+
+      function launchStepJump(targetPlat) {
+        if (gameMode !== MODE.STEP || gameState !== STATE.PLAYING) return;
+        if (stepCtrl.phase !== "idle" || !targetPlat) return;
+
+        const targetCx = targetPlat.x + targetPlat.w * 0.5;
+        const dx = targetCx - caggy.x;
+        caggy.facing = dx >= 0 ? 1 : -1;
+        stepCtrl.selectedPlat = targetPlat;
+        stepCtrl.hoverPlat = null;
+        bounceCount++;
+
+        if (isStepPlatformReachable(caggy.x, targetPlat)) {
+          // Valid jump arc right onto the chosen island!
+          stepCtrl.phase = "jumping";
+          stepCtrl.jumpStartX = caggy.x;
+          stepCtrl.jumpStartY = caggy.y;
+          stepCtrl.jumpTargetPlat = targetPlat;
+          stepCtrl.jumpTimer = 0;
+          caggy.scaleX = 0.82;
+          caggy.scaleY = 1.24;
+          caggy.mood = "excited";
+          if (stepCtrl.currentPlat) stepCtrl.currentPlat.bounceAnim = 0.8;
+          sound.playJump(targetPlat.type === "summit");
+        } else {
+          // Dead-end / out-of-reach! Caggy leaps bravely toward it, falls short, and drops!
+          stepCtrl.phase = "falling_short";
+          stepCtrl.deadEndFall = true;
+          stepCtrl.fallSoundPlayed = false;
+          stepCtrl.jumpTargetPlat = targetPlat;
+          const dir = dx >= 0 ? 1 : -1;
+          caggy.vy = -650;
+          // Sail visibly short of the distant platform so it's crystal clear why Caggy fell
+          const reachDist = Math.min(Math.abs(dx) * 0.54, stepCtrl.maxStepDx * 0.68);
+          caggy.vx = dir * (reachDist / 0.52);
+          caggy.scaleX = 0.82;
+          caggy.scaleY = 1.22;
+          caggy.mood = "excited";
+          if (stepCtrl.currentPlat) stepCtrl.currentPlat.bounceAnim = 0.8;
+          sound.playJump(false);
+        }
+      }
+
+      function cycleStepSelection(delta) {
+        const candidates = getNextRowPlatforms();
+        if (!candidates.length) return;
+        let idx = candidates.indexOf(stepCtrl.selectedPlat);
+        if (idx === -1) idx = delta > 0 ? 0 : candidates.length - 1;
+        else idx = (idx + delta + candidates.length) % candidates.length;
+        stepCtrl.selectedPlat = candidates[idx];
+        const cx = stepCtrl.selectedPlat.x + stepCtrl.selectedPlat.w * 0.5;
+        caggy.facing = cx >= caggy.x ? 1 : -1;
+        sound.playClick();
+      }
+
       function triggerBoost() {
         if (gameState !== STATE.PLAYING) return;
+
+        // In Pick & Jump mode, the orange ↗ button jumps to the currently selected island above!
+        if (gameMode === MODE.STEP) {
+          if (stepCtrl.phase !== "idle") return;
+          const candidates = getNextRowPlatforms();
+          if (!candidates.length) return;
+          const target = candidates.includes(stepCtrl.selectedPlat) ? stepCtrl.selectedPlat : candidates[0];
+          hud.boostBtn.pressed = 1;
+          launchStepJump(target);
+          return;
+        }
+
         if (boostCooldown > 0) return;
 
         boostCooldown = BOOST_COOLDOWN;
@@ -831,14 +1104,32 @@
         gameoverOverlay.classList.toggle("hidden", target !== gameoverOverlay);
       }
 
-      // Keyboard Controls (Arrows + A/D + Space/W/Up for Boost + R restart)
+      // Keyboard Controls (Auto Jump: Arrows/A-D + Space boost | Pick & Jump: Arrows/A-D select + Space/Enter jump)
       window.addEventListener("keydown", (e) => {
         sound.unlock();
+        if (gameState === STATE.PLAYING && gameMode === MODE.STEP) {
+          if (e.code === "ArrowLeft" || e.code === "KeyA") {
+            e.preventDefault();
+            cycleStepSelection(-1);
+            return;
+          }
+          if (e.code === "ArrowRight" || e.code === "KeyD") {
+            e.preventDefault();
+            cycleStepSelection(1);
+            return;
+          }
+          if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowUp" || e.code === "KeyW") {
+            e.preventDefault();
+            triggerBoost();
+            return;
+          }
+        }
+
         if (e.code === "ArrowLeft" || e.code === "KeyA") {
           keys.left = true;
         } else if (e.code === "ArrowRight" || e.code === "KeyD") {
           keys.right = true;
-        } else if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        } else if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter") {
           if (gameState === STATE.PLAYING) {
             e.preventDefault();
             triggerBoost();
@@ -864,8 +1155,8 @@
         sound.unlock();
         const pt = clientToWorld(e.clientX, e.clientY);
 
-        // HUD buttons always respond
         if (gameState === STATE.PLAYING) {
+          // HUD buttons always respond
           if (hitCircle(pt.x, pt.y, hud.closeBtn, 12)) {
             returnToMenu();
             return;
@@ -880,7 +1171,21 @@
             return;
           }
 
-          // Movement pointer (supports tap left/right half OR smooth finger drag)
+          if (gameMode === MODE.STEP) {
+            // Pick & Jump mode: tap an island above to jump to it!
+            touchCtrl.currX = pt.x;
+            touchCtrl.currY = pt.y;
+            touchCtrl.rippleAlpha = 1;
+            if (stepCtrl.phase === "idle") {
+              const target = pickStepPlatformAt(pt.x, pt.y);
+              if (target) {
+                launchStepJump(target);
+              }
+            }
+            return;
+          }
+
+          // Auto Jump mode: tap left/right half OR smooth finger drag
           touchCtrl.active = true;
           touchCtrl.pointerId = e.pointerId;
           touchCtrl.startX = pt.x;
@@ -893,9 +1198,21 @@
       }, { passive: false });
 
       canvas.addEventListener("pointermove", (e) => {
+        const pt = clientToWorld(e.clientX, e.clientY);
+
+        // Desktop hover preview in Pick & Jump mode
+        if (gameState === STATE.PLAYING && gameMode === MODE.STEP && stepCtrl.phase === "idle" && e.pointerType === "mouse") {
+          const hovered = pickStepPlatformAt(pt.x, pt.y);
+          stepCtrl.hoverPlat = hovered;
+          if (hovered) {
+            stepCtrl.selectedPlat = hovered;
+            const cx = hovered.x + hovered.w * 0.5;
+            caggy.facing = cx >= caggy.x ? 1 : -1;
+          }
+        }
+
         if (!touchCtrl.active || e.pointerId !== touchCtrl.pointerId) return;
         e.preventDefault();
-        const pt = clientToWorld(e.clientX, e.clientY);
         touchCtrl.currX = pt.x;
         touchCtrl.currY = pt.y;
         if (Math.abs(pt.x - touchCtrl.startX) > 14) {
@@ -919,9 +1236,21 @@
       }, { passive: false });
       document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 
+      modeAutoBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); setGameMode(MODE.AUTO); });
+      modeStepBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); setGameMode(MODE.STEP); });
       playBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
       winAgainBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
       overAgainBtn.addEventListener("click", () => { sound.unlock(); sound.playClick(); startNewGame(); });
+      winSwitchBtn.addEventListener("click", () => {
+        sound.unlock(); sound.playClick();
+        setGameMode(gameMode === MODE.AUTO ? MODE.STEP : MODE.AUTO);
+        startNewGame();
+      });
+      overSwitchBtn.addEventListener("click", () => {
+        sound.unlock(); sound.playClick();
+        setGameMode(gameMode === MODE.AUTO ? MODE.STEP : MODE.AUTO);
+        startNewGame();
+      });
 
       /* ======================================================================
          5. LEVEL & PLATFORM GENERATION (Reachable & Progressively Varied)
@@ -1089,6 +1418,175 @@
         }
       }
 
+      function generateStepLevel() {
+        const bounds = getPlayableBounds();
+        const spanW = bounds.maxX - bounds.minX;
+        const compact = worldW < 560;
+        const platW = compact ? 88 : 114;
+        const halfW = platW * 0.5;
+        const minCx = bounds.minX + halfW + 8;
+        const maxCx = bounds.maxX - halfW - 8;
+        const usableW = Math.max(180, maxCx - minCx);
+
+        // 4 columns on tablet/desktop, 3 columns on compact portrait phones
+        const colRatios = worldW >= 680 ? [0.08, 0.36, 0.64, 0.92] : [0.10, 0.50, 0.90];
+        const numCols = colRatios.length;
+        stepCtrl.maxStepDx = worldW >= 680 ? usableW * 0.38 : usableW * 0.54;
+
+        // 1. Build a meandering, always-reachable safe spine from row 0 to STEP_TOTAL_ROWS
+        const safeCols = new Array(STEP_TOTAL_ROWS + 1);
+        const safeCxs = new Array(STEP_TOTAL_ROWS + 1);
+        safeCols[0] = Math.floor(numCols / 2);
+        let sweepDir = Math.random() < 0.5 ? 1 : -1;
+
+        for (let r = 1; r <= STEP_TOTAL_ROWS; r++) {
+          const prev = safeCols[r - 1];
+          if (r === STEP_TOTAL_ROWS) {
+            // Summit stays reachable from the penultimate safe platform
+            const mid = Math.floor(numCols / 2);
+            if (Math.abs(mid - prev) <= 1) safeCols[r] = mid;
+            else safeCols[r] = prev + Math.sign(mid - prev);
+          } else {
+            // Sweep toward edges and reverse so almost every row creates a real dead-end choice
+            if (prev === 0) sweepDir = 1;
+            else if (prev === numCols - 1) sweepDir = -1;
+            else if (Math.random() < 0.18) sweepDir = -sweepDir;
+
+            const holdEdge = (prev === 0 || prev === numCols - 1) && r >= 2 && safeCols[r - 2] !== prev && Math.random() < 0.55;
+            safeCols[r] = holdEdge ? prev : Math.max(0, Math.min(numCols - 1, prev + sweepDir));
+          }
+        }
+
+        // Convert spine columns to organic horizontal positions
+        const colToCx = (col, jitter = true) => {
+          const j = jitter ? (Math.random() - 0.5) * 0.04 * usableW : 0;
+          return Math.max(minCx, Math.min(maxCx, minCx + colRatios[col] * usableW + j));
+        };
+
+        for (let r = 0; r <= STEP_TOTAL_ROWS; r++) {
+          safeCxs[r] = colToCx(safeCols[r], r > 0 && r < STEP_TOTAL_ROWS);
+        }
+
+        // Keep row buckets so we can place dead-end decoys top-down with 100% mathematical verification
+        const rows = Array.from({ length: STEP_TOTAL_ROWS + 1 }, () => []);
+
+        // Create Summit platform & Giant Gift Box at row STEP_TOTAL_ROWS
+        const summitY = startBaseY - STEP_TOTAL_ROWS * STEP_ROW_GAP;
+        const summitW = Math.min(180, platW + 52);
+        const summitCx = Math.max(bounds.minX + summitW * 0.5 + 4, Math.min(bounds.maxX - summitW * 0.5 - 4, safeCxs[STEP_TOTAL_ROWS]));
+        safeCxs[STEP_TOTAL_ROWS] = summitCx;
+        const summitPlat = createPlatform(summitCx - summitW * 0.5, summitY, summitW, "summit", bounds);
+        summitPlat.row = STEP_TOTAL_ROWS;
+        summitPlat.isSafePath = true;
+        summitPlat.isDeadEnd = false;
+        rows[STEP_TOTAL_ROWS].push(summitPlat);
+
+        giftGoal = {
+          x: summitCx,
+          y: summitY,
+          w: 96,
+          h: 88,
+          opened: false,
+          openAnim: 0,
+          bobPhase: 0
+        };
+
+        // Create Starter platform at row 0
+        const startW = compact ? 114 : 132;
+        const startPlat = createPlatform(safeCxs[0] - startW * 0.5, startBaseY, startW, "normal", bounds);
+        startPlat.row = 0;
+        startPlat.isSafePath = true;
+        startPlat.isDeadEnd = false;
+        rows[0].push(startPlat);
+
+        // Place safe spine platforms and top-down verified dead-end decoy islands
+        for (let r = STEP_TOTAL_ROWS - 1; r >= 1; r--) {
+          const rowY = startBaseY - r * STEP_ROW_GAP;
+          const safePlat = createPlatform(safeCxs[r] - platW * 0.5, rowY, platW, "normal", bounds);
+          safePlat.row = r;
+          safePlat.isSafePath = true;
+          safePlat.isDeadEnd = false;
+          rows[r].push(safePlat);
+
+          // Try adding 1 (or 2 on wide screens) reachable decoy island(s) that are guaranteed dead-ends on row r+1
+          const candidateCols = [];
+          for (let c = 0; c < numCols; c++) {
+            if (c !== safeCols[r]) candidateCols.push(c);
+          }
+          // Shuffle candidates for variety
+          for (let i = candidateCols.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [candidateCols[i], candidateCols[j]] = [candidateCols[j], candidateCols[i]];
+          }
+
+          let decoysAdded = 0;
+          const maxDecoys = worldW >= 680 ? 2 : 1;
+          for (let i = 0; i < candidateCols.length && decoysAdded < maxDecoys; i++) {
+            const col = candidateCols[i];
+            const candCx = colToCx(col, true);
+
+            // 1) Must be reachable from row r-1's safe island (so the player CAN jump onto it!)
+            if (Math.abs(candCx - safeCxs[r - 1]) > stepCtrl.maxStepDx * 0.92) continue;
+
+            // 2) Must not overlap any platform already on row r
+            let overlaps = false;
+            for (let k = 0; k < rows[r].length; k++) {
+              const otherCx = rows[r][k].x + rows[r][k].w * 0.5;
+              if (Math.abs(otherCx - candCx) < platW + 22) {
+                overlaps = true;
+                break;
+              }
+            }
+            if (overlaps) continue;
+
+            // 3) CRITICAL: Must be UNREACHABLE to EVERY platform on row r+1 (guaranteed dead end!)
+            let canReachNextRow = false;
+            for (let k = 0; k < rows[r + 1].length; k++) {
+              const upper = rows[r + 1][k];
+              const upperCx = upper.x + upper.w * 0.5;
+              if (Math.abs(upperCx - candCx) < stepCtrl.maxStepDx * 1.15) {
+                canReachNextRow = true;
+                break;
+              }
+            }
+            if (canReachNextRow) continue;
+
+            const decoyPlat = createPlatform(candCx - platW * 0.5, rowY, platW, "normal", bounds);
+            decoyPlat.row = r;
+            decoyPlat.isSafePath = false;
+            decoyPlat.isDeadEnd = true;
+            rows[r].push(decoyPlat);
+            decoysAdded++;
+          }
+        }
+
+        // Flatten all rows into platforms array (bottom to top)
+        for (let r = 0; r <= STEP_TOTAL_ROWS; r++) {
+          rows[r].sort((a, b) => a.x - b.x);
+          for (let k = 0; k < rows[r].length; k++) {
+            platforms.push(rows[r][k]);
+          }
+        }
+
+        // Initialize Caggy standing stably on row 0
+        stepCtrl.phase = "idle";
+        stepCtrl.currentRow = 0;
+        stepCtrl.currentPlat = startPlat;
+        stepCtrl.hoverPlat = null;
+        stepCtrl.jumpTargetPlat = null;
+        stepCtrl.deadEndFall = false;
+        stepCtrl.fallSoundPlayed = false;
+
+        const nextRow = getNextRowPlatforms();
+        stepCtrl.selectedPlat = nextRow.length ? nextRow[0] : null;
+
+        caggy.x = safeCxs[0];
+        caggy.y = startBaseY;
+        caggy.vx = 0;
+        caggy.vy = 0;
+        cameraY = startBaseY - worldH * 0.78;
+      }
+
       function resetWorld(forMenu = false) {
         platforms = [];
         brokenPieces = [];
@@ -1108,6 +1606,16 @@
 
         startBaseY = worldH - 120;
         cameraY = 0;
+
+        if (gameMode === MODE.STEP) {
+          generateStepLevel();
+          caggy.facing = 1;
+          caggy.scaleX = 1;
+          caggy.scaleY = 1;
+          caggy.boostAura = 0;
+          caggy.mood = "happy";
+          return;
+        }
 
         const bounds = getPlayableBounds();
         const centerX = bounds.minX + (bounds.maxX - bounds.minX) * 0.5;
@@ -1269,6 +1777,13 @@
 
         // --- PLAYING STATE ---
         runTime += dt;
+        if (gameMode === MODE.STEP) {
+          updateStepMode(dt);
+          updateParticles(dt);
+          updateBrokenPieces(dt);
+          return;
+        }
+
         if (boostCooldown > 0) boostCooldown = Math.max(0, boostCooldown - dt);
         if (caggy.boostAura > 0) {
           caggy.boostAura = Math.max(0, caggy.boostAura - dt);
@@ -1451,9 +1966,116 @@
         updateBrokenPieces(dt);
       }
 
+      function updateStepMode(dt) {
+        // Decay platform bounce animations
+        for (let i = 0; i < platforms.length; i++) {
+          if (platforms[i].bounceAnim > 0) {
+            platforms[i].bounceAnim = Math.max(0, platforms[i].bounceAnim - dt * 5.5);
+          }
+        }
+        if (giftGoal && !giftGoal.opened) {
+          giftGoal.bobPhase += dt * 3.5;
+        }
+
+        if (stepCtrl.phase === "idle") {
+          // Caggy stands stably on the current island with a subtle breathing animation
+          caggy.vx = 0;
+          caggy.vy = 0;
+          if (stepCtrl.currentPlat) {
+            caggy.x = stepCtrl.currentPlat.x + stepCtrl.currentPlat.w * 0.5;
+            caggy.y = stepCtrl.currentPlat.y;
+          }
+          const breathe = Math.sin(globalTime * 4.2) * 0.025;
+          caggy.scaleX += (1 - breathe * 0.6 - caggy.scaleX) * Math.min(1, dt * 12);
+          caggy.scaleY += (1 + breathe - caggy.scaleY) * Math.min(1, dt * 12);
+          caggy.mood = "happy";
+        } else if (stepCtrl.phase === "jumping") {
+          stepCtrl.jumpTimer += dt;
+          const u = Math.min(1, stepCtrl.jumpTimer / STEP_JUMP_DURATION);
+          const target = stepCtrl.jumpTargetPlat;
+          const tx = target.x + target.w * 0.5;
+          const ty = target.y;
+
+          const prevX = caggy.x;
+          const prevY = caggy.y;
+          const arcH = 92;
+          caggy.x = stepCtrl.jumpStartX + (tx - stepCtrl.jumpStartX) * u;
+          caggy.y = stepCtrl.jumpStartY + (ty - stepCtrl.jumpStartY) * u - 4 * arcH * u * (1 - u);
+          caggy.vx = (caggy.x - prevX) / Math.max(0.001, dt);
+          caggy.vy = (caggy.y - prevY) / Math.max(0.001, dt);
+
+          caggy.scaleX += (1 - caggy.scaleX) * Math.min(1, dt * 10);
+          caggy.scaleY += (1 - caggy.scaleY) * Math.min(1, dt * 10);
+
+          if (u >= 1) {
+            // Land cleanly and stand still on the chosen island!
+            caggy.x = tx;
+            caggy.y = ty;
+            caggy.vx = 0;
+            caggy.vy = 0;
+            caggy.scaleX = 1.28;
+            caggy.scaleY = 0.72;
+            caggy.mood = "happy";
+            target.bounceAnim = 1;
+            spawnBounceParticles(caggy.x, ty, target.type);
+
+            stepCtrl.currentPlat = target;
+            stepCtrl.currentRow = target.row;
+            stepCtrl.phase = "idle";
+            stepCtrl.jumpTargetPlat = null;
+            progress = Math.min(1, stepCtrl.currentRow / STEP_TOTAL_ROWS);
+
+            const nextRow = getNextRowPlatforms();
+            stepCtrl.selectedPlat = nextRow.length ? nextRow[0] : null;
+
+            if (target.type === "summit" || stepCtrl.currentRow >= STEP_TOTAL_ROWS) {
+              triggerWin();
+              return;
+            }
+          }
+        } else if (stepCtrl.phase === "falling_short") {
+          // Dead-end / unreachable jump: Caggy leaps, comes up short, and falls down!
+          caggy.vy += GRAVITY * 0.92 * dt;
+          caggy.x += caggy.vx * dt;
+          caggy.y += caggy.vy * dt;
+          caggy.scaleX += (1 - caggy.scaleX) * Math.min(1, dt * 10);
+          caggy.scaleY += (1 - caggy.scaleY) * Math.min(1, dt * 10);
+
+          if (caggy.vy > 60) {
+            caggy.mood = "oops";
+            if (!stepCtrl.fallSoundPlayed) {
+              stepCtrl.fallSoundPlayed = true;
+              sound.playFall();
+            }
+          }
+
+          if (caggy.y - caggy.bodyH > cameraY + worldH + 24) {
+            triggerGameOver(true);
+            return;
+          }
+        }
+
+        // Smooth camera tracking keeping current island comfortably in the lower third so 3+ rows ahead are visible!
+        const anchorY = stepCtrl.currentPlat ? stepCtrl.currentPlat.y : caggy.y;
+        const desiredCamY = anchorY - worldH * 0.74;
+        cameraY += (desiredCamY - cameraY) * Math.min(1, dt * 7);
+
+        displayProgress += (progress - displayProgress) * Math.min(1, dt * 8);
+      }
+
       function updateMenuAttract(dt) {
         const starter = platforms[0];
         if (!starter) return;
+        if (gameMode === MODE.STEP) {
+          caggy.x = starter.x + starter.w * 0.5;
+          caggy.y = starter.y;
+          caggy.vx = 0;
+          caggy.vy = 0;
+          const breathe = Math.sin(globalTime * 4) * 0.03;
+          caggy.scaleX = 1 - breathe * 0.6;
+          caggy.scaleY = 1 + breathe;
+          return;
+        }
         const prevY = caggy.y;
         caggy.vy += GRAVITY * 0.78 * dt;
         caggy.y += caggy.vy * dt;
@@ -1474,8 +2096,8 @@
         giftGoal.opened = true;
         progress = 1;
         displayProgress = 1;
-        bestProgress = 100;
-        try { localStorage.setItem("jump_caggy_best", "100"); } catch (_) {}
+        bestByMode[gameMode] = 100;
+        try { localStorage.setItem(`jump_caggy_best_${gameMode}`, "100"); } catch (_) {}
 
         gameState = STATE.WIN_CELEBRATE;
         winCelebrateTimer = 0;
@@ -1533,22 +2155,27 @@
 
         if (gameState === STATE.WIN_CELEBRATE && winCelebrateTimer >= 0.75) {
           gameState = STATE.WIN;
+          winBouncesLabelEl.textContent = gameMode === MODE.STEP ? "Jumps" : "Bounces";
           winBouncesEl.textContent = String(bounceCount);
           winTimeEl.textContent = `${Math.max(1, Math.round(runTime))}s`;
           showOverlay(winOverlay);
         }
       }
 
-      function triggerGameOver() {
+      function triggerGameOver(skipSound = false) {
         gameState = STATE.GAMEOVER;
-        sound.playFall();
+        if (!skipSound) sound.playFall();
         const pct = Math.min(99, Math.round(progress * 100));
-        if (pct > bestProgress) {
-          bestProgress = pct;
-          try { localStorage.setItem("jump_caggy_best", String(bestProgress)); } catch (_) {}
+        if (pct > bestByMode[gameMode]) {
+          bestByMode[gameMode] = pct;
+          try { localStorage.setItem(`jump_caggy_best_${gameMode}`, String(bestByMode[gameMode])); } catch (_) {}
         }
+        overSubtitleEl.textContent = gameMode === MODE.STEP
+          ? "Dead end! Look 1-2 rows ahead to pick the winning island path!"
+          : "Nice jumping! Try again and reach the Gift Box!";
+        overBouncesLabelEl.textContent = gameMode === MODE.STEP ? "Jumps" : "Bounces";
         overProgressEl.textContent = `${pct}%`;
-        overBestEl.textContent = `${bestProgress}%`;
+        overBestEl.textContent = `${bestByMode[gameMode]}%`;
         overBouncesEl.textContent = String(bounceCount);
         showOverlay(gameoverOverlay);
       }
@@ -2574,8 +3201,8 @@
 
       function drawBoostButton() {
         const b = hud.boostBtn;
-        const ready = boostCooldown <= 0;
-        const ratio = ready ? 1 : 1 - boostCooldown / BOOST_COOLDOWN;
+        const ready = gameMode === MODE.STEP ? stepCtrl.phase === "idle" : boostCooldown <= 0;
+        const ratio = gameMode === MODE.STEP ? (ready ? 1 : 0.35) : (ready ? 1 : 1 - boostCooldown / BOOST_COOLDOWN);
         const pulse = ready ? 1 + Math.sin(globalTime * 4.5) * 0.035 : 1;
         const pressScale = (1 - b.pressed * 0.13) * pulse;
 
@@ -2660,8 +3287,85 @@
       }
 
       /* ======================================================================
-         13. PARTICLES, CONFETTI & TOUCH FEEDBACK RENDERING
+         13. PARTICLES, CONFETTI, STEP GUIDES & TOUCH FEEDBACK RENDERING
          ====================================================================== */
+      function drawStepGuides() {
+        if (gameMode !== MODE.STEP || gameState !== STATE.PLAYING || stepCtrl.phase !== "idle") return;
+        const candidates = getNextRowPlatforms();
+        if (!candidates.length) return;
+
+        const pulse = 0.5 + 0.5 * Math.sin(globalTime * 5.2);
+
+        // Highlight all islands on the next row above so kids clearly know which row to pick from
+        for (let i = 0; i < candidates.length; i++) {
+          const p = candidates[i];
+          const sy = p.y - cameraY;
+          const isSelected = p === stepCtrl.selectedPlat || p === stepCtrl.hoverPlat;
+
+          ctx.save();
+          drawRoundedRect(ctx, p.x - 5, sy - 5, p.w + 10, p.h + 10, 16);
+          if (isSelected) {
+            ctx.strokeStyle = `rgba(255, 240, 90, ${0.78 + pulse * 0.22})`;
+            ctx.lineWidth = 4;
+          } else {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.38 + pulse * 0.25})`;
+            ctx.lineWidth = 2.6;
+          }
+          ctx.stroke();
+
+          // Cute gentle bobbing pointer chevron above the highlighted island
+          if (isSelected) {
+            const cx = p.x + p.w * 0.5;
+            const ay = sy - 16 - pulse * 5;
+            ctx.fillStyle = "#ffe84d";
+            ctx.strokeStyle = "#d97700";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, ay + 9);
+            ctx.lineTo(cx - 8, ay - 2);
+            ctx.lineTo(cx + 8, ay - 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Subtle dotted jump-arc preview toward the selected/hovered island
+        const target = stepCtrl.hoverPlat || stepCtrl.selectedPlat;
+        if (target) {
+          const sx = caggy.x;
+          const sy = caggy.y - cameraY - 12;
+          const tx = target.x + target.w * 0.5;
+          const ty = target.y - cameraY;
+          const reachable = isStepPlatformReachable(caggy.x, target);
+
+          ctx.save();
+          const dots = 9;
+          for (let i = 1; i <= dots; i++) {
+            const u = i / (dots + 1);
+            let px, py;
+            if (reachable) {
+              px = sx + (tx - sx) * u;
+              py = sy + (ty - sy) * u - 4 * 88 * u * (1 - u);
+            } else {
+              // If standing on a dead-end island, show arc curving short without crossing the unreachable gap
+              const dir = tx >= sx ? 1 : -1;
+              const shortDx = dir * Math.min(Math.abs(tx - sx) * 0.52, stepCtrl.maxStepDx * 0.65);
+              px = sx + shortDx * u;
+              py = sy - 105 * Math.sin(u * Math.PI * 0.85) + 45 * u * u;
+            }
+            ctx.fillStyle = reachable
+              ? `rgba(255, 255, 255, ${0.72 - u * 0.25})`
+              : `rgba(255, 224, 130, ${0.65 - u * 0.35})`;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.6 - u * 1.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
       function drawParticles() {
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
@@ -2742,13 +3446,16 @@
         }
         drawBrokenPieces();
 
+        // Draw Pick & Jump island selection highlights and trajectory preview
+        drawStepGuides();
+
         // Draw giant Gift Box goal when spawned
         drawGiftGoal();
 
         // Draw landing/boost particles
         drawParticles();
 
-        // Draw Caggy (and seamless wrap ghost when straddling left/right screen edges)
+        // Draw Caggy (and seamless wrap ghost in Auto Jump mode)
         const caggyScreenY = caggy.y - cameraY;
         const caggyOpts = {
           scaleX: caggy.scaleX,
@@ -2761,10 +3468,12 @@
           boostAura: caggy.boostAura
         };
         drawCaggy(ctx, caggy.x, caggyScreenY, caggyOpts);
-        if (caggy.x < 42) {
-          drawCaggy(ctx, caggy.x + worldW, caggyScreenY, caggyOpts);
-        } else if (caggy.x > worldW - 42) {
-          drawCaggy(ctx, caggy.x - worldW, caggyScreenY, caggyOpts);
+        if (gameMode === MODE.AUTO) {
+          if (caggy.x < 42) {
+            drawCaggy(ctx, caggy.x + worldW, caggyScreenY, caggyOpts);
+          } else if (caggy.x > worldW - 42) {
+            drawCaggy(ctx, caggy.x - worldW, caggyScreenY, caggyOpts);
+          }
         }
 
         // Celebratory confetti on top of world
@@ -2802,7 +3511,7 @@
       resizeCanvas();
       initClouds();
       renderOverlayBadges();
-      resetWorld(true);
+      setGameMode(MODE.AUTO);
 
       window.addEventListener("resize", () => {
         const oldW = worldW;
@@ -2811,6 +3520,7 @@
           // Proportionally keep Caggy & platforms inside updated viewport
           const ratio = worldW / oldW;
           caggy.x *= ratio;
+          stepCtrl.maxStepDx *= ratio;
           const bounds = getPlayableBounds();
           platforms.forEach((p) => {
             p.x = Math.max(bounds.minX, Math.min(bounds.maxX - p.w, p.x * ratio));
@@ -2818,7 +3528,12 @@
             p.maxX = bounds.maxX - p.w;
           });
           if (giftGoal) {
-            giftGoal.x = bounds.minX + (bounds.maxX - bounds.minX) * 0.5;
+            if (gameMode === MODE.STEP) {
+              const summit = platforms.find((p) => p.type === "summit");
+              if (summit) giftGoal.x = summit.x + summit.w * 0.5;
+            } else {
+              giftGoal.x = bounds.minX + (bounds.maxX - bounds.minX) * 0.5;
+            }
           }
         }
       });
