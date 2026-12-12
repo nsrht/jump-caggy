@@ -1312,6 +1312,7 @@
         blinkTimer: 2.4,
         isBlinking: false,
         boostAura: 0,
+        hairLag: 0,
         mood: "happy",
         footHalfW: 24,
         bodyH: 74
@@ -1324,6 +1325,7 @@
       let confetti = [];
       let clouds = [];
       let skyStars = [];
+      let ambientMotes = [];
       let giftGoal = null;
       let highestGenY = 0;
       let wardrobeBounce = 0;
@@ -1616,7 +1618,10 @@
           caggy.scaleX = 0.82;
           caggy.scaleY = 1.24;
           caggy.mood = "excited";
-          if (stepCtrl.currentPlat) stepCtrl.currentPlat.bounceAnim = 0.8;
+          if (stepCtrl.currentPlat) {
+            stepCtrl.currentPlat.bounceAnim = 0.85;
+            spawnTakeoffPuff(caggy.x, stepCtrl.currentPlat.y);
+          }
           sound.playJump(targetPlat.type === "summit" || targetPlat.type === "spring", stepCtrl.streak);
         } else {
           // Dead-end / out-of-reach! Caggy leaps bravely toward it, falls short, and drops!
@@ -1631,7 +1636,10 @@
           caggy.scaleX = 0.82;
           caggy.scaleY = 1.22;
           caggy.mood = "excited";
-          if (stepCtrl.currentPlat) stepCtrl.currentPlat.bounceAnim = 0.8;
+          if (stepCtrl.currentPlat) {
+            stepCtrl.currentPlat.bounceAnim = 0.85;
+            spawnTakeoffPuff(caggy.x, stepCtrl.currentPlat.y);
+          }
           sound.playJump(false, 0);
         }
       }
@@ -1902,22 +1910,42 @@
 
       function initSkyDecor() {
         clouds = [];
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 10; i++) {
+          const far = i < 5;
           clouds.push({
             x: Math.random() * worldW,
             y: Math.random() * worldH,
-            scale: 0.6 + Math.random() * 0.75,
-            speed: 8 + Math.random() * 14,
-            alpha: 0.16 + Math.random() * 0.18
+            scale: far ? (0.48 + Math.random() * 0.36) : (0.78 + Math.random() * 0.55),
+            speed: far ? (5 + Math.random() * 6) : (12 + Math.random() * 14),
+            alpha: far ? (0.34 + Math.random() * 0.14) : (0.58 + Math.random() * 0.22),
+            depth: far ? 0.07 : 0.16,
+            seed: Math.random() * 10
           });
         }
         skyStars = [];
-        for (let i = 0; i < 38; i++) {
+        for (let i = 0; i < 44; i++) {
           skyStars.push({
             x: Math.random() * 1400,
             y: Math.random() * 720,
-            r: 1.2 + Math.random() * 2.2,
+            r: 1.2 + Math.random() * 2.3,
             phase: Math.random() * Math.PI * 2
+          });
+        }
+        ambientMotes = [];
+        for (let i = 0; i < 20; i++) {
+          const isLeaf = i < 7;
+          ambientMotes.push({
+            x: Math.random() * 1400,
+            y: Math.random() * 900,
+            vx: isLeaf ? (12 + Math.random() * 18) : (4 + Math.random() * 8),
+            vy: isLeaf ? (14 + Math.random() * 16) : (-6 - Math.random() * 8),
+            size: isLeaf ? (5 + Math.random() * 4.5) : (2.5 + Math.random() * 5),
+            phase: Math.random() * Math.PI * 2,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 1.8,
+            kind: isLeaf ? "leaf" : "bokeh",
+            depth: isLeaf ? 0.36 : 0.22,
+            alpha: isLeaf ? (0.48 + Math.random() * 0.25) : (0.18 + Math.random() * 0.24)
           });
         }
       }
@@ -2278,12 +2306,47 @@
       /* ======================================================================
          9. EFFECTS: PARTICLES, BROKEN CRUMBS, FLOATING TEXT & CONFETTI
          ====================================================================== */
+      function spawnTakeoffPuff(x, y) {
+        for (let i = 0; i < 6; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          particles.push({
+            x: x + side * (6 + Math.random() * 12),
+            y: y - 2,
+            vx: side * (35 + Math.random() * 65),
+            vy: -18 - Math.random() * 34,
+            size: 5 + Math.random() * 4.5,
+            life: 0.34 + Math.random() * 0.14,
+            maxLife: 0.48,
+            color: i < 4 ? "rgba(255, 255, 255, 0.85)" : "#8eff59",
+            shape: "puff",
+            rot: Math.random() * Math.PI
+          });
+        }
+      }
+
       function spawnBounceParticles(x, y, type) {
+        // Creamy cartoon landing dust puffs on left & right of feet
+        for (let d = 0; d < 4; d++) {
+          const side = d % 2 === 0 ? -1 : 1;
+          particles.push({
+            x: x + side * (8 + Math.random() * 14),
+            y: y + 1,
+            vx: side * (45 + Math.random() * 60),
+            vy: -14 - Math.random() * 28,
+            size: 6 + Math.random() * 4,
+            life: 0.32 + Math.random() * 0.15,
+            maxLife: 0.47,
+            color: "rgba(255, 255, 245, 0.85)",
+            shape: "puff",
+            rot: 0
+          });
+        }
+
         const colors = type === "fragile" || type === "crumble"
           ? ["#e09a48", "#c27327", "#f2c679"]
           : (type === "spring" ? ["#ffe44d", "#ff5252", "#ffffff"]
-          : (type === "moving" ? ["#42f5c5", "#6cf244", "#ffffff"] : ["#6bf739", "#3ed61e", "#ffe259"]));
-        const count = type === "spring" ? 14 : 8;
+          : (type === "moving" ? ["#42f5c5", "#6cf244", "#ffffff"] : ["#7bff42", "#2ec918", "#ffe866"]));
+        const count = type === "spring" ? 14 : 7;
         for (let i = 0; i < count; i++) {
           const ang = Math.PI + (Math.random() - 0.5) * Math.PI * 0.9;
           const spd = 55 + Math.random() * 145;
@@ -2291,7 +2354,7 @@
             x: x + (Math.random() - 0.5) * 34,
             y: y + 2,
             vx: Math.cos(ang) * spd,
-            vy: -Math.abs(Math.sin(ang)) * spd * 0.65 - 20,
+            vy: -Math.abs(Math.sin(ang)) * spd * 0.65 - 22,
             size: 3.5 + Math.random() * 4.5,
             life: 0.34 + Math.random() * 0.22,
             maxLife: 0.56,
@@ -2347,13 +2410,26 @@
 
         for (let i = 0; i < clouds.length; i++) {
           clouds[i].x += clouds[i].speed * dt;
-          if (clouds[i].x > worldW + 140) clouds[i].x = -140;
+          if (clouds[i].x > worldW + 170) clouds[i].x = -170;
+        }
+
+        for (let i = 0; i < ambientMotes.length; i++) {
+          const m = ambientMotes[i];
+          m.x += (m.vx + Math.sin(globalTime * 1.4 + m.phase) * 9) * dt;
+          m.y += m.vy * dt;
+          m.rot += m.vrot * dt;
+          if (m.x > worldW + 50) m.x = -50;
+          if (m.x < -50) m.x = worldW + 50;
         }
 
         hud.closeBtn.pressed = Math.max(0, hud.closeBtn.pressed - dt * 5);
         hud.muteBtn.pressed = Math.max(0, hud.muteBtn.pressed - dt * 5);
         hud.boostBtn.pressed = Math.max(0, hud.boostBtn.pressed - dt * 4);
         touchCtrl.rippleAlpha = Math.max(0, touchCtrl.rippleAlpha - dt * 2.2);
+
+        // Smooth secondary motion on Caggy's hair tuft
+        const targetHairLag = Math.max(-3.6, Math.min(4.2, caggy.vy * 0.0052));
+        caggy.hairLag += (targetHairLag - caggy.hairLag) * Math.min(1, dt * 14);
 
         caggy.blinkTimer -= dt;
         if (caggy.blinkTimer <= 0) {
@@ -2933,6 +3009,55 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, worldW, worldH);
 
+        // Warm sunlit sky halo + subtle soft diagonal sunbeams (or crescent moon on Starlight!)
+        ctx.save();
+        const sunX = worldW * 0.78;
+        const sunY = worldH * 0.14;
+        if (th.stars) {
+          // Soft lunar glow & glowing crescent moon
+          const moonGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 150);
+          moonGlow.addColorStop(0, "rgba(255, 250, 210, 0.34)");
+          moonGlow.addColorStop(0.5, "rgba(180, 225, 255, 0.12)");
+          moonGlow.addColorStop(1, "rgba(180, 225, 255, 0)");
+          ctx.fillStyle = moonGlow;
+          ctx.beginPath(); ctx.arc(sunX, sunY, 150, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = "#fff6c2";
+          ctx.beginPath(); ctx.arc(sunX, sunY, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = th.top;
+          ctx.beginPath(); ctx.arc(sunX + 10, sunY - 6, 22, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Warm sunlit sky halo
+          const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(worldW, worldH) * 0.52);
+          sunGlow.addColorStop(0, "rgba(255, 252, 210, 0.38)");
+          sunGlow.addColorStop(0.32, "rgba(255, 248, 195, 0.14)");
+          sunGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = sunGlow;
+          ctx.fillRect(0, 0, worldW, worldH);
+
+          // Ultra-soft sunlit god-rays fanning down across the sky
+          ctx.save();
+          ctx.translate(sunX, sunY);
+          for (let r = 0; r < 5; r++) {
+            const ang = 1.65 + r * 0.27 + Math.sin(globalTime * 0.25 + r) * 0.03;
+            ctx.save();
+            ctx.rotate(ang);
+            const rayGrad = ctx.createLinearGradient(0, 0, 0, worldH * 1.1);
+            rayGrad.addColorStop(0, "rgba(255, 253, 220, 0.08)");
+            rayGrad.addColorStop(0.65, "rgba(255, 253, 220, 0.03)");
+            rayGrad.addColorStop(1, "rgba(255, 253, 220, 0)");
+            ctx.fillStyle = rayGrad;
+            ctx.beginPath();
+            ctx.moveTo(-18, 0); ctx.lineTo(18, 0);
+            ctx.lineTo(92, worldH * 1.1); ctx.lineTo(-92, worldH * 1.1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+
         // Twinkling stars on Starlight levels
         if (th.stars) {
           ctx.save();
@@ -2950,7 +3075,7 @@
         // Soft pastel rainbow arc on Rainbow Summit levels
         if (th.rainbow) {
           ctx.save();
-          const cols = ["rgba(255,90,90,0.20)", "rgba(255,180,50,0.20)", "rgba(255,235,70,0.20)", "rgba(80,235,110,0.20)", "rgba(80,175,255,0.20)", "rgba(180,110,255,0.20)"];
+          const cols = ["rgba(255,90,90,0.22)", "rgba(255,180,50,0.22)", "rgba(255,235,70,0.22)", "rgba(80,235,110,0.22)", "rgba(80,175,255,0.22)", "rgba(180,110,255,0.22)"];
           const rBase = Math.min(worldW, worldH) * 0.72;
           cols.forEach((col, i) => {
             ctx.strokeStyle = col;
@@ -2962,14 +3087,16 @@
           ctx.restore();
         }
 
-        const cloudParallax = -cameraY * 0.12;
+        // Multi-depth volumetric clouds (far hazy clouds first, then bright mid-sky puffs)
         for (let i = 0; i < clouds.length; i++) {
           const cl = clouds[i];
-          const cy = ((cl.y + cloudParallax) % (worldH + 160) + (worldH + 160)) % (worldH + 160) - 80;
+          const cloudParallax = -cameraY * (cl.depth || 0.12);
+          const cy = ((cl.y + cloudParallax) % (worldH + 180) + (worldH + 180)) % (worldH + 180) - 90;
           drawCloud(cl.x, cy, cl.scale, cl.alpha);
         }
 
         drawDistantMountains();
+        drawAmbientMotes(false);
         drawSideFoliage();
       }
 
@@ -2977,8 +3104,24 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(scale, scale);
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-        const puffs = [[-28, 6, 22], [0, -4, 30], [30, 6, 22], [10, 14, 20], [-14, 14, 18]];
+        const puffs = [[-30, 8, 22], [-4, -6, 31], [28, 7, 23], [10, 14, 21], [-14, 14, 19]];
+
+        // Cool sky-tinted cloud shadow belly for 3D puff volume
+        ctx.fillStyle = `rgba(140, 212, 255, ${alpha * 0.55})`;
+        ctx.beginPath();
+        for (let i = 0; i < puffs.length; i++) {
+          const [px, py, pr] = puffs[i];
+          ctx.moveTo(px + pr, py + 5);
+          ctx.arc(px, py + 5, pr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        // Creamy sunlit white cloud body
+        const cGrad = ctx.createLinearGradient(0, -36, 0, 32);
+        cGrad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, alpha * 1.15)})`);
+        cGrad.addColorStop(0.7, `rgba(244, 252, 255, ${alpha * 0.9})`);
+        cGrad.addColorStop(1, `rgba(204, 238, 255, ${alpha * 0.72})`);
+        ctx.fillStyle = cGrad;
         ctx.beginPath();
         for (let i = 0; i < puffs.length; i++) {
           const [px, py, pr] = puffs[i];
@@ -2989,37 +3132,113 @@
         ctx.restore();
       }
 
+      function drawAmbientMotes(foregroundOnly) {
+        ctx.save();
+        for (let i = 0; i < ambientMotes.length; i++) {
+          const m = ambientMotes[i];
+          if (foregroundOnly && m.kind !== "leaf") continue;
+          if (!foregroundOnly && m.kind === "leaf") continue;
+          const wrapH = worldH + 120;
+          const sy = ((m.y - cameraY * m.depth) % wrapH + wrapH) % wrapH - 60;
+          const sx = ((m.x) % (worldW + 80) + (worldW + 80)) % (worldW + 80) - 40;
+
+          ctx.save();
+          ctx.translate(sx, sy);
+          if (m.kind === "leaf") {
+            ctx.rotate(m.rot + Math.sin(globalTime * 2 + m.phase) * 0.4);
+            ctx.globalAlpha = m.alpha;
+            ctx.fillStyle = "#52f032";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, m.size, m.size * 0.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#b8ff7a";
+            ctx.beginPath();
+            ctx.ellipse(-m.size * 0.15, -m.size * 0.1, m.size * 0.5, m.size * 0.15, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Soft sunlit bokeh sparkle floating in the air
+            const twinkle = 0.65 + 0.35 * Math.sin(globalTime * 2.4 + m.phase);
+            ctx.globalAlpha = m.alpha * twinkle;
+            const g = ctx.createRadialGradient(0, 0, 0.5, 0, 0, m.size * 1.6);
+            g.addColorStop(0, "rgba(255, 255, 225, 1)");
+            g.addColorStop(1, "rgba(255, 255, 225, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, m.size * 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
       function drawDistantMountains() {
-        const shift = Math.min(95, Math.max(0, -cameraY * 0.025));
-        const baseY = worldH + shift * 0.35;
+        const shift = Math.min(95, Math.max(0, -cameraY * 0.024));
+        const baseY = worldH + shift * 0.34;
 
         ctx.save();
-        ctx.fillStyle = activeTheme.mt1;
+        // Layer 1 (Far): Soft misty alpine ridge with subtle sunlit gradient
+        const farGrad = ctx.createLinearGradient(0, baseY - 150, 0, worldH + 20);
+        farGrad.addColorStop(0, "rgba(180, 248, 255, 0.42)");
+        farGrad.addColorStop(1, "rgba(64, 215, 240, 0.08)");
+        ctx.fillStyle = farGrad;
         ctx.beginPath();
-        ctx.moveTo(0, baseY);
-        const step = Math.max(120, worldW / 6.5);
-        for (let x = -40; x <= worldW + step; x += step) {
-          const peakH = 85 + Math.sin(x * 0.015 + 1.2) * 32;
-          ctx.lineTo(x + step * 0.5, baseY - peakH);
-          ctx.lineTo(x + step, baseY - 12);
+        ctx.moveTo(-20, baseY + 10);
+        const step1 = Math.max(135, worldW / 5.5);
+        for (let x = -40; x <= worldW + step1; x += step1) {
+          const peakH = 118 + Math.sin(x * 0.013 + 0.6) * 34;
+          ctx.quadraticCurveTo(x + step1 * 0.25, baseY - peakH * 0.6, x + step1 * 0.5, baseY - peakH);
+          ctx.quadraticCurveTo(x + step1 * 0.75, baseY - peakH * 0.55, x + step1, baseY - 18);
+        }
+        ctx.lineTo(worldW + 20, worldH + 40);
+        ctx.lineTo(-20, worldH + 40);
+        ctx.closePath();
+        ctx.fill();
+
+        // Layer 2 (Mid): Lush atmospheric rolling hills
+        const midGrad = ctx.createLinearGradient(0, baseY - 105, 0, worldH + 20);
+        midGrad.addColorStop(0, activeTheme.mt1);
+        midGrad.addColorStop(1, "rgba(28, 200, 218, 0.16)");
+        ctx.fillStyle = midGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, baseY + 12);
+        const step2 = Math.max(115, worldW / 6.5);
+        for (let x = -30; x <= worldW + step2; x += step2) {
+          const peakH = 82 + Math.sin(x * 0.018 + 2.1) * 26;
+          ctx.lineTo(x + step2 * 0.5, baseY - peakH);
+          ctx.lineTo(x + step2, baseY - 10);
         }
         ctx.lineTo(worldW, worldH + 40);
         ctx.lineTo(0, worldH + 40);
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = activeTheme.mt2;
+        // Layer 3 (Near): Stylized layered evergreen peaks with sunlit left slope & cool right shadow
         const peaks = [
-          { rx: 0.14, w: 120, h: 105 }, { rx: 0.34, w: 105, h: 92 }, { rx: 0.49, w: 138, h: 132 },
-          { rx: 0.62, w: 112, h: 108 }, { rx: 0.77, w: 96, h: 86 }, { rx: 0.90, w: 124, h: 112 }
+          { rx: 0.12, w: 126, h: 108 }, { rx: 0.30, w: 108, h: 92 }, { rx: 0.47, w: 144, h: 136 },
+          { rx: 0.62, w: 118, h: 112 }, { rx: 0.77, w: 98, h: 88 }, { rx: 0.90, w: 128, h: 116 }
         ];
         peaks.forEach((pk) => {
           const cx = worldW * pk.rx;
           const py = baseY - pk.h;
+          const pGrad = ctx.createLinearGradient(cx - pk.w * 0.4, py, cx + pk.w * 0.4, baseY);
+          pGrad.addColorStop(0, "rgba(120, 255, 232, 0.56)");
+          pGrad.addColorStop(0.52, activeTheme.mt2);
+          pGrad.addColorStop(1, "rgba(16, 175, 195, 0.44)");
+          ctx.fillStyle = pGrad;
           ctx.beginPath();
-          ctx.moveTo(cx - pk.w * 0.5, baseY + 12);
-          ctx.quadraticCurveTo(cx - pk.w * 0.15, py + pk.h * 0.35, cx, py);
-          ctx.quadraticCurveTo(cx + pk.w * 0.15, py + pk.h * 0.35, cx + pk.w * 0.5, baseY + 12);
+          ctx.moveTo(cx - pk.w * 0.5, baseY + 14);
+          ctx.quadraticCurveTo(cx - pk.w * 0.16, py + pk.h * 0.34, cx, py);
+          ctx.quadraticCurveTo(cx + pk.w * 0.16, py + pk.h * 0.34, cx + pk.w * 0.5, baseY + 14);
+          ctx.closePath();
+          ctx.fill();
+
+          // Soft sunlit ridge highlight on one side of each peak
+          ctx.fillStyle = "rgba(215, 255, 248, 0.24)";
+          ctx.beginPath();
+          ctx.moveTo(cx, py);
+          ctx.quadraticCurveTo(cx - pk.w * 0.14, py + pk.h * 0.34, cx - pk.w * 0.36, baseY + 14);
+          ctx.lineTo(cx - pk.w * 0.04, baseY + 14);
           ctx.closePath();
           ctx.fill();
         });
@@ -3032,58 +3251,131 @@
         const offset = ((parallaxY % tileH) + tileH) % tileH;
         const treeScale = worldW < 560 ? 0.62 : 1.0;
         for (let y = offset - tileH; y < worldH + tileH; y += tileH) {
-          drawEdgeTree(0, y, 1, treeScale);
-          drawEdgeTree(worldW, y + 180, -1, treeScale);
+          drawEdgeTree(0, y, 1, treeScale, 0);
+          drawEdgeTree(worldW, y + 180, -1, treeScale, 2.1);
         }
       }
 
-      function drawEdgeTree(edgeX, baseY, side, s) {
+      function drawEdgeTree(edgeX, baseY, side, s, phase) {
+        const sway = Math.sin(globalTime * 1.45 + phase) * 3.5;
         ctx.save();
         ctx.translate(edgeX, baseY);
         ctx.scale(side * s, s);
 
-        const trunkGrad = ctx.createLinearGradient(0, 0, 32, 0);
-        trunkGrad.addColorStop(0, "#bd5214");
-        trunkGrad.addColorStop(0.55, "#e67825");
-        trunkGrad.addColorStop(1, "#ff9d42");
+        // Soft distant back foliage peeking behind the trunk for depth
+        ctx.fillStyle = "rgba(11, 138, 36, 0.45)";
+        ctx.beginPath();
+        ctx.arc(38, 255, 74, 0, Math.PI * 2);
+        ctx.moveTo(30 + 48, -32);
+        ctx.arc(30, -32, 48, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm sculpted trunk with sunlit inner edge & shadowed outer bark
+        const trunkGrad = ctx.createLinearGradient(-4, 0, 32, 0);
+        trunkGrad.addColorStop(0, "#8f380b");
+        trunkGrad.addColorStop(0.42, "#cc5e19");
+        trunkGrad.addColorStop(0.78, "#f08a30");
+        trunkGrad.addColorStop(1, "#ffbc66");
         ctx.fillStyle = trunkGrad;
         ctx.beginPath();
-        ctx.moveTo(-10, -140);
+        ctx.moveTo(-12, -140);
         ctx.quadraticCurveTo(28, 40, 14, 240);
         ctx.quadraticCurveTo(26, 360, 18, 430);
-        ctx.lineTo(-10, 430);
+        ctx.lineTo(-12, 430);
         ctx.closePath();
         ctx.fill();
 
-        ctx.strokeStyle = "#d96c1e";
-        ctx.lineWidth = 7;
+        // Subtle organic bark grain lines & cute wood knot
+        ctx.strokeStyle = "rgba(122, 42, 6, 0.36)";
+        ctx.lineWidth = 2.4;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(10, 48);
-        ctx.quadraticCurveTo(36, 36, 52, 18);
+        ctx.moveTo(4, -60); ctx.quadraticCurveTo(14, 20, 8, 105);
+        ctx.moveTo(10, 150); ctx.quadraticCurveTo(4, 225, 11, 310);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(9, 128, 3.5, 6.5, 0.1, 0, Math.PI * 2);
         ctx.stroke();
 
-        drawLeaf(46, 22, -0.5, 17);
-        drawLeaf(32, 34, 0.3, 15);
-        drawLeaf(56, 12, -0.1, 16);
+        // Sunlit rim stroke along inner trunk curve
+        ctx.strokeStyle = "rgba(255, 224, 156, 0.5)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(18, -120);
+        ctx.quadraticCurveTo(27, 40, 15, 240);
+        ctx.stroke();
 
-        const fillPuffs = (color, circles) => {
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          for (let i = 0; i < circles.length; i++) {
-            const [px, py, pr] = circles[i];
-            ctx.moveTo(px + pr, py);
-            ctx.arc(px, py, pr, 0, Math.PI * 2);
+        // Gentle swaying upper leafy branch
+        ctx.save();
+        ctx.translate(10, 48);
+        ctx.rotate(sway * 0.012);
+        ctx.strokeStyle = "#c95b14";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(26, -12, 44, -30);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffa94d";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(3, -3);
+        ctx.quadraticCurveTo(24, -14, 41, -31);
+        ctx.stroke();
+
+        drawLeaf(36, -26, -0.5, 18);
+        drawLeaf(22, -13, 0.32, 16);
+        drawLeaf(47, -36, -0.1, 17);
+        ctx.restore();
+
+        // Volumetric radial-shaded foliage puff helper (adds real 3D spherical roundness!)
+        const drawShadedPuff = (px, py, pr, isShadowLayer = false) => {
+          const g = ctx.createRadialGradient(px - pr * 0.32, py - pr * 0.34, pr * 0.12, px, py, pr);
+          if (isShadowLayer) {
+            g.addColorStop(0, "#15b822");
+            g.addColorStop(0.7, "#0b8c1e");
+            g.addColorStop(1, "#07661c");
+          } else {
+            g.addColorStop(0, "#8aff4d");
+            g.addColorStop(0.38, "#33e029");
+            g.addColorStop(0.82, "#15b521");
+            g.addColorStop(1, "#0d8a22");
           }
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
           ctx.fill();
         };
+
         const drawCanopyCluster = (cx, cy, r) => {
-          fillPuffs("#0ea319", [[cx + 8, cy + 12, r * 0.96], [cx + r * 0.72, cy + 28, r * 0.68], [cx + r * 0.45, cy - r * 0.52, r * 0.72]]);
-          fillPuffs("#1fd424", [[cx, cy, r], [cx + r * 0.68, cy + 18, r * 0.72], [cx + r * 0.42, cy - r * 0.56, r * 0.74], [cx + r * 0.25, cy + r * 0.66, r * 0.66]]);
-          fillPuffs("#5ef536", [[cx + r * 0.15, cy - r * 0.28, r * 0.46], [cx + r * 0.56, cy + 4, r * 0.34], [cx + r * 0.34, cy - r * 0.7, r * 0.3]]);
+          ctx.save();
+          ctx.translate(sway * 0.35, sway * 0.2);
+          // Cast shadow onto sky/trunk underneath canopy
+          ctx.fillStyle = "rgba(8, 86, 130, 0.18)";
+          ctx.beginPath();
+          ctx.arc(cx + 8, cy + 16, r * 1.02, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Deep lower/back volume spheres
+          drawShadedPuff(cx + r * 0.22, cy + r * 0.62, r * 0.66, true);
+          drawShadedPuff(cx + r * 0.70, cy + 20, r * 0.70, true);
+          drawShadedPuff(cx + r * 0.42, cy - r * 0.56, r * 0.72, true);
+
+          // Main sunlit lush foreground foliage spheres
+          drawShadedPuff(cx, cy, r * 0.98, false);
+          drawShadedPuff(cx + r * 0.56, cy + 8, r * 0.62, false);
+          drawShadedPuff(cx + r * 0.32, cy - r * 0.58, r * 0.56, false);
+
+          // Crisp sunny rim gleam on top-left puff
+          ctx.fillStyle = "rgba(218, 255, 140, 0.42)";
+          ctx.beginPath();
+          ctx.ellipse(cx - r * 0.12, cy - r * 0.36, r * 0.34, r * 0.16, -0.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         };
-        drawCanopyCluster(24, 248, 66);
-        drawCanopyCluster(12, -45, 42);
+
+        drawCanopyCluster(22, 248, 66);
+        drawCanopyCluster(10, -45, 44);
         ctx.restore();
       }
 
@@ -3091,25 +3383,34 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle);
-        ctx.fillStyle = "#3ce824";
+        const lg = ctx.createLinearGradient(-size, -size * 0.4, size, size * 0.4);
+        lg.addColorStop(0, "#7eff4d");
+        lg.addColorStop(0.6, "#26d420");
+        lg.addColorStop(1, "#0f941b");
+        ctx.fillStyle = lg;
         ctx.beginPath();
-        ctx.ellipse(0, 0, size, size * 0.46, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, size, size * 0.48, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#79ff4d";
+        ctx.strokeStyle = "rgba(18, 115, 22, 0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        // Central leaf vein
+        ctx.strokeStyle = "rgba(220, 255, 165, 0.75)";
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.ellipse(-size * 0.15, -size * 0.12, size * 0.55, size * 0.18, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(-size * 0.7, 0); ctx.lineTo(size * 0.65, 0);
+        ctx.stroke();
         ctx.restore();
       }
 
       /* ======================================================================
-         12. PLATFORMS & OBSTACLES RENDERING
+         12. SCULPTED 2.5D FLOATING ISLANDS & OBSTACLES RENDERING
          ====================================================================== */
       function drawPlatform(p) {
         const sy = p.y - cameraY;
-        if (sy < -80 || sy > worldH + 80) return;
+        if (sy < -85 || sy > worldH + 85) return;
 
-        const squish = Math.sin(p.bounceAnim * Math.PI) * 5;
+        const squish = Math.sin(p.bounceAnim * Math.PI) * 5.5;
         let shakeX = 0;
         if (p.crumbling) {
           const urgency = 1 - Math.max(0, p.crumbleTimer / p.crumbleMax);
@@ -3118,175 +3419,299 @@
 
         ctx.save();
         ctx.translate(p.x + p.w * 0.5 + shakeX, sy + p.h * 0.5 + squish);
-        if (p.bounceAnim > 0) ctx.scale(1 + p.bounceAnim * 0.06, 1 - p.bounceAnim * 0.12);
+        if (p.bounceAnim > 0) ctx.scale(1 + p.bounceAnim * 0.07, 1 - p.bounceAnim * 0.14);
         drawPlatformShape(ctx, -p.w * 0.5, -p.h * 0.5, p.w, p.h, p.type, p);
         ctx.restore();
       }
 
       function drawPlatformShape(c, x, y, w, h, type, plat = null) {
-        c.fillStyle = "rgba(8, 92, 158, 0.22)";
-        drawRoundedRect(c, x + 4, y + 7, w - 8, h, 13);
+        const seed = plat ? plat.seed : 1.7;
+        const bellyH = h + 6; // Deeper sculpted island underside!
+
+        // Soft diffused floating drop shadow in the sky
+        const shGrad = c.createRadialGradient(x + w * 0.5, y + bellyH + 3, w * 0.1, x + w * 0.5, y + bellyH + 3, w * 0.56);
+        shGrad.addColorStop(0, "rgba(6, 72, 136, 0.28)");
+        shGrad.addColorStop(1, "rgba(6, 72, 136, 0)");
+        c.fillStyle = shGrad;
+        c.beginPath();
+        c.ellipse(x + w * 0.5, y + bellyH + 4, w * 0.52, 9, 0, 0, Math.PI * 2);
         c.fill();
 
-        if (type === "fragile" || type === "crumble") {
-          const dirtGrad = c.createLinearGradient(0, y + 6, 0, y + h);
-          dirtGrad.addColorStop(0, "#d98c45");
-          dirtGrad.addColorStop(1, "#9c531e");
-          c.fillStyle = dirtGrad;
-          drawRoundedRect(c, x + 2, y + 5, w - 4, h - 5, 12);
-          c.fill();
-
-          const topGrad = c.createLinearGradient(0, y, 0, y + 14);
-          topGrad.addColorStop(0, "#ebd84b");
-          topGrad.addColorStop(1, "#b8a01e");
-          c.fillStyle = topGrad;
-          drawRoundedRect(c, x, y, w, 13, 8);
-          c.fill();
-
-          c.strokeStyle = "#5c2c0c";
-          c.lineWidth = 2.4;
-          c.lineCap = "round";
-          c.lineJoin = "round";
-          const mx = x + w * 0.5;
+        // Organic slightly-tapered rocky-earth island underside path (replaces flat straight pill!)
+        const traceEarthPath = (padX = 3, yTop = y + 8, yBot = y + bellyH) => {
+          const lx = x + padX;
+          const rx = x + w - padX;
+          const mid = x + w * 0.5;
           c.beginPath();
-          c.moveTo(mx - 4, y + 2);
-          c.lineTo(mx + 3, y + 11);
-          c.lineTo(mx - 5, y + 18);
-          c.lineTo(mx + 2, y + h - 2);
+          c.moveTo(lx, yTop);
+          c.lineTo(rx, yTop);
+          c.quadraticCurveTo(rx + 1, yBot - 5, rx - 14, yBot - 1);
+          c.quadraticCurveTo(mid + w * 0.16, yBot + 3.5, mid, yBot + 1.2);
+          c.quadraticCurveTo(mid - w * 0.18, yBot + 3.2, lx + 14, yBot - 1);
+          c.quadraticCurveTo(lx - 1, yBot - 5, lx, yTop);
+          c.closePath();
+        };
+
+        if (type === "fragile" || type === "crumble") {
+          const dirtGrad = c.createLinearGradient(0, y + 7, 0, y + bellyH + 2);
+          dirtGrad.addColorStop(0, "#e39c4b");
+          dirtGrad.addColorStop(0.55, "#b86825");
+          dirtGrad.addColorStop(1, "#7d3e10");
+          c.fillStyle = dirtGrad;
+          traceEarthPath(3, y + 7, y + bellyH - 1);
+          c.fill();
+          c.strokeStyle = "#6e320b";
+          c.lineWidth = 1.8;
           c.stroke();
+
+          // Grass overhang cast shadow onto sandstone belly
+          c.fillStyle = "rgba(84, 34, 6, 0.36)";
+          drawRoundedRect(c, x + 3, y + 11, w - 6, 6, 4);
+          c.fill();
+
+          // Cracked golden-dry grass cushion cap
+          const topGrad = c.createLinearGradient(0, y, 0, y + 15);
+          topGrad.addColorStop(0, "#fff073");
+          topGrad.addColorStop(0.5, "#dfc832");
+          topGrad.addColorStop(1, "#a88f14");
+          c.fillStyle = topGrad;
+          drawRoundedRect(c, x, y, w, 14, 8);
+          c.fill();
+          c.strokeStyle = "#8a700b";
+          c.lineWidth = 1.5;
+          c.stroke();
+
+          // Sunlit top rim
+          c.strokeStyle = "rgba(255, 255, 210, 0.75)";
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(x + 9, y + 2.5); c.lineTo(x + w - 9, y + 2.5);
+          c.stroke();
+
+          // Deep beveled zigzag crack
+          const mx = x + w * 0.5;
+          c.strokeStyle = "rgba(255, 232, 160, 0.65)";
+          c.lineWidth = 3.6;
+          c.lineCap = "round"; c.lineJoin = "round";
+          c.beginPath();
+          c.moveTo(mx - 3, y + 2); c.lineTo(mx + 4, y + 12); c.lineTo(mx - 4, y + 20); c.lineTo(mx + 3, y + bellyH - 2);
+          c.stroke();
+
+          c.strokeStyle = "#4d2107";
+          c.lineWidth = 2.4;
+          c.beginPath();
+          c.moveTo(mx - 4, y + 2); c.lineTo(mx + 3, y + 12); c.lineTo(mx - 5, y + 20); c.lineTo(mx + 2, y + bellyH - 2);
+          c.stroke();
+
           c.lineWidth = 1.6;
           c.beginPath();
-          c.moveTo(mx + 14, y + 6);
-          c.lineTo(mx + 10, y + 15);
+          c.moveTo(mx + 15, y + 6); c.lineTo(mx + 11, y + 16);
           c.stroke();
 
           // Crumble countdown bar underneath when standing on it
           if (plat && plat.crumbling) {
             const pct = Math.max(0, plat.crumbleTimer / plat.crumbleMax);
-            c.fillStyle = "rgba(0,0,0,0.35)";
-            drawRoundedRect(c, x + 10, y + h + 4, w - 20, 6, 3);
+            c.fillStyle = "rgba(0,0,0,0.42)";
+            drawRoundedRect(c, x + 10, y + bellyH + 5, w - 20, 7, 3.5);
             c.fill();
             c.fillStyle = pct > 0.4 ? "#ffd026" : "#ff3b30";
-            drawRoundedRect(c, x + 10, y + h + 4, (w - 20) * pct, 6, 3);
+            drawRoundedRect(c, x + 10, y + bellyH + 5, (w - 20) * pct, 7, 3.5);
             c.fill();
           }
           return;
         }
 
-        // Standard / Moving / Spring / Thorn / Summit dirt belly
-        const dirtGrad = c.createLinearGradient(0, y + 8, 0, y + h);
-        dirtGrad.addColorStop(0, type === "thorn" ? "#915568" : "#f59542");
-        dirtGrad.addColorStop(1, type === "thorn" ? "#5c2b3c" : "#cc5f1d");
-        c.fillStyle = dirtGrad;
-        drawRoundedRect(c, x + 2, y + 7, w - 4, h - 6, 13);
-        c.fill();
-
-        c.fillStyle = "rgba(255, 226, 178, 0.32)";
-        drawRoundedRect(c, x + 10, y + 14, w - 20, 6, 3);
-        c.fill();
-
-        c.fillStyle = "rgba(153, 62, 12, 0.36)";
-        c.beginPath();
-        c.moveTo(x + w * 0.26 + 2.4, y + h - 7);
-        c.arc(x + w * 0.26, y + h - 7, 2.4, 0, Math.PI * 2);
-        c.moveTo(x + w * 0.68 + 2.8, y + h - 8);
-        c.arc(x + w * 0.68, y + h - 8, 2.8, 0, Math.PI * 2);
-        c.fill();
-
-        // Grassy cap
-        const grassGrad = c.createLinearGradient(0, y, 0, y + 16);
-        if (type === "moving") {
-          grassGrad.addColorStop(0, "#68ff9e");
-          grassGrad.addColorStop(0.55, "#1ee075");
-          grassGrad.addColorStop(1, "#0db35a");
-        } else if (type === "thorn") {
-          grassGrad.addColorStop(0, "#a854b8");
-          grassGrad.addColorStop(1, "#6b237a");
-        } else if (type === "summit") {
-          grassGrad.addColorStop(0, "#9eff4d");
-          grassGrad.addColorStop(0.55, "#3ee622");
-          grassGrad.addColorStop(1, "#1cb814");
+        // --- SCULPTED EARTH UNDERSIDE (Normal / Moving / Spring / Thorn / Summit) ---
+        const dirtGrad = c.createLinearGradient(0, y + 8, 0, y + bellyH + 2);
+        if (type === "thorn") {
+          dirtGrad.addColorStop(0, "#9e5c72");
+          dirtGrad.addColorStop(0.58, "#6e3348");
+          dirtGrad.addColorStop(1, "#451929");
         } else {
-          grassGrad.addColorStop(0, "#86ff42");
-          grassGrad.addColorStop(0.55, "#3be022");
-          grassGrad.addColorStop(1, "#22b014");
+          dirtGrad.addColorStop(0, "#ffad54");
+          dirtGrad.addColorStop(0.52, "#e07128");
+          dirtGrad.addColorStop(1, "#a64310");
         }
-        c.fillStyle = grassGrad;
-        drawRoundedRect(c, x, y, w, 15, 9);
+        c.fillStyle = dirtGrad;
+        traceEarthPath(3, y + 8, y + bellyH);
         c.fill();
 
-        // Grass overhang scallops
-        c.fillStyle = type === "moving" ? "#16c462" : (type === "thorn" ? "#7a2c8a" : "#2bc718");
-        const tufts = Math.max(4, Math.floor(w / 18));
+        // Warm earthen outline so island silhouettes read crisply against bright clouds
+        c.strokeStyle = type === "thorn" ? "#3b1322" : "#8f390c";
+        c.lineWidth = 1.8;
+        c.stroke();
+
+        // Subtle sunlit cheek highlight on left-mid soil & embedded pebbles with 3D specular dot
+        c.fillStyle = "rgba(255, 224, 178, 0.28)";
+        c.beginPath();
+        c.ellipse(x + w * 0.34, y + 20, w * 0.22, 4.2, 0, 0, Math.PI * 2);
+        c.fill();
+
+        const pebbles = [
+          { rx: 0.23, ry: 22, r: 3.1 },
+          { rx: 0.52, ry: 25, r: 2.6 },
+          { rx: 0.74, ry: 21, r: 3.3 }
+        ];
+        pebbles.forEach((pb) => {
+          const px = x + w * pb.rx;
+          const py = y + pb.ry;
+          c.fillStyle = type === "thorn" ? "rgba(55, 16, 30, 0.45)" : "rgba(130, 48, 8, 0.42)";
+          c.beginPath(); c.ellipse(px, py, pb.r * 1.2, pb.r * 0.85, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "rgba(255, 226, 185, 0.35)";
+          c.beginPath(); c.arc(px - pb.r * 0.3, py - pb.r * 0.25, pb.r * 0.38, 0, Math.PI * 2); c.fill();
+        });
+
+        // SECRET DEPTH LAYER: Grass-overhang contact shadow cast directly onto the dirt!
+        const tufts = Math.max(4, Math.floor(w / 17));
         const step = (w - 14) / tufts;
+        c.fillStyle = "rgba(84, 30, 6, 0.38)";
         for (let i = 0; i < tufts; i++) {
           const tx = x + 7 + i * step + step * 0.5;
+          const drop = 20 + ((i + Math.floor(seed)) % 2) * 3;
           c.beginPath();
-          c.moveTo(tx - step * 0.45, y + 11);
-          c.quadraticCurveTo(tx, y + 19, tx + step * 0.45, y + 11);
+          c.moveTo(tx - step * 0.5, y + 12);
+          c.quadraticCurveTo(tx, y + drop + 2.5, tx + step * 0.5, y + 12);
           c.fill();
         }
 
+        // --- PLUMP SCULPTED GRASS CUSHION CAP ---
+        const grassGrad = c.createLinearGradient(0, y - 1, 0, y + 17);
+        if (type === "moving") {
+          grassGrad.addColorStop(0, "#96ffba");
+          grassGrad.addColorStop(0.45, "#24e87c");
+          grassGrad.addColorStop(1, "#0ba655");
+        } else if (type === "thorn") {
+          grassGrad.addColorStop(0, "#c46ed4");
+          grassGrad.addColorStop(0.5, "#8b349c");
+          grassGrad.addColorStop(1, "#5c1a69");
+        } else if (type === "summit") {
+          grassGrad.addColorStop(0, "#c4ff6b");
+          grassGrad.addColorStop(0.45, "#42eb24");
+          grassGrad.addColorStop(1, "#18a812");
+        } else {
+          grassGrad.addColorStop(0, "#a8ff52");
+          grassGrad.addColorStop(0.45, "#3ce022");
+          grassGrad.addColorStop(1, "#1aa614");
+        }
+
+        // Unified sculpted top cap + organic scalloped overhang lobes
+        c.fillStyle = grassGrad;
+        drawRoundedRect(c, x, y, w, 14, 8.5);
+        c.fill();
+
+        for (let i = 0; i < tufts; i++) {
+          const tx = x + 7 + i * step + step * 0.5;
+          const drop = 19 + ((i + Math.floor(seed)) % 2) * 3;
+          c.fillStyle = type === "moving" ? "#11bf61" : (type === "thorn" ? "#6e237d" : "#22ba16");
+          c.beginPath();
+          c.moveTo(tx - step * 0.48, y + 10);
+          c.quadraticCurveTo(tx, y + drop, tx + step * 0.48, y + 10);
+          c.fill();
+        }
+
+        // Crisp rich dark-green top cap outline & sunlit glossy highlight strip
+        c.strokeStyle = type === "moving" ? "#0a8744" : (type === "thorn" ? "#4a1257" : "#158210");
+        c.lineWidth = 1.6;
+        drawRoundedRect(c, x, y, w, 14, 8.5);
+        c.stroke();
+
         if (type !== "thorn") {
-          c.strokeStyle = "rgba(225, 255, 165, 0.7)";
-          c.lineWidth = 2;
+          // Glossy sunlit top edge highlight
+          c.strokeStyle = "rgba(235, 255, 175, 0.85)";
+          c.lineWidth = 2.4;
           c.lineCap = "round";
-          for (let i = 0; i < tufts; i++) {
-            const tx = x + 12 + i * step;
+          c.beginPath();
+          c.moveTo(x + 10, y + 2.6);
+          c.lineTo(x + w - 10, y + 2.6);
+          c.stroke();
+
+          // Cute tiny organic grass sprouts + occasional tiny meadow daisy blossom (deterministic per platform!)
+          if (type === "normal" || type === "summit") {
+            const s1 = x + 14 + (seed * 17 % Math.max(12, w - 34));
+            c.strokeStyle = "#3ce022";
+            c.lineWidth = 2;
             c.beginPath();
-            c.moveTo(tx, y + 4);
-            c.lineTo(tx + 4, y + 9);
+            c.moveTo(s1, y + 1); c.quadraticCurveTo(s1 - 3, y - 5, s1 - 5, y - 6);
+            c.moveTo(s1 + 2, y + 1); c.quadraticCurveTo(s1 + 5, y - 4, s1 + 7, y - 5);
             c.stroke();
+
+            if (Math.floor(seed * 10) % 3 === 0) {
+              const fx = x + w - 18 - ((seed * 13) % 16);
+              const fy = y - 1;
+              c.fillStyle = "#ffffff";
+              for (let p = 0; p < 5; p++) {
+                const a = (p * Math.PI * 2) / 5;
+                c.beginPath(); c.arc(fx + Math.cos(a) * 3, fy + Math.sin(a) * 3, 2.1, 0, Math.PI * 2); c.fill();
+              }
+              c.fillStyle = "#ffd026";
+              c.beginPath(); c.arc(fx, fy, 1.9, 0, Math.PI * 2); c.fill();
+            }
           }
         }
 
-        // Moving glide arrows
+        // Moving glide arrows with crisp drop shadow
         if (type === "moving") {
+          c.fillStyle = "rgba(8, 110, 52, 0.45)";
+          c.beginPath();
+          c.moveTo(x + 11, y + 8.5); c.lineTo(x + 19, y + 4.5); c.lineTo(x + 19, y + 12.5); c.closePath();
+          c.moveTo(x + w - 11, y + 8.5); c.lineTo(x + w - 19, y + 4.5); c.lineTo(x + w - 19, y + 12.5); c.closePath();
+          c.fill();
           c.fillStyle = "#ffffff";
           c.beginPath();
-          c.moveTo(x + 12, y + 7.5); c.lineTo(x + 18, y + 4); c.lineTo(x + 18, y + 11); c.closePath();
-          c.fill();
-          c.beginPath();
-          c.moveTo(x + w - 12, y + 7.5); c.lineTo(x + w - 18, y + 4); c.lineTo(x + w - 18, y + 11); c.closePath();
+          c.moveTo(x + 11, y + 7.5); c.lineTo(x + 19, y + 3.5); c.lineTo(x + 19, y + 11.5); c.closePath();
+          c.moveTo(x + w - 11, y + 7.5); c.lineTo(x + w - 19, y + 3.5); c.lineTo(x + w - 19, y + 11.5); c.closePath();
           c.fill();
         }
 
-        // Coiled Red & Gold Spring Pad on top!
+        // Glossy Coiled Red & Gold Spring Pad on top!
         if (type === "spring") {
           const cx = x + w * 0.5;
-          c.strokeStyle = "#ffd52e";
-          c.lineWidth = 3.2;
-          c.lineCap = "round";
+          // Shadow under spring base
+          c.fillStyle = "rgba(15, 95, 14, 0.35)";
+          c.beginPath(); c.ellipse(cx, y + 1, 16, 3.5, 0, 0, Math.PI * 2); c.fill();
+
+          c.strokeStyle = "#c98500";
+          c.lineWidth = 4.6; c.lineCap = "round";
           c.beginPath();
-          c.moveTo(cx - 11, y + 1);
-          c.lineTo(cx + 11, y - 4);
-          c.lineTo(cx - 11, y - 9);
-          c.lineTo(cx + 11, y - 13);
+          c.moveTo(cx - 11, y + 1); c.lineTo(cx + 11, y - 4); c.lineTo(cx - 11, y - 9); c.lineTo(cx + 11, y - 13);
+          c.stroke();
+          c.strokeStyle = "#ffe55c";
+          c.lineWidth = 2.4;
+          c.beginPath();
+          c.moveTo(cx - 11, y + 1); c.lineTo(cx + 11, y - 4); c.lineTo(cx - 11, y - 9); c.lineTo(cx + 11, y - 13);
           c.stroke();
 
-          const capGrad = c.createLinearGradient(0, y - 19, 0, y - 11);
-          capGrad.addColorStop(0, "#ff5c4d");
-          capGrad.addColorStop(1, "#d91414");
+          const capGrad = c.createLinearGradient(0, y - 20, 0, y - 11);
+          capGrad.addColorStop(0, "#ff6b57");
+          capGrad.addColorStop(0.55, "#e61919");
+          capGrad.addColorStop(1, "#a80c12");
           c.fillStyle = capGrad;
-          drawRoundedRect(c, cx - 18, y - 19, 36, 8, 4);
+          drawRoundedRect(c, cx - 19, y - 20, 38, 9, 4.5);
           c.fill();
           c.strokeStyle = "#ffffff";
-          c.lineWidth = 1.4;
+          c.lineWidth = 1.6;
           c.stroke();
+          c.fillStyle = "rgba(255,255,255,0.45)";
+          drawRoundedRect(c, cx - 13, y - 18.5, 26, 2.8, 1.4);
+          c.fill();
         }
 
-        // Cute Cartoon Prickly Thorns Hazard!
+        // Glossy Cartoon Prickly Thorns Hazard!
         if (type === "thorn") {
           const spikes = Math.max(4, Math.floor((w - 18) / 17));
           const spStep = (w - 22) / spikes;
           for (let i = 0; i < spikes; i++) {
             const sx = x + 11 + i * spStep + spStep * 0.5;
-            c.fillStyle = "#ff4066";
-            c.strokeStyle = "#5c1130";
+            const sg = c.createLinearGradient(sx - 6, y - 12, sx + 6, y + 2);
+            sg.addColorStop(0, "#ff7597");
+            sg.addColorStop(0.5, "#f02454");
+            sg.addColorStop(1, "#940b30");
+            c.fillStyle = sg;
+            c.strokeStyle = "#4d0b22";
             c.lineWidth = 1.8;
             c.beginPath();
             c.moveTo(sx - 7, y + 2);
-            c.lineTo(sx, y - 12);
+            c.lineTo(sx, y - 13);
             c.lineTo(sx + 7, y + 2);
             c.closePath();
             c.fill();
@@ -3426,7 +3851,7 @@
         const {
           scaleX = 1, scaleY = 1, vx = 0, vy = 0, facing = 1,
           isBlinking = false, mood = "happy", boostAura = 0,
-          look = wardrobe.equipped
+          hairLag = 0, look = wardrobe.equipped
         } = opts;
 
         const outfit = OUTFIT_STYLES[look.outfit] || OUTFIT_STYLES.blue_crown;
@@ -3437,12 +3862,13 @@
         c.translate(x, feetY);
 
         if (boostAura > 0) {
-          const auraGrad = c.createRadialGradient(0, -36, 8, 0, -36, 54);
-          auraGrad.addColorStop(0, `rgba(255, 240, 120, ${boostAura * 0.7})`);
+          const auraGrad = c.createRadialGradient(0, -36, 8, 0, -36, 56);
+          auraGrad.addColorStop(0, `rgba(255, 240, 120, ${boostAura * 0.75})`);
+          auraGrad.addColorStop(0.55, `rgba(255, 195, 45, ${boostAura * 0.25})`);
           auraGrad.addColorStop(1, "rgba(255, 166, 0, 0)");
           c.fillStyle = auraGrad;
           c.beginPath();
-          c.arc(0, -36, 54, 0, Math.PI * 2);
+          c.arc(0, -36, 56, 0, Math.PI * 2);
           c.fill();
         }
 
@@ -3451,40 +3877,61 @@
         c.scale(scaleX, scaleY);
 
         const rising = vy < -20;
-        const armAngle = rising ? -0.42 : (Math.abs(vy) < 15 ? 0.08 : 0.24);
+        const armAngle = rising ? -0.44 : (Math.abs(vy) < 15 ? 0.1 : 0.28);
         const legSpread = rising ? 2 : 4;
 
-        // Fluttering superhero cape behind body!
+        // Fluttering shaded superhero cape behind body!
         if (outfit.cape) {
           const sway = Math.sin(globalTime * 8) * 4;
-          c.fillStyle = "#e01616";
+          const capeGrad = c.createLinearGradient(-22, -40, 22, -6);
+          capeGrad.addColorStop(0, "#ff3b30");
+          capeGrad.addColorStop(0.55, "#d61313");
+          capeGrad.addColorStop(1, "#960a0a");
+          c.fillStyle = capeGrad;
           c.beginPath();
           c.moveTo(-14, -40);
-          c.quadraticCurveTo(-26 + sway, -22, -22 + sway, -6);
-          c.lineTo(22 + sway * 0.7, -6);
-          c.quadraticCurveTo(26 + sway, -22, 14, -40);
+          c.quadraticCurveTo(-27 + sway, -22, -23 + sway, -5);
+          c.lineTo(23 + sway * 0.7, -5);
+          c.quadraticCurveTo(27 + sway, -22, 14, -40);
           c.closePath();
           c.fill();
+          c.strokeStyle = "#7a0808";
+          c.lineWidth = 1.6;
+          c.stroke();
         }
 
-        // Legs & Shoes
+        // Legs & 3D Glossy Sneakers
         [-1, 1].forEach((side) => {
           const lx = side * (9 + legSpread * 0.35);
-          const kick = rising ? -2 : 1;
-          c.fillStyle = "#ffd3b2";
+          const kick = rising ? -2.2 : 1;
+          // Warm shaded leg
+          c.fillStyle = "#ffcda8";
           drawRoundedRect(c, lx - 5.5, -18 + kick, 11, 13, 5);
           c.fill();
-          c.fillStyle = outfit.shoe;
+          c.strokeStyle = "#bf774e";
+          c.lineWidth = 1.3;
+          c.stroke();
+
+          // Plump sneaker with sunlit highlight & sole
+          const shoeGrad = c.createRadialGradient(lx + side * 0.5, -6.5 + kick, 1.5, lx + side * 2, -4 + kick, 10);
+          shoeGrad.addColorStop(0, "#fff0cc");
+          shoeGrad.addColorStop(0.3, outfit.shoe);
+          shoeGrad.addColorStop(1, "#b5520e");
+          c.fillStyle = shoeGrad;
           c.beginPath();
-          c.ellipse(lx + side * 2, -4 + kick, 9, 5.5, 0, 0, Math.PI * 2);
+          c.ellipse(lx + side * 2, -4.2 + kick, 9.2, 5.7, 0, 0, Math.PI * 2);
           c.fill();
+          c.strokeStyle = "#7d3808";
+          c.lineWidth = 1.4;
+          c.stroke();
+
           c.fillStyle = "#ffffff";
           c.beginPath();
-          c.ellipse(lx + side * 2, -1.5 + kick, 8.2, 2.5, 0, 0, Math.PI * 2);
+          c.ellipse(lx + side * 2, -1.3 + kick, 8.4, 2.3, 0, 0, Math.PI * 2);
           c.fill();
         });
 
-        // Arms & Hands
+        // Arms & Warm-Outlined Hands
         [-1, 1].forEach((side) => {
           c.save();
           c.translate(side * 16, -34);
@@ -3492,28 +3939,58 @@
           c.fillStyle = outfit.sleeve;
           drawRoundedRect(c, side > 0 ? -3 : -13, -6, 16, 12, 6);
           c.fill();
-          c.fillStyle = "#ffd9bc";
+          c.strokeStyle = outfit.stroke;
+          c.lineWidth = 1.6;
+          c.stroke();
+
+          const handGrad = c.createRadialGradient(side * 14, -2, 1, side * 15, 0, 6.5);
+          handGrad.addColorStop(0, "#fff0e2");
+          handGrad.addColorStop(1, "#ffbfa0");
+          c.fillStyle = handGrad;
           c.beginPath();
           c.arc(side * 15, 0, 6.2, 0, Math.PI * 2);
           c.fill();
+          c.strokeStyle = "#bf774e";
+          c.lineWidth = 1.4;
+          c.stroke();
           c.restore();
         });
 
-        // Torso / Outfit
-        const shirtGrad = c.createLinearGradient(0, -44, 0, -14);
+        // 3D Shaded Torso / Outfit
+        const shirtGrad = c.createRadialGradient(-5, -36, 4, 0, -28, 26);
         shirtGrad.addColorStop(0, outfit.top);
+        shirtGrad.addColorStop(0.65, outfit.top);
         shirtGrad.addColorStop(1, outfit.bot);
         c.fillStyle = shirtGrad;
         drawRoundedRect(c, -17, -42, 34, 27, 11);
         c.fill();
+
+        // Subtle torso specular highlight on upper-left chest
+        c.fillStyle = "rgba(255, 255, 255, 0.22)";
+        c.beginPath();
+        c.ellipse(-6, -35, 8, 4.5, -0.35, 0, Math.PI * 2);
+        c.fill();
+
+        // Chin-to-shirt 3D cast shadow right under head!
+        c.fillStyle = "rgba(8, 24, 58, 0.26)";
+        c.beginPath();
+        c.ellipse(0, -40.5, 13, 5.2, 0, 0, Math.PI * 2);
+        c.fill();
+
         c.strokeStyle = outfit.stroke;
-        c.lineWidth = 1.6;
+        c.lineWidth = 2.0;
+        drawRoundedRect(c, -17, -42, 34, 27, 11);
         c.stroke();
 
         // Outfit Emblem
         c.save();
-        c.translate(0, -27);
+        c.translate(0, -26.5);
         if (outfit.emblem === "crown") {
+          c.fillStyle = "rgba(0,0,0,0.18)";
+          c.beginPath();
+          c.moveTo(-7, 5); c.lineTo(-8, -2); c.lineTo(-3.5, 1.5); c.lineTo(0, -4);
+          c.lineTo(3.5, 1.5); c.lineTo(8, -2); c.lineTo(7, 5); c.closePath();
+          c.fill();
           c.fillStyle = "#ffffff";
           c.beginPath();
           c.moveTo(-7, 4); c.lineTo(-8, -3); c.lineTo(-3.5, 0.5); c.lineTo(0, -5);
@@ -3521,9 +3998,10 @@
           c.fill();
         } else if (outfit.emblem === "bolt") {
           c.fillStyle = "#ffe847";
+          c.strokeStyle = "#b56900"; c.lineWidth = 1;
           c.beginPath();
           c.moveTo(1, -7); c.lineTo(-6, 1); c.lineTo(0, 1); c.lineTo(-2, 7); c.lineTo(6, -1); c.lineTo(0, -1); c.closePath();
-          c.fill();
+          c.fill(); c.stroke();
         } else if (outfit.emblem === "planet") {
           c.fillStyle = "#1698ff";
           c.beginPath(); c.arc(0, 0, 5.5, 0, Math.PI * 2); c.fill();
@@ -3548,93 +4026,142 @@
 
         // Back Hair Layer
         const backHairColors = {
-          blonde: "#f09611", spiky_brown: "#6e3b17", pink_puffs: "#d92b8a",
-          aqua_wave: "#0d91b8", violet_crown: "#6c2bd9", rainbow_tuft: "#ff6b35"
+          blonde: "#e08206", spiky_brown: "#5e2f0e", pink_puffs: "#c41d7a",
+          aqua_wave: "#0a80a8", violet_crown: "#5c1ec4", rainbow_tuft: "#e85a2a"
         };
-        c.fillStyle = backHairColors[hairId] || "#f09611";
+        const hairStrokeColors = {
+          blonde: "#a65900", spiky_brown: "#3d1c06", pink_puffs: "#8f0f55",
+          aqua_wave: "#065573", violet_crown: "#3e108a", rainbow_tuft: "#8f320d"
+        };
+        const hairStroke = hairStrokeColors[hairId] || "#a65900";
+
+        c.fillStyle = backHairColors[hairId] || "#e08206";
         c.beginPath();
-        c.ellipse(0, -59, 23, 21, 0, 0, Math.PI * 2);
+        c.ellipse(0, -59 + hairLag * 0.25, 23.5, 21.5, 0, 0, Math.PI * 2);
         c.fill();
+        c.strokeStyle = hairStroke;
+        c.lineWidth = 1.6;
+        c.stroke();
 
         // Pink Puffs side hair buns!
         if (hairId === "pink_puffs") {
-          c.fillStyle = "#ff5cb8";
-          c.beginPath(); c.arc(-22, -66, 9, 0, Math.PI * 2); c.fill();
-          c.beginPath(); c.arc(22, -66, 9, 0, Math.PI * 2); c.fill();
-          c.fillStyle = "#ffaad8";
-          c.beginPath(); c.arc(-23, -68, 3.5, 0, Math.PI * 2); c.fill();
-          c.beginPath(); c.arc(21, -68, 3.5, 0, Math.PI * 2); c.fill();
+          [-22, 22].forEach((bx) => {
+            const bg = c.createRadialGradient(bx - 2, -69, 2, bx, -66, 9.5);
+            bg.addColorStop(0, "#ffa6dc"); bg.addColorStop(0.5, "#ff47a8"); bg.addColorStop(1, "#b8146e");
+            c.fillStyle = bg;
+            c.beginPath(); c.arc(bx, -66 + hairLag * 0.4, 9.2, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = "#8f0f55"; c.lineWidth = 1.5; c.stroke();
+          });
         }
 
-        // Ears & Face
-        c.fillStyle = "#ffcfb0";
-        c.beginPath(); c.arc(-19, -56, 5, 0, Math.PI * 2); c.arc(19, -56, 5, 0, Math.PI * 2); c.fill();
+        // Ears with soft inner ear tint
+        [-19, 19].forEach((ex) => {
+          c.fillStyle = "#ffc7a3";
+          c.beginPath(); c.arc(ex, -56, 5.2, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "#bf774e"; c.lineWidth = 1.4; c.stroke();
+          c.fillStyle = "rgba(235, 130, 110, 0.35)";
+          c.beginPath(); c.arc(ex, -56, 2.5, 0, Math.PI * 2); c.fill();
+        });
 
-        const faceGrad = c.createRadialGradient(-4, -60, 4, 0, -56, 21);
-        faceGrad.addColorStop(0, "#ffebd9");
-        faceGrad.addColorStop(1, "#ffc9a3");
+        // Plump 3D-Shaded Round Cartoon Face
+        const faceGrad = c.createRadialGradient(-5, -61, 4, 0, -55, 22);
+        faceGrad.addColorStop(0, "#fff2e6");
+        faceGrad.addColorStop(0.65, "#ffdcc2");
+        faceGrad.addColorStop(1, "#f5b68e");
         c.fillStyle = faceGrad;
         c.beginPath();
-        c.ellipse(0, -55, 19.5, 17.5, 0, 0, Math.PI * 2);
+        c.ellipse(0, -55, 19.6, 17.8, 0, 0, Math.PI * 2);
         c.fill();
+        c.strokeStyle = "#c27850";
+        c.lineWidth = 1.7;
+        c.stroke();
 
-        // Rosy cheeks
-        c.fillStyle = "rgba(255, 118, 145, 0.42)";
-        c.beginPath();
-        c.ellipse(-11.5, -50.5, 4.4, 2.8, 0, 0, Math.PI * 2);
-        c.ellipse(11.5, -50.5, 4.4, 2.8, 0, 0, Math.PI * 2);
-        c.fill();
+        // Soft glowing rosy cheeks
+        [-11.5, 11.5].forEach((cx) => {
+          const cg = c.createRadialGradient(cx, -50.5, 0.5, cx, -50.5, 5.2);
+          cg.addColorStop(0, "rgba(255, 108, 140, 0.52)");
+          cg.addColorStop(1, "rgba(255, 108, 140, 0)");
+          c.fillStyle = cg;
+          c.beginPath(); c.ellipse(cx, -50.5, 5.2, 3.4, 0, 0, Math.PI * 2); c.fill();
+        });
 
         // Superhero Mask (under eyes!)
         if (faceId === "hero_mask") {
-          c.fillStyle = "#e61919";
-          drawRoundedRect(c, -17, -61.5, 34, 11, 5.5);
+          const mg = c.createLinearGradient(0, -62, 0, -51);
+          mg.addColorStop(0, "#ff3b30"); mg.addColorStop(1, "#b80d14");
+          c.fillStyle = mg;
+          drawRoundedRect(c, -17.5, -61.5, 35, 11.2, 5.6);
           c.fill();
+          c.strokeStyle = "#7a0808"; c.lineWidth = 1.4; c.stroke();
         }
 
-        // Eyes
+        // Expressive Eyebrows (lift when excited/jumping, tilt cutely on oops!)
+        if (faceId !== "cool_shades") {
+          const browLift = mood === "excited" || mood === "win" ? -1.8 : (mood === "oops" ? -1.0 : 0);
+          c.strokeStyle = hairStroke;
+          c.lineWidth = 2.0;
+          c.lineCap = "round";
+          [-7.5, 7.5].forEach((bx) => {
+            const side = bx < 0 ? -1 : 1;
+            const tiltB = mood === "oops" ? side * -1.4 : side * 0.4;
+            c.beginPath();
+            c.moveTo(bx - 3.6, -63.4 + browLift - tiltB);
+            c.quadraticCurveTo(bx, -64.8 + browLift, bx + 3.6, -63.4 + browLift + tiltB);
+            c.stroke();
+          });
+        }
+
+        // Deep Expressive Cartoon Eyes
         const lookX = facing * 1.5;
         const lookY = rising ? -1.0 : 0.8;
-        const irisColor = faceId === "heart_eyes" ? "#10b85c" : "#1890ff";
+        const irisTop = faceId === "heart_eyes" ? "#2cf084" : "#3bb0ff";
+        const irisBot = faceId === "heart_eyes" ? "#0b8744" : "#0c5fd6";
 
         if (faceId === "cool_shades") {
-          // Stylish Star Sunglasses
-          c.fillStyle = "#182840";
+          c.fillStyle = "#16253b";
           c.strokeStyle = "#ffd026";
-          c.lineWidth = 2;
+          c.lineWidth = 2.2;
           drawRoundedRect(c, -16, -61, 14, 10, 4); c.fill(); c.stroke();
           drawRoundedRect(c, 2, -61, 14, 10, 4); c.fill(); c.stroke();
           c.beginPath(); c.moveTo(-2, -57); c.lineTo(2, -57); c.stroke();
-          // Lens sheen
-          c.strokeStyle = "rgba(255,255,255,0.6)"; c.lineWidth = 1.6;
+          c.strokeStyle = "rgba(255,255,255,0.68)"; c.lineWidth = 1.8;
           c.beginPath(); c.moveTo(-13, -58.5); c.lineTo(-9, -53.5); c.moveTo(5, -58.5); c.lineTo(9, -53.5); c.stroke();
         } else {
           [-7.5, 7.5].forEach((ex) => {
             if (isBlinking && mood === "happy") {
-              c.strokeStyle = "#4d2c19"; c.lineWidth = 2.4; c.lineCap = "round";
+              c.strokeStyle = "#4d2c19"; c.lineWidth = 2.5; c.lineCap = "round";
               c.beginPath(); c.arc(ex, -55.5, 4.8, Math.PI + 0.35, -0.35); c.stroke();
             } else {
+              // Sclera with soft top-lid depth
               c.fillStyle = "#ffffff";
-              c.beginPath(); c.ellipse(ex, -56, 5.4, 6.2, 0, 0, Math.PI * 2); c.fill();
-              c.fillStyle = irisColor;
-              c.beginPath(); c.arc(ex + lookX * 0.7, -55.8 + lookY * 0.7, 3.6, 0, Math.PI * 2); c.fill();
-              c.fillStyle = "#14243b";
+              c.beginPath(); c.ellipse(ex, -56, 5.5, 6.3, 0, 0, Math.PI * 2); c.fill();
+              c.strokeStyle = "rgba(92, 54, 34, 0.35)"; c.lineWidth = 1.1; c.stroke();
+
+              // Shaded gradient iris
+              const ig = c.createLinearGradient(ex, -59.5, ex, -52);
+              ig.addColorStop(0, irisTop); ig.addColorStop(1, irisBot);
+              c.fillStyle = ig;
+              c.beginPath(); c.arc(ex + lookX * 0.7, -55.8 + lookY * 0.7, 3.7, 0, Math.PI * 2); c.fill();
+
+              // Pupil
+              c.fillStyle = "#101e33";
               c.beginPath(); c.arc(ex + lookX, -55.8 + lookY, 2.1, 0, Math.PI * 2); c.fill();
+
+              // Crisp glossy twin catchlights
               c.fillStyle = "#ffffff";
               c.beginPath();
-              c.arc(ex - 1.4 + lookX * 0.3, -57.7, 1.6, 0, Math.PI * 2);
-              c.arc(ex + 1.6, -54.2, 0.9, 0, Math.PI * 2);
+              c.arc(ex - 1.5 + lookX * 0.3, -57.8, 1.7, 0, Math.PI * 2);
+              c.arc(ex + 1.6, -54.1, 0.9, 0, Math.PI * 2);
               c.fill();
+
               if (faceId === "heart_eyes") {
-                // Extra twinkling sparkle
                 c.fillStyle = "#ffe84d";
-                c.beginPath(); c.arc(ex + 1.8, -58.2, 1.2, 0, Math.PI * 2); c.fill();
+                c.beginPath(); c.arc(ex + 1.8, -58.2, 1.25, 0, Math.PI * 2); c.fill();
               }
             }
           });
         }
 
-        // Cute freckles on Sparkle Eyes
         if (faceId === "heart_eyes") {
           c.fillStyle = "rgba(180, 95, 55, 0.5)";
           [-13, -10, 10, 13].forEach((fx, idx) => {
@@ -3642,92 +4169,103 @@
           });
         }
 
-        // Kitty Whiskers & Pink Cat Nose!
+        // Nose & Whiskers
         if (faceId === "cat_whiskers") {
           c.fillStyle = "#ff5c93";
           c.beginPath();
           c.moveTo(0, -50.2); c.lineTo(-2.8, -52.8); c.lineTo(2.8, -52.8); c.closePath(); c.fill();
           c.strokeStyle = "#5c3322"; c.lineWidth = 1.4; c.lineCap = "round";
           c.beginPath();
-          c.moveTo(-9, -51); c.lineTo(-17, -52.5);
-          c.moveTo(-9, -49); c.lineTo(-17, -49);
-          c.moveTo(9, -51); c.lineTo(17, -52.5);
-          c.moveTo(9, -49); c.lineTo(17, -49);
+          c.moveTo(-9, -51); c.lineTo(-17, -52.5); c.moveTo(-9, -49); c.lineTo(-17, -49);
+          c.moveTo(9, -51); c.lineTo(17, -52.5); c.moveTo(9, -49); c.lineTo(17, -49);
           c.stroke();
         } else {
-          c.fillStyle = "#f2a47e";
-          c.beginPath(); c.ellipse(0, -51.8, 2.2, 1.5, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#eb9a73";
+          c.beginPath(); c.ellipse(0, -51.7, 2.3, 1.5, 0, 0, Math.PI * 2); c.fill();
         }
 
         // Mouth Expressions
         if (mood === "oops") {
           c.fillStyle = "#c94343";
           c.beginPath(); c.ellipse(0, -45.5, 3.6, 4.5, 0, 0, Math.PI * 2); c.fill();
-          c.strokeStyle = "#6e2518"; c.lineWidth = 1.4; c.stroke();
+          c.strokeStyle = "#6e2518"; c.lineWidth = 1.5; c.stroke();
         } else if (mood === "excited" || mood === "win") {
-          c.fillStyle = "#d93b48";
+          c.fillStyle = "#c9323e";
           c.beginPath(); c.arc(0, -47.5, 6.8, 0.08, Math.PI - 0.08); c.closePath(); c.fill();
           c.fillStyle = "#ff8599";
           c.beginPath(); c.ellipse(0, -43, 3.8, 2, 0, 0, Math.PI * 2); c.fill();
           c.fillStyle = "#ffffff";
-          c.fillRect(-4.5, -47.4, 9, 2);
+          c.fillRect(-4.5, -47.4, 9, 2.1);
+          c.strokeStyle = "#7a2416"; c.lineWidth = 1.4;
+          c.beginPath(); c.arc(0, -47.5, 6.8, 0.08, Math.PI - 0.08); c.stroke();
         } else {
           c.fillStyle = "#d9434f";
           c.beginPath(); c.arc(0, -47.5, 5.5, 0.15, Math.PI - 0.15); c.closePath(); c.fill();
-          c.strokeStyle = "#7a2c1c"; c.lineWidth = 1.5;
+          c.strokeStyle = "#7a2c1c"; c.lineWidth = 1.6;
           c.beginPath(); c.arc(0, -47.6, 5.6, 0.18, Math.PI - 0.18); c.stroke();
         }
 
-        // Front Hair Styles!
-        drawHairFront(c, hairId);
+        // Subtle shadow from front hair bangs onto forehead
+        c.fillStyle = "rgba(180, 102, 58, 0.18)";
+        c.beginPath();
+        c.ellipse(0, -61.5, 16, 4.5, 0, 0, Math.PI);
+        c.fill();
+
+        // Front Hair Styles with secondary hairLag motion!
+        drawHairFront(c, hairId, hairStroke, hairLag);
 
         // Sky Aviator Goggles on forehead!
         if (faceId === "aviator_goggles") {
-          c.strokeStyle = "#8c4a14"; c.lineWidth = 3;
+          c.strokeStyle = "#7a3d0c"; c.lineWidth = 3.2;
           c.beginPath(); c.moveTo(-19, -66); c.lineTo(19, -66); c.stroke();
           [-7.5, 7.5].forEach((gx) => {
             c.fillStyle = "#ffd026";
-            c.beginPath(); c.arc(gx, -66, 6.2, 0, Math.PI * 2); c.fill();
-            c.fillStyle = "#4ce8ff";
-            c.beginPath(); c.arc(gx, -66, 4.2, 0, Math.PI * 2); c.fill();
-            c.fillStyle = "rgba(255,255,255,0.75)";
-            c.beginPath(); c.arc(gx - 1.4, -67.5, 1.4, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = "#a86800"; c.lineWidth = 1.2;
+            c.beginPath(); c.arc(gx, -66, 6.4, 0, Math.PI * 2); c.fill(); c.stroke();
+            const gg = c.createRadialGradient(gx - 1.5, -67.5, 0.5, gx, -66, 4.5);
+            gg.addColorStop(0, "#b8ffff"); gg.addColorStop(1, "#12a8e8");
+            c.fillStyle = gg;
+            c.beginPath(); c.arc(gx, -66, 4.3, 0, Math.PI * 2); c.fill();
           });
         }
 
         c.restore();
       }
 
-      function drawHairFront(c, hairId) {
+      function drawHairFront(c, hairId, strokeCol = "#a65900", hairLag = 0) {
+        c.save();
+        c.translate(0, hairLag * 0.45);
         if (hairId === "spiky_brown") {
           const g = c.createLinearGradient(0, -86, 0, -58);
-          g.addColorStop(0, "#b5682a"); g.addColorStop(1, "#663210");
+          g.addColorStop(0, "#c97a38"); g.addColorStop(0.6, "#8c4a18"); g.addColorStop(1, "#592809");
           c.fillStyle = g;
           c.beginPath();
           c.moveTo(-20, -59);
-          c.lineTo(-22, -74); c.lineTo(-12, -72); c.lineTo(-9, -85); c.lineTo(-1, -76);
-          c.lineTo(6, -86); c.lineTo(11, -74); c.lineTo(22, -77); c.lineTo(20, -59);
+          c.lineTo(-22, -74); c.lineTo(-12, -72); c.lineTo(-9, -86 + hairLag * 0.4); c.lineTo(-1, -76);
+          c.lineTo(6, -87 + hairLag * 0.4); c.lineTo(11, -74); c.lineTo(22, -77); c.lineTo(20, -59);
           c.quadraticCurveTo(8, -64, 0, -61);
           c.quadraticCurveTo(-10, -65, -20, -59);
           c.closePath();
           c.fill();
+          c.strokeStyle = strokeCol; c.lineWidth = 1.6; c.stroke();
+          c.restore();
           return;
         }
 
-        const g = c.createLinearGradient(0, -82, 0, -56);
+        const g = c.createLinearGradient(0, -83, 0, -56);
         if (hairId === "pink_puffs") {
-          g.addColorStop(0, "#ff99d6"); g.addColorStop(0.55, "#ff47a8"); g.addColorStop(1, "#cc1e7a");
+          g.addColorStop(0, "#ffaddf"); g.addColorStop(0.5, "#ff47a8"); g.addColorStop(1, "#bd156e");
         } else if (hairId === "aqua_wave") {
-          g.addColorStop(0, "#8afff7"); g.addColorStop(0.55, "#17c8e8"); g.addColorStop(1, "#0b82b5");
+          g.addColorStop(0, "#9efffa"); g.addColorStop(0.5, "#17c8e8"); g.addColorStop(1, "#0875a6");
         } else if (hairId === "violet_crown") {
-          g.addColorStop(0, "#d9a8ff"); g.addColorStop(0.55, "#944dff"); g.addColorStop(1, "#5e1ec4");
+          g.addColorStop(0, "#e3bdff"); g.addColorStop(0.5, "#944dff"); g.addColorStop(1, "#5516ba");
         } else if (hairId === "rainbow_tuft") {
           const rg = c.createLinearGradient(-20, -78, 22, -60);
           rg.addColorStop(0, "#ff4d6d"); rg.addColorStop(0.28, "#ffbe0b");
           rg.addColorStop(0.55, "#38d94b"); rg.addColorStop(0.8, "#1cb8ff"); rg.addColorStop(1, "#a855f7");
           c.fillStyle = rg;
         } else {
-          g.addColorStop(0, "#ffe066"); g.addColorStop(0.55, "#ffb524"); g.addColorStop(1, "#e8880c");
+          g.addColorStop(0, "#ffeb85"); g.addColorStop(0.48, "#ffb826"); g.addColorStop(1, "#db7804");
         }
         if (hairId !== "rainbow_tuft") c.fillStyle = g;
 
@@ -3741,26 +4279,37 @@
         c.quadraticCurveTo(-13, -64, -20, -59);
         c.closePath();
         c.fill();
+        c.strokeStyle = strokeCol;
+        c.lineWidth = 1.6;
+        c.stroke();
 
+        // Bouncy top hair curl tuft
         c.beginPath();
-        c.ellipse(hairId === "aqua_wave" ? 5 : 2, -77, hairId === "aqua_wave" ? 13 : 10.5, 6.2, -0.18, 0, Math.PI * 2);
+        c.ellipse(hairId === "aqua_wave" ? 5 : 2, -77.5 + hairLag * 0.55, hairId === "aqua_wave" ? 13 : 10.5, 6.2, -0.18, 0, Math.PI * 2);
         c.fill();
+        c.strokeStyle = strokeCol;
+        c.lineWidth = 1.4;
+        c.stroke();
 
-        c.fillStyle = "rgba(255, 255, 255, 0.55)";
+        // Glossy top hair sheen
+        c.fillStyle = "rgba(255, 255, 230, 0.65)";
         c.beginPath();
-        c.ellipse(-4, -74, 7.5, 2.6, -0.22, 0, Math.PI * 2);
+        c.ellipse(-4, -74.5 + hairLag * 0.4, 7.6, 2.7, -0.22, 0, Math.PI * 2);
         c.fill();
 
         // Shiny Gold Mini-Crown on Royal Crown hair!
         if (hairId === "violet_crown") {
-          c.fillStyle = "#ffd52e";
-          c.strokeStyle = "#c97b00";
+          const cg = c.createLinearGradient(0, -92, 0, -79);
+          cg.addColorStop(0, "#fff280"); cg.addColorStop(1, "#ffaa00");
+          c.fillStyle = cg;
+          c.strokeStyle = "#b56a00";
           c.lineWidth = 1.6;
           c.beginPath();
           c.moveTo(-9, -79); c.lineTo(-10, -89); c.lineTo(-4, -84); c.lineTo(0, -92);
           c.lineTo(4, -84); c.lineTo(10, -89); c.lineTo(9, -79); c.closePath();
           c.fill(); c.stroke();
         }
+        c.restore();
       }
 
       /* ======================================================================
@@ -3897,18 +4446,29 @@
         const bx = hud.barX - hud.barW * 0.5, by = hud.barTop, bw = hud.barW, bh = hud.barH;
         ctx.save();
 
-        ctx.fillStyle = "rgba(8, 74, 138, 0.28)";
-        drawRoundedRect(ctx, bx - 4, by, bw + 8, bh + 12, bw * 0.65);
+        // Deep 3D drop shadow
+        ctx.fillStyle = "rgba(6, 58, 118, 0.34)";
+        drawRoundedRect(ctx, bx - 4, by + 2, bw + 8, bh + 12, bw * 0.65);
         ctx.fill();
 
+        // 3D golden bevel bottom rim
+        ctx.fillStyle = "#c97400";
+        drawRoundedRect(ctx, bx - 5, by - 1, bw + 10, bh + 11, bw * 0.65);
+        ctx.fill();
+
+        // Bright golden-yellow outer frame
         const frameGrad = ctx.createLinearGradient(bx - 5, 0, bx + bw + 5, 0);
-        frameGrad.addColorStop(0, "#ffea47"); frameGrad.addColorStop(0.5, "#ffbe00"); frameGrad.addColorStop(1, "#ff9900");
+        frameGrad.addColorStop(0, "#fff26b"); frameGrad.addColorStop(0.45, "#ffc800"); frameGrad.addColorStop(1, "#f08c00");
         ctx.fillStyle = frameGrad;
-        drawRoundedRect(ctx, bx - 5, by - 4, bw + 10, bh + 10, bw * 0.65);
+        drawRoundedRect(ctx, bx - 5, by - 4, bw + 10, bh + 9, bw * 0.65);
         ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 220, 0.65)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
 
+        // Recessed inner track
         const trackGrad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-        trackGrad.addColorStop(0, "#fff2b3"); trackGrad.addColorStop(0.5, "#ffe480"); trackGrad.addColorStop(1, "#ffd24d");
+        trackGrad.addColorStop(0, "#fae08c"); trackGrad.addColorStop(0.5, "#fff2bd"); trackGrad.addColorStop(1, "#f5c851");
         ctx.fillStyle = trackGrad;
         drawRoundedRect(ctx, bx + 1, by + 2, bw - 2, bh - 2, bw * 0.45);
         ctx.fill();
@@ -3920,16 +4480,35 @@
         ctx.save();
         drawRoundedRect(ctx, bx + 1, by + 2, bw - 2, bh - 2, bw * 0.45);
         ctx.clip();
+
+        // Subtle milestone notch ticks (25%, 50%, 75%)
+        ctx.strokeStyle = "rgba(184, 122, 12, 0.25)";
+        ctx.lineWidth = 1.5;
+        [0.25, 0.5, 0.75].forEach((m) => {
+          const ty = by + bh * (1 - m);
+          ctx.beginPath(); ctx.moveTo(bx + 4, ty); ctx.lineTo(bx + bw - 4, ty); ctx.stroke();
+        });
+
         const redGrad = ctx.createLinearGradient(bx, fillY, bx + bw, fillY);
-        redGrad.addColorStop(0, "#d91414"); redGrad.addColorStop(0.42, "#ff3026");
-        redGrad.addColorStop(0.7, "#ff5c47"); redGrad.addColorStop(1, "#c90e14");
+        redGrad.addColorStop(0, "#cc0e14"); redGrad.addColorStop(0.38, "#ff3326");
+        redGrad.addColorStop(0.68, "#ff684d"); redGrad.addColorStop(1, "#b50912");
         ctx.fillStyle = redGrad;
         drawRoundedRect(ctx, bx + 1, fillY, bw - 2, fillH + 4, bw * 0.35);
         ctx.fill();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
-        ctx.fillRect(bx + 5, fillY + 4, Math.max(3, bw * 0.2), fillH);
-        ctx.fillStyle = "rgba(255, 236, 130, 0.72)";
-        ctx.beginPath(); ctx.ellipse(hud.barX, fillY + 2, bw * 0.38, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Glossy vertical glass specular stripe + subtle shimmer pulse
+        ctx.fillStyle = "rgba(255, 255, 255, 0.36)";
+        ctx.fillRect(bx + 4.5, fillY + 4, Math.max(3, bw * 0.22), fillH);
+        const sweepY = fillY + ((globalTime * 55) % Math.max(40, fillH + 30)) - 20;
+        const swGrad = ctx.createLinearGradient(0, sweepY - 14, 0, sweepY + 14);
+        swGrad.addColorStop(0, "rgba(255,255,255,0)");
+        swGrad.addColorStop(0.5, "rgba(255,255,210,0.28)");
+        swGrad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = swGrad;
+        ctx.fillRect(bx + 1, sweepY - 14, bw - 2, 28);
+
+        ctx.fillStyle = "rgba(255, 240, 145, 0.85)";
+        ctx.beginPath(); ctx.ellipse(hud.barX, fillY + 2.5, bw * 0.4, 3.6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
         const r = hud.giftBadgeR;
@@ -3939,9 +4518,11 @@
         ctx.translate(hud.barX, by - 2);
         ctx.rotate(excite);
         ctx.scale(pulse, pulse);
-        ctx.fillStyle = "rgba(8, 74, 138, 0.28)";
-        ctx.beginPath(); ctx.arc(0, 4, r + 2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ffbb00";
+        ctx.fillStyle = "rgba(6, 58, 118, 0.32)";
+        ctx.beginPath(); ctx.arc(0, 5, r + 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#d47f00";
+        ctx.beginPath(); ctx.arc(0, 2, r + 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffc400";
         ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.fill();
@@ -3952,20 +4533,29 @@
 
       function drawCloseButton() {
         const b = hud.closeBtn;
+        const pressY = b.pressed * 3;
         ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.scale(1 - b.pressed * 0.12, 1 - b.pressed * 0.12);
-        ctx.fillStyle = "rgba(10, 80, 145, 0.28)";
-        ctx.beginPath(); ctx.arc(0, 4, b.r + 1, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(b.x, b.y + pressY);
+        ctx.scale(1 - b.pressed * 0.08, 1 - b.pressed * 0.08);
+        // Deep shadow + 3D bottom lip
+        ctx.fillStyle = "rgba(8, 65, 130, 0.32)";
+        ctx.beginPath(); ctx.arc(0, 6 - pressY * 0.5, b.r + 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#c98600";
+        ctx.beginPath(); ctx.arc(0, 3.5, b.r, 0, Math.PI * 2); ctx.fill();
+
         const grad = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.35, 3, 0, 0, b.r);
-        grad.addColorStop(0, "#fff780"); grad.addColorStop(0.55, "#ffde2e"); grad.addColorStop(1, "#ebb000");
+        grad.addColorStop(0, "#fff994"); grad.addColorStop(0.55, "#ffde2e"); grad.addColorStop(1, "#ebaa00");
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.78)"; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.36)";
-        ctx.beginPath(); ctx.ellipse(0, -b.r * 0.42, b.r * 0.56, b.r * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+        ctx.beginPath(); ctx.ellipse(0, -b.r * 0.44, b.r * 0.56, b.r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+
         const d = b.r * 0.36;
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(4.5, b.r * 0.2); ctx.lineCap = "round";
+        ctx.lineWidth = Math.max(4.5, b.r * 0.2); ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(180, 108, 0, 0.45)";
+        ctx.beginPath(); ctx.moveTo(-d, -d + 2); ctx.lineTo(d, d + 2); ctx.moveTo(d, -d + 2); ctx.lineTo(-d, d + 2); ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
         ctx.beginPath(); ctx.moveTo(-d, -d); ctx.lineTo(d, d); ctx.moveTo(d, -d); ctx.lineTo(-d, d); ctx.stroke();
         ctx.restore();
       }
@@ -3975,9 +4565,11 @@
         ctx.save();
         ctx.translate(b.x, b.y);
         ctx.scale(1 - b.pressed * 0.12, 1 - b.pressed * 0.12);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
+        ctx.fillStyle = "rgba(8, 65, 130, 0.22)";
+        ctx.beginPath(); ctx.arc(0, 3, b.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
         ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.75)"; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.82)"; ctx.lineWidth = 2.4; ctx.stroke();
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.moveTo(-9, -4); ctx.lineTo(-4, -4); ctx.lineTo(2, -9); ctx.lineTo(2, 9); ctx.lineTo(-4, 4); ctx.lineTo(-9, 4);
@@ -3997,33 +4589,47 @@
         const ready = isStepBasedMode() ? stepCtrl.phase === "idle" : boostCooldown <= 0;
         const ratio = isStepBasedMode() ? (ready ? 1 : 0.35) : (ready ? 1 : 1 - boostCooldown / BOOST_COOLDOWN);
         const pulse = ready ? 1 + Math.sin(globalTime * 4.5) * 0.035 : 1;
+        const pressY = b.pressed * 3.5;
+
         ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.scale((1 - b.pressed * 0.13) * pulse, (1 - b.pressed * 0.13) * pulse);
+        ctx.translate(b.x, b.y + pressY);
+        ctx.scale((1 - b.pressed * 0.1) * pulse, (1 - b.pressed * 0.1) * pulse);
         if (ready) {
-          ctx.fillStyle = "rgba(255, 210, 60, 0.32)";
-          ctx.beginPath(); ctx.arc(0, 0, b.r + 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255, 215, 70, 0.36)";
+          ctx.beginPath(); ctx.arc(0, 0, b.r + 7.5, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = "rgba(10, 80, 145, 0.3)";
-        ctx.beginPath(); ctx.arc(0, 5, b.r + 1, 0, Math.PI * 2); ctx.fill();
-        const grad = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.32, 4, 0, 0, b.r);
-        if (ready) { grad.addColorStop(0, "#ffbe42"); grad.addColorStop(0.55, "#ff8400"); grad.addColorStop(1, "#e04f00"); }
+        ctx.fillStyle = "rgba(8, 65, 130, 0.34)";
+        ctx.beginPath(); ctx.arc(0, 7 - pressY * 0.5, b.r + 1.5, 0, Math.PI * 2); ctx.fill();
+        // 3D Candy bottom rim
+        ctx.fillStyle = ready ? "#b83d00" : "#8c4a1c";
+        ctx.beginPath(); ctx.arc(0, 4, b.r, 0, Math.PI * 2); ctx.fill();
+
+        const grad = ctx.createRadialGradient(-b.r * 0.25, -b.r * 0.34, 4, 0, 0, b.r);
+        if (ready) { grad.addColorStop(0, "#ffd257"); grad.addColorStop(0.5, "#ff8400"); grad.addColorStop(1, "#db4500"); }
         else { grad.addColorStop(0, "#f5a55b"); grad.addColorStop(1, "#bd6524"); }
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
+
         if (!ready) {
           ctx.strokeStyle = "#fff176"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
           ctx.beginPath(); ctx.arc(0, 0, b.r - 3, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * ratio); ctx.stroke();
         } else {
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.8)"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.88)"; ctx.lineWidth = 3.2; ctx.stroke();
         }
-        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.36)";
         ctx.beginPath(); ctx.ellipse(0, -b.r * 0.44, b.r * 0.54, b.r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+
         ctx.save();
         if (caggy.facing < 0) ctx.rotate(-0.18);
         const a = b.r * 0.34;
-        ctx.strokeStyle = ready ? "#ffffff" : "rgba(255,255,255,0.68)";
         ctx.lineWidth = Math.max(5, b.r * 0.17); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.strokeStyle = "rgba(150, 46, 0, 0.42)";
+        ctx.beginPath();
+        ctx.moveTo(-a, a + 2); ctx.lineTo(a, -a + 2);
+        ctx.moveTo(-a * 0.15, -a + 2); ctx.lineTo(a, -a + 2); ctx.lineTo(a, a * 0.15 + 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = ready ? "#ffffff" : "rgba(255,255,255,0.68)";
         ctx.beginPath();
         ctx.moveTo(-a, a); ctx.lineTo(a, -a);
         ctx.moveTo(-a * 0.15, -a); ctx.lineTo(a, -a); ctx.lineTo(a, a * 0.15);
@@ -4042,10 +4648,49 @@
           ctx.translate(p.x, sy);
           ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
-          if (p.shape === "star") drawMiniStar(ctx, 0, 0, 5, p.size, p.size * 0.45);
-          else { ctx.beginPath(); ctx.arc(0, 0, p.size * alpha + 1, 0, Math.PI * 2); ctx.fill(); }
+          if (p.shape === "star") {
+            drawMiniStar(ctx, 0, 0, 5, p.size, p.size * 0.45);
+          } else if (p.shape === "puff") {
+            // Soft expanding dust puff cloud!
+            const r = p.size * (1.28 - alpha * 0.45);
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.beginPath(); ctx.arc(0, 0, p.size * alpha + 1, 0, Math.PI * 2); ctx.fill();
+          }
           ctx.restore();
         }
+      }
+
+      function drawCaggyContactShadow() {
+        // Project a soft grounded contact shadow onto the nearest platform directly beneath Caggy's feet!
+        let bestDist = 175;
+        let bestPlat = null;
+        for (let i = 0; i < platforms.length; i++) {
+          const p = platforms[i];
+          if (p.broken) continue;
+          const dist = p.y - caggy.y;
+          if (dist >= -6 && dist < bestDist && caggy.x >= p.x + 6 && caggy.x <= p.x + p.w - 6) {
+            bestDist = dist;
+            bestPlat = p;
+          }
+        }
+        if (!bestPlat) return;
+
+        const t = 1 - Math.max(0, bestDist) / 175; // 1 on ground, 0 at 175px height
+        const squish = Math.sin(bestPlat.bounceAnim * Math.PI) * 5.5;
+        const sy = bestPlat.y - cameraY + 3 + squish;
+        const rx = 20 * (0.45 + 0.55 * t) * caggy.scaleX;
+        const ry = 5.2 * (0.45 + 0.55 * t);
+
+        ctx.save();
+        const sg = ctx.createRadialGradient(caggy.x, sy, 2, caggy.x, sy, rx);
+        sg.addColorStop(0, `rgba(12, 74, 18, ${0.38 * t})`);
+        sg.addColorStop(1, "rgba(12, 74, 18, 0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.ellipse(caggy.x, sy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       function drawFloatingTexts() {
@@ -4123,6 +4768,7 @@
         drawBrokenPieces();
         drawStepGuides();
         drawGiftGoal();
+        drawCaggyContactShadow();
         drawParticles();
 
         const caggyScreenY = caggy.y - cameraY;
@@ -4130,7 +4776,8 @@
           scaleX: caggy.scaleX, scaleY: caggy.scaleY,
           vx: caggy.vx, vy: caggy.vy, facing: caggy.facing,
           isBlinking: caggy.isBlinking, mood: caggy.mood,
-          boostAura: caggy.boostAura, look: wardrobe.equipped
+          boostAura: caggy.boostAura, hairLag: caggy.hairLag,
+          look: wardrobe.equipped
         };
         drawCaggy(ctx, caggy.x, caggyScreenY, caggyOpts);
         if (gameMode === MODE.AUTO) {
@@ -4138,6 +4785,7 @@
           else if (caggy.x > worldW - 42) drawCaggy(ctx, caggy.x - worldW, caggyScreenY, caggyOpts);
         }
 
+        drawAmbientMotes(true);
         drawFloatingTexts();
         drawConfetti();
         drawTouchIndicator();
